@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/Shir0o/inventory/compare/v1.4.0...v1.4.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **ui:** refine supplies filter toolbar layout and KPI filter parity ([#65](https://github.com/Shir0o/inventory/issues/65)) ([0c678d0](https://github.com/Shir0o/inventory/commit/0c678d013ec05961da54167493d89cb01d04b512))
+
 ## [1.4.0](https://github.com/Shir0o/inventory/compare/v1.3.0...v1.4.0) (2026-11-28)
 
 
