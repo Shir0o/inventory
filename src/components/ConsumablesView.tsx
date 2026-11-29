@@ -96,7 +96,8 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'All' | 'Cleaning Supply' | 'Consumable'>('All');
   const [unitFilter, setUnitFilter] = useState<'All' | 'liquid' | 'count' | 'box_pack'>('All');
-  const [lowOnly, setLowOnly] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'low' | 'empty' | 'attention' | null>(null);
+  const lowOnly = statusFilter !== null;
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
   const [editingItem, setEditingItem] = useState<ConsumableItem | null>(null);
 
@@ -164,7 +165,9 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
       if (unitFilter === 'box_pack' && item.unit !== 'box' && item.unit !== 'pack') return false;
 
       const { status } = getConsumableStatus(item);
-      if (lowOnly && status === 'sufficient') return false;
+      if (statusFilter === 'low' && status !== 'low') return false;
+      if (statusFilter === 'empty' && status !== 'empty') return false;
+      if (statusFilter === 'attention' && status !== 'low' && status !== 'empty') return false;
 
       if (q) {
         const matchName = item.name.toLowerCase().includes(q);
@@ -176,7 +179,17 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
       return true;
     });
-  }, [items, query, categoryFilter, unitFilter, lowOnly]);
+  }, [items, query, categoryFilter, unitFilter, statusFilter]);
+
+  const hasActiveFilters =
+    query.trim() !== '' || categoryFilter !== 'All' || unitFilter !== 'All' || statusFilter !== null;
+
+  const handleClearFilters = () => {
+    setQuery('');
+    setCategoryFilter('All');
+    setUnitFilter('All');
+    setStatusFilter(null);
+  };
 
   // Items needing attention for the alert banner
   const attentionItems = useMemo(() => {
@@ -383,11 +396,13 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             <div className="text-[11px] text-[#6c6f77] mt-0.5">above reorder threshold</div>
           </div>
 
-          <div 
-            onClick={() => setLowOnly(prev => !prev)}
-            className={`border rounded-lg p-3 cursor-pointer transition-all ${
-              lowOnly 
-                ? 'bg-[#fef9c3] border-[#fde047] ring-2 ring-[#eab308]/40' 
+          <button
+            type="button"
+            onClick={() => setStatusFilter(prev => (prev === 'low' ? null : 'low'))}
+            aria-pressed={statusFilter === 'low'}
+            className={`text-left border rounded-lg p-3 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#eab308] ${
+              statusFilter === 'low'
+                ? 'bg-[#fef9c3] border-[#fde047] ring-2 ring-[#eab308]/40'
                 : 'bg-[#fbfbfc] border-[#dcdee3] hover:border-[#fde047]'
             }`}
           >
@@ -396,18 +411,24 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
               Low / Reorder
             </div>
             <div className="text-[22px] font-bold text-[#854d0e] mt-0.5">{stats.low}</div>
-            <div className="text-[11px] text-[#854d0e] mt-0.5 flex items-center justify-between">
+            <div className="text-[11px] text-[#854d0e] mt-0.5 flex items-center justify-between gap-2">
               <span>near or at threshold</span>
-              <span className="underline font-medium text-[10px]">{lowOnly ? 'Active' : 'Filter'}</span>
+              <span className="underline font-medium text-[10px]">
+                {statusFilter === 'low' ? 'Active' : 'Filter'}
+              </span>
             </div>
-          </div>
+          </button>
 
-          <div 
-            onClick={() => setLowOnly(prev => !prev)}
-            className={`border rounded-lg p-3 cursor-pointer transition-all ${
-              stats.empty > 0 
-                ? (lowOnly ? 'bg-[#fef2f2] border-[#fecaca] ring-2 ring-[#ef4444]/40' : 'bg-[#fff5f5] border-[#fecaca]') 
-                : 'bg-[#fbfbfc] border-[#dcdee3]'
+          <button
+            type="button"
+            onClick={() => setStatusFilter(prev => (prev === 'empty' ? null : 'empty'))}
+            aria-pressed={statusFilter === 'empty'}
+            className={`text-left border rounded-lg p-3 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef4444] ${
+              stats.empty > 0
+                ? (statusFilter === 'empty'
+                    ? 'bg-[#fef2f2] border-[#fecaca] ring-2 ring-[#ef4444]/40'
+                    : 'bg-[#fff5f5] border-[#fecaca] hover:border-[#ef4444]')
+                : 'bg-[#fbfbfc] border-[#dcdee3] hover:border-[#fecaca]'
             }`}
           >
             <div className="text-[11px] font-semibold text-[#991b1b] uppercase tracking-wider flex items-center gap-1">
@@ -415,8 +436,13 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
               Empty / Urgent
             </div>
             <div className="text-[22px] font-bold text-[#991b1b] mt-0.5">{stats.empty}</div>
-            <div className="text-[11px] text-[#991b1b] mt-0.5">0 full containers</div>
-          </div>
+            <div className="text-[11px] text-[#991b1b] mt-0.5 flex items-center justify-between gap-2">
+              <span>0 full containers</span>
+              <span className="underline font-medium text-[10px]">
+                {statusFilter === 'empty' ? 'Active' : 'Filter'}
+              </span>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -434,7 +460,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             </div>
           </div>
           <button
-            onClick={() => setLowOnly(true)}
+            onClick={() => setStatusFilter('attention')}
             className="px-2.5 py-1 bg-[#d97706] hover:bg-[#b45309] text-white text-[11px] font-semibold rounded shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
           >
             View Low Stock ({attentionItems.length})
@@ -443,31 +469,72 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
       )}
 
       {/* Filter and Search Bar */}
-      <div className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search supplies by name, notes, or volume..."
-            className="w-full pl-9 pr-8 py-1.5 bg-white border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] placeholder-[#8b8e96] focus:outline-none focus:border-[#1f5f8b] focus:ring-1 focus:ring-[#1f5f8b]"
-          />
-          {query && (
+      <div className="px-6 py-4 flex flex-col gap-3">
+        {/* Top row: search, low-stock toggle, active-filter summary */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          {/* Search Input */}
+          <div className="relative flex-1 min-w-[260px]">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search supplies by name, notes, or volume..."
+              className="w-full pl-9 pr-8 py-1.5 bg-white border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] placeholder-[#8b8e96] focus:outline-none focus:border-[#1f5f8b] focus:ring-1 focus:ring-[#1f5f8b]"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8b8e96] hover:text-[#191c20]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:shrink-0">
+            {/* Low Stock Toggle */}
             <button
-              onClick={() => setQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8b8e96] hover:text-[#191c20]"
+              onClick={() => setStatusFilter(prev => (prev === 'attention' ? null : 'attention'))}
+              aria-pressed={statusFilter === 'attention'}
+              className={`px-3 py-1.5 rounded-md text-[12px] font-semibold border transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#eab308] ${
+                statusFilter === 'attention'
+                  ? 'bg-[#fef9c3] border-[#fde047] text-[#854d0e]'
+                  : 'bg-white border-[#dcdee3] text-[#6c6f77] hover:text-[#191c20]'
+              }`}
             >
-              <X className="w-3.5 h-3.5" />
+              <AlertCircle className="w-3.5 h-3.5" />
+              <span>Low Stock Only</span>
+              {stats.needsAttention > 0 && (
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  statusFilter === 'attention' ? 'bg-[#eab308] text-white' : 'bg-[#eef0f3] text-[#6c6f77]'
+                }`}>
+                  {stats.needsAttention}
+                </span>
+              )}
             </button>
-          )}
+
+            {hasActiveFilters && (
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] text-[#6c6f77] whitespace-nowrap">
+                  Showing <span className="font-semibold text-[#191c20]">{filteredItems.length}</span> of{' '}
+                  <span className="font-semibold text-[#191c20]">{stats.total}</span>
+                </span>
+                <button
+                  onClick={handleClearFilters}
+                  className="px-2 py-1 text-[12px] font-medium text-[#1f5f8b] hover:text-[#17496c] hover:underline rounded cursor-pointer whitespace-nowrap"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Second row: category + unit segmented tabs */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Category Chips */}
-          <div className="flex bg-[#eef0f3] p-0.5 rounded-md border border-[#dcdee3]/60 text-[12px]">
+          <div className="flex flex-wrap bg-[#eef0f3] p-0.5 rounded-md border border-[#dcdee3]/60 text-[12px] gap-0.5">
             {(['All', 'Cleaning Supply', 'Consumable'] as const).map(cat => (
               <button
                 key={cat}
@@ -484,7 +551,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
           </div>
 
           {/* Unit Chips */}
-          <div className="flex bg-[#eef0f3] p-0.5 rounded-md border border-[#dcdee3]/60 text-[12px]">
+          <div className="flex flex-wrap bg-[#eef0f3] p-0.5 rounded-md border border-[#dcdee3]/60 text-[12px] gap-0.5">
             <button
               onClick={() => setUnitFilter('All')}
               className={`px-2 py-1 rounded font-medium cursor-pointer ${
@@ -518,26 +585,6 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
               Box / Pack
             </button>
           </div>
-
-          {/* Low Stock Toggle */}
-          <button
-            onClick={() => setLowOnly(prev => !prev)}
-            className={`px-3 py-1 rounded-md text-[12px] font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
-              lowOnly 
-                ? 'bg-[#fef9c3] border-[#fde047] text-[#854d0e]' 
-                : 'bg-white border-[#dcdee3] text-[#6c6f77] hover:text-[#191c20]'
-            }`}
-          >
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>Low Stock Only</span>
-            {stats.needsAttention > 0 && (
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                lowOnly ? 'bg-[#eab308] text-white' : 'bg-[#eef0f3] text-[#6c6f77]'
-              }`}>
-                {stats.needsAttention}
-              </span>
-            )}
-          </button>
         </div>
       </div>
 
@@ -552,12 +599,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             </p>
             <div className="mt-4 flex items-center justify-center gap-2">
               <button
-                onClick={() => {
-                  setQuery('');
-                  setCategoryFilter('All');
-                  setUnitFilter('All');
-                  setLowOnly(false);
-                }}
+                onClick={handleClearFilters}
                 className="px-3 py-1.5 bg-[#f1f3f5] hover:bg-[#e4e7ea] text-[#191c20] text-[12px] font-medium rounded-md cursor-pointer"
               >
                 Clear all filters
