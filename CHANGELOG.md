@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/Shir0o/inventory/compare/v1.4.1...v1.4.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** bump minimatch override to 11.0.10 (alert [#77](https://github.com/Shir0o/inventory/issues/77)) ([#71](https://github.com/Shir0o/inventory/issues/71)) ([c8a2aea](https://github.com/Shir0o/inventory/commit/c8a2aea9d6b4ac7235e6153dfe7f23ae780ae337))
+
 ## [1.4.1](https://github.com/Shir0o/inventory/compare/v1.4.0...v1.4.1) (2026-11-29)
 
 
