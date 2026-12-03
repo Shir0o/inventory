@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ConsumableItem, UnitType } from '../types';
 import { 
   Search, 
@@ -100,6 +100,9 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
   const lowOnly = statusFilter !== null;
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
   const [editingItem, setEditingItem] = useState<ConsumableItem | null>(null);
+  const supplyModalTitleId = 'supply-modal-title';
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
   // Form draft state for Create / Edit modal
   const [formDraft, setFormDraft] = useState<{
@@ -123,6 +126,25 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
     location: '',
     notes: ''
   });
+
+  // Accessibility: close on Escape, focus the dialog on open, and restore focus on close.
+  useEffect(() => {
+    if (!modalMode) return;
+    previouslyFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setModalMode(null);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocusedRef.current?.focus();
+    };
+  }, [modalMode]);
 
   // Calculate statistics across all consumables
   const stats = useMemo(() => {
@@ -833,46 +855,56 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
       {/* Create / Edit Consumable Modal */}
       {modalMode && (
         <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4 backdrop-blur-2xs">
-          <div className="bg-white rounded-xl shadow-xl border border-[#dcdee3] max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={supplyModalTitleId}
+            className="bg-white rounded-xl shadow-xl border border-[#dcdee3] max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          >
             <div className="px-6 py-4 border-b border-[#dcdee3] flex items-center justify-between bg-[#fbfbfc]">
               <div className="flex items-center gap-2">
                 <SprayCan className="w-4 h-4 text-[#1f5f8b]" />
-                <h3 className="font-bold text-[16px] text-[#191c20]">
+                <h3 id={supplyModalTitleId} className="font-bold text-[16px] text-[#191c20]">
                   {modalMode === 'create' ? 'Add Supply Item' : 'Edit Supply Item'}
                 </h3>
               </div>
               <button
+                type="button"
+                ref={closeButtonRef}
                 onClick={() => setModalMode(null)}
-                className="text-[#8b8e96] hover:text-[#191c20] cursor-pointer"
+                aria-label="Close modal"
+                className="text-[#8b8e96] hover:text-[#191c20] cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f5f8b] focus-visible:ring-offset-1"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleFormSubmit} className="p-6 space-y-4 overflow-y-auto overscroll-contain">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                <label htmlFor="supply-item-name" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                   Item Name *
                 </label>
                 <input
+                  id="supply-item-name"
                   type="text"
                   required
                   value={formDraft.name}
                   onChange={(e) => setFormDraft({ ...formDraft, name: e.target.value })}
                   placeholder="e.g. Clorox Bleach 121 oz"
-                  className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                  className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-category" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Category
                   </label>
                   <select
+                    id="supply-category"
                     value={formDraft.category}
                     onChange={(e) => setFormDraft({ ...formDraft, category: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full pl-3 pr-8 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   >
                     <option value="Cleaning Supply">Cleaning Supply</option>
                     <option value="Consumable">Consumable</option>
@@ -880,13 +912,14 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-measurement-unit" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Measurement Unit
                   </label>
                   <select
+                    id="supply-measurement-unit"
                     value={formDraft.unit}
                     onChange={(e) => setFormDraft({ ...formDraft, unit: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full pl-3 pr-8 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   >
                     <option value="fl_oz">Fluid Ounces (fl_oz)</option>
                     <option value="oz">Ounces (oz)</option>
@@ -897,87 +930,93 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-full-containers" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Full Containers
                   </label>
                   <input
+                    id="supply-full-containers"
                     type="number"
                     min={0}
                     value={formDraft.fullUnitsCount}
                     onChange={(e) => setFormDraft({ ...formDraft, fullUnitsCount: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-container-volume" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Container Vol (oz)
                   </label>
                   <input
+                    id="supply-container-volume"
                     type="number"
                     min={0}
                     value={formDraft.unitVolume || ''}
                     onChange={(e) => setFormDraft({ ...formDraft, unitVolume: Number(e.target.value) })}
                     placeholder="e.g. 121"
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-open-bottle" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Open Bottle (oz)
                   </label>
                   <input
+                    id="supply-open-bottle"
                     type="number"
                     min={0}
                     value={formDraft.partialRemainingVolume || ''}
                     onChange={(e) => setFormDraft({ ...formDraft, partialRemainingVolume: Number(e.target.value) })}
                     placeholder="e.g. 77"
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-reorder-threshold" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Reorder Threshold
                   </label>
                   <input
+                    id="supply-reorder-threshold"
                     type="number"
                     min={0}
                     value={formDraft.reorderThreshold}
                     onChange={(e) => setFormDraft({ ...formDraft, reorderThreshold: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-location" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                     Location / Shelf
                   </label>
                   <input
+                    id="supply-location"
                     type="text"
                     value={formDraft.location}
                     onChange={(e) => setFormDraft({ ...formDraft, location: e.target.value })}
                     placeholder="e.g. Storage Closet A"
-                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                    className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                <label htmlFor="supply-notes" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
                   Notes
                 </label>
                 <input
+                  id="supply-notes"
                   type="text"
                   value={formDraft.notes}
                   onChange={(e) => setFormDraft({ ...formDraft, notes: e.target.value })}
                   placeholder="e.g. 3 partial <16 oz + 1 32 oz"
-                  className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
+                  className="w-full px-3 py-2 border border-[#dcdee3] rounded-md text-base sm:text-sm text-[#191c20] focus:outline-none focus:border-[#1f5f8b]"
                 />
               </div>
 
