@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/Shir0o/inventory/compare/v1.4.2...v1.4.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **ui:** improve supply modal accessibility and mobile layout ([#77](https://github.com/Shir0o/inventory/issues/77)) ([2f47f0c](https://github.com/Shir0o/inventory/commit/2f47f0c65968fdc7b2c2c87d3bb1f0713d758193))
+
 ## [1.4.2](https://github.com/Shir0o/inventory/compare/v1.4.1...v1.4.2) (2026-12-02)
 
 
