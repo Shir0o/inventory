@@ -51,6 +51,7 @@ import { SettingsView } from './components/SettingsView';
 import { CountEventFlow } from './components/CountEventFlow';
 import { INITIAL_CONSUMABLES } from './data/initialData';
 import { humanizeAuditLog } from './lib/humanizeHistory';
+import { collectionsForView } from './lib/collectionLoadPlan';
 import { buildCountStockUpdates } from './lib/countPosting';
 import { isSept18DeliveryReconciled, reconcileSept18Delivery } from './services/historyReconciliationService';
 import { AlertTriangle, Database, RefreshCw, ShieldAlert, PlusCircle } from 'lucide-react';
@@ -59,10 +60,12 @@ export function App() {
   const { 
     user, 
     inventory: rawInventory, 
+    inventoryLoaded,
     events: rawEvents, 
     orders: rawOrders, 
     auditLogs: rawLogs, 
     settings: rawSettings,
+    ensureLoaded,
     login, 
     logout, 
     isAdmin, 
@@ -97,6 +100,11 @@ export function App() {
     }
   });
   const [selectedEventIdForRecord, setSelectedEventIdForRecord] = useState<string | null>(null);
+
+  // Open the Firestore listeners this view needs, and only those.
+  useEffect(() => {
+    ensureLoaded(collectionsForView(isCounting ? 'count' : activeTab, { isAdmin }));
+  }, [activeTab, isCounting, isAdmin, ensureLoaded, user?.uid]);
 
   // Consumables state: loaded from localStorage, pre-seeded with INITIAL_CONSUMABLES (15 Keep items)
   const [consumables, setConsumables] = useState<ConsumableItem[]>(() => {
@@ -1379,7 +1387,7 @@ export function App() {
         )}
 
         {/* Empty Database Helper Banner */}
-        {isAuthorized && !loading && titles.length === 0 && (
+        {isAuthorized && !loading && inventoryLoaded && titles.length === 0 && (
           <div className="bg-[#f6f7f9] border-b border-[#dcdee3] px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px]">
             <div className="flex items-center gap-2 text-[#44474e]">
               <Database className="w-4 h-4 text-[#1f5f8b]" />

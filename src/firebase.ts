@@ -43,7 +43,11 @@ async function testConnection() {
   }
 }
 
-testConnection();
+// Probe once in development only. In production it competes with the initial
+// sync for the same connection, and Firestore reconnects on its own.
+if (import.meta.env.DEV) {
+  void testConnection();
+}
 
 export { signInWithPopup, onAuthStateChanged };
 export type { User };
