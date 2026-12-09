@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.4](https://github.com/Shir0o/inventory/compare/v1.4.3...v1.4.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** pin glob override to ^14.0.6 (alert [#90](https://github.com/Shir0o/inventory/issues/90)) ([#82](https://github.com/Shir0o/inventory/issues/82)) ([c553772](https://github.com/Shir0o/inventory/commit/c553772924f8e219a0b946169334dc1f4ac43ca3))
+
+
+### Performance
+
+* load Firestore collections per view instead of at login (closes [#14](https://github.com/Shir0o/inventory/issues/14)) ([#84](https://github.com/Shir0o/inventory/issues/84)) ([0732e97](https://github.com/Shir0o/inventory/commit/0732e9722394762425b4e3abeb9203b3122efd30))
+
 ## [1.4.3](https://github.com/Shir0o/inventory/compare/v1.4.2...v1.4.3) (2026-12-03)
 
 
