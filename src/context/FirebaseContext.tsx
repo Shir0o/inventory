@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { auth, onAuthStateChanged, User, signInWithPopup, googleProvider } from '../firebase';
-import { 
+import {
   subscribeToInventory, 
   subscribeToEvents, 
   subscribeToSettings, 
@@ -12,6 +12,7 @@ import {
   subscribeToOrders,
   syncUserProfile 
 } from '../services/firestoreService';
+import type { DataCollection } from '../lib/collectionLoadPlan';
 
 interface FirebaseContextType {
   user: User | null;
@@ -24,6 +25,7 @@ interface FirebaseContextType {
   loginError: string | null;
   dismissLoginError: () => void;
   inventory: any[];
+  inventoryLoaded: boolean;
   events: any[];
   orders: any[];
   users: any[];
@@ -31,6 +33,7 @@ interface FirebaseContextType {
   auditLogs: any[];
   notifications: any[];
   settings: any;
+  ensureLoaded: (collections: DataCollection[]) => void;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   updateUserRole: (userId: string, role: 'admin' | 'user' | 'guest') => Promise<void>;
@@ -49,6 +52,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [loginStatusMessage, setLoginStatusMessage] = useState<string>('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [inventory, setInventory] = useState<any[]>([]);
+  const [inventoryLoaded, setInventoryLoaded] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -58,11 +62,44 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [settings, setSettings] = useState<any>({});
   const [currentUserProfile, setCurrentUserProfile] = useState<any | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(true);
+  const [requestedVersion, setRequestedVersion] = useState(0);
+  const subscriptionsRef = useRef<Partial<Record<DataCollection, () => void>>>({});
+  const requestedRef = useRef<Set<DataCollection>>(new Set());
 
   const dismissLoginError = () => {
     setLoginError(null);
     setLoginStage('idle');
   };
+
+  const releaseAll = useCallback(() => {
+    Object.values(subscriptionsRef.current).forEach((unsubscribe) => unsubscribe?.());
+    subscriptionsRef.current = {};
+  }, []);
+
+  const clearData = useCallback(() => {
+    setInventory([]);
+    setInventoryLoaded(false);
+    setEvents([]);
+    setOrders([]);
+    setUsers([]);
+    setAuthorizedEmails([]);
+    setAuditLogs([]);
+    setNotifications([]);
+    setSettings({});
+  }, []);
+
+  // Views declare the collections they render. Each listener opens on first
+  // request and then stays live, so tab changes never force a re-download.
+  const ensureLoaded = useCallback((collections: DataCollection[]) => {
+    let changed = false;
+    collections.forEach((collection) => {
+      if (!requestedRef.current.has(collection)) {
+        requestedRef.current.add(collection);
+        changed = true;
+      }
+    });
+    if (changed) setRequestedVersion((version) => version + 1);
+  }, []);
 
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
@@ -107,71 +144,65 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const isAdmin = isPrimaryAdmin || role === 'admin';
 
   useEffect(() => {
-    if (isAuthReady && user) {
-      // 1. Always subscribe to the user's own profile to get their role
-      const unsubProfile = subscribeToUserProfile(user.uid, (profile) => {
-        setCurrentUserProfile(profile);
-      });
+    if (!isAuthReady || !user) {
+      setCurrentUserProfile(null);
+      return;
+    }
+    // The profile carries the role that unlocks the rest of the data.
+    return subscribeToUserProfile(user.uid, (profile) => {
+      setCurrentUserProfile(profile);
+    });
+  }, [isAuthReady, user?.uid]);
 
-      let unsubInventory = () => {};
-      let unsubEvents = () => {};
-      let unsubOrders = () => {};
-      let unsubSettings = () => {};
-      let unsubUsers = () => {};
-      let unsubAuthEmails = () => {};
-      let unsubAuditLogs = () => {};
-      let unsubNotifications = () => {};
-
-      // 2. Subscribe to data if authorized
-      if (isAllowed) {
-        unsubInventory = subscribeToInventory(setInventory);
-        unsubEvents = subscribeToEvents(setEvents);
-        unsubOrders = subscribeToOrders(setOrders);
-        unsubSettings = subscribeToSettings(setSettings);
-        unsubNotifications = subscribeToNotifications(setNotifications);
-      } else {
-        setInventory([]);
-        setEvents([]);
-        setOrders([]);
-        setSettings({});
-        setNotifications([]);
+  useEffect(() => {
+    const signedIn = isAuthReady && !!user;
+    if (!signedIn || !isAllowed) {
+      releaseAll();
+      clearData();
+      if (!signedIn) {
+        requestedRef.current = new Set();
+        setIsAuthorized(true);
       }
+      return;
+    }
 
-      // 3. Only subscribe to full user list & logs if admin
-      if (isAdmin) {
-        unsubUsers = subscribeToUsers(setUsers);
-        unsubAuthEmails = subscribeToAuthorizedEmails(setAuthorizedEmails);
-        unsubAuditLogs = subscribeToAuditLogs(setAuditLogs);
-      } else {
-        setUsers([]);
-        setAuthorizedEmails([]);
-        setAuditLogs([]);
+    const subscriptions = subscriptionsRef.current;
+    const requested = requestedRef.current;
+
+    const ensure = (collection: DataCollection, subscribe: () => () => void) => {
+      if (requested.has(collection) && !subscriptions[collection]) {
+        subscriptions[collection] = subscribe();
       }
+    };
 
-      return () => {
-        unsubProfile();
-        unsubInventory();
-        unsubEvents();
-        unsubOrders();
-        unsubSettings();
-        unsubUsers();
-        unsubAuthEmails();
-        unsubAuditLogs();
-        unsubNotifications();
-      };
+    // Settings drive the navigation rail, so they load for every signed-in user.
+    ensure('settings', () => subscribeToSettings(setSettings));
+    ensure('inventory', () => subscribeToInventory((items) => {
+      setInventory(items);
+      setInventoryLoaded(true);
+    }));
+    ensure('events', () => subscribeToEvents(setEvents));
+    ensure('orders', () => subscribeToOrders(setOrders));
+    ensure('notifications', () => subscribeToNotifications(setNotifications));
+
+    if (isAdmin) {
+      ensure('users', () => subscribeToUsers(setUsers));
+      ensure('authorizedEmails', () => subscribeToAuthorizedEmails(setAuthorizedEmails));
+      ensure('auditLogs', () => subscribeToAuditLogs(setAuditLogs));
     } else {
-      setInventory([]);
-      setEvents([]);
-      setOrders([]);
+      (['users', 'authorizedEmails', 'auditLogs'] as DataCollection[]).forEach((collection) => {
+        subscriptions[collection]?.();
+        delete subscriptions[collection];
+      });
       setUsers([]);
       setAuthorizedEmails([]);
       setAuditLogs([]);
-      setNotifications([]);
-      setSettings({});
-      setCurrentUserProfile(null);
-      setIsAuthorized(true);
     }
-  }, [isAuthReady, user?.uid, isAllowed, isAdmin]);
+  }, [isAuthReady, user?.uid, isAllowed, isAdmin, requestedVersion, releaseAll, clearData]);
+
+  useEffect(() => {
+    return releaseAll;
+  }, [releaseAll]);
 
   const login = async () => {
     setIsLoggingIn(true);
@@ -248,6 +279,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       loginError,
       dismissLoginError,
       inventory, 
+      inventoryLoaded,
       events, 
       orders,
       users,
@@ -255,6 +287,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       auditLogs,
       notifications,
       settings,
+      ensureLoaded,
       login,
       logout,
       updateUserRole: updateUserRoleHandler,

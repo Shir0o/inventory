@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test mcp/test/*.test.ts",
+    "test": "tsx --test mcp/test/*.test.ts src/lib/*.test.ts",
     "mcp": "npm --prefix mcp run start",
     "mcp:http": "npm --prefix mcp run start:http",
     "mcp:typecheck": "npm --prefix mcp run typecheck",
