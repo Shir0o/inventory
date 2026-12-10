@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Title, 
   EventItem, 
@@ -81,7 +81,27 @@ export function App() {
   // Navigation State
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    return window.matchMedia('(min-width: 1024px)').matches;
+  });
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const returnFocusRef = menuButtonRef;
   const [reconciliationStatus, setReconciliationStatus] = useState<{ checked: boolean; reconciling: boolean; message?: string }>({ checked: false, reconciling: false });
+
+  // Track the desktop breakpoint so the drawer can switch between rail and modal modes.
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 1024px)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+      if (event.matches) setMobileNavOpen(false);
+    };
+    setIsDesktop(query.matches);
+    if (query.matches) setMobileNavOpen(false);
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
+  }, []);
 
   // Active Count Flow State - loads saved count session if one was in progress
   const [isCounting, setIsCounting] = useState<boolean>(() => {
@@ -1308,6 +1328,13 @@ export function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-white text-[#191c20] font-sans antialiased">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-[#1f5f8b] focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#1f5f8b]"
+      >
+        Skip to main content
+      </a>
+
       {/* Navigation Rail */}
       <Sidebar
         activeTab={activeTab}
@@ -1321,6 +1348,8 @@ export function App() {
         onStartCount={() => handleStartCount()}
         isOpen={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
+        isDesktop={isDesktop}
+        returnFocusRef={returnFocusRef}
         user={user}
         onLogin={login}
         onLogout={logout}
@@ -1337,12 +1366,16 @@ export function App() {
         {/* Mobile Top Navigation */}
         <TopNav
           onOpenMobileNav={() => setMobileNavOpen(true)}
+          isMobileNavOpen={mobileNavOpen}
+          menuButtonRef={menuButtonRef}
           hallName={settings.hallName}
           user={user}
           onLogin={login}
           onLogout={logout}
           isLoggingIn={isLoggingIn}
         />
+
+        <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-w-0 min-h-0 outline-none">
 
         {/* Login UX Reassurance Overlay Mask */}
         {isLoggingIn && (
@@ -1503,6 +1536,7 @@ export function App() {
             onSaveSettings={handleSaveSettings}
           />
         )}
+        </main>
       </div>
 
       {/* Count Event Full Screen Takeover Flow */}
