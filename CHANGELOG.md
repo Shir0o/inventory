@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.5](https://github.com/Shir0o/inventory/compare/v1.4.4...v1.4.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ui:** harden mobile drawer a11y, focus flow, and landmarks ([#85](https://github.com/Shir0o/inventory/issues/85)) ([a6090b4](https://github.com/Shir0o/inventory/commit/a6090b44c03cee2c219d8d886f8ed31d96824c99))
+
 ## [1.4.4](https://github.com/Shir0o/inventory/compare/v1.4.3...v1.4.4) (2026-12-09)
 
 
