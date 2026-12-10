@@ -3,6 +3,8 @@ import { Menu, Layers, LogIn, LogOut, Database, Loader2 } from 'lucide-react';
 
 interface TopNavProps {
   onOpenMobileNav: () => void;
+  isMobileNavOpen?: boolean;
+  menuButtonRef?: React.RefObject<HTMLButtonElement | null>;
   hallName: string;
   user?: any | null;
   userRole?: string;
@@ -13,6 +15,8 @@ interface TopNavProps {
 
 export const TopNav: React.FC<TopNavProps> = ({
   onOpenMobileNav,
+  isMobileNavOpen = false,
+  menuButtonRef,
   hallName,
   user,
   userRole = 'Admin',
@@ -24,9 +28,13 @@ export const TopNav: React.FC<TopNavProps> = ({
     <header className="lg:hidden h-14 bg-[#f6f7f9] border-b border-[#dcdee3] px-4 flex items-center justify-between flex-none z-30">
       <div className="flex items-center gap-3">
         <button
+          ref={menuButtonRef}
+          type="button"
           onClick={onOpenMobileNav}
-          className="p-1.5 rounded-md hover:bg-[#eef0f3] text-[#44474e] cursor-pointer"
-          aria-label="Open menu"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md hover:bg-[#eef0f3] text-[#44474e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5f8b] cursor-pointer"
+          aria-expanded={isMobileNavOpen}
+          aria-controls="primary-navigation"
+          aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -49,8 +57,8 @@ export const TopNav: React.FC<TopNavProps> = ({
             {onLogout && (
               <button
                 onClick={onLogout}
-                className="p-1 text-[#6c6f77] hover:text-[#b3261e]"
-                title="Sign out"
+                aria-label="Sign out"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#6c6f77] hover:text-[#b3261e] rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b3261e] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
