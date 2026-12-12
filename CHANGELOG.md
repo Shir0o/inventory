@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.6](https://github.com/Shir0o/inventory/compare/v1.4.5...v1.4.6) (2026-12-12)
+
+
+### Bug Fixes
+
+* **privacy:** self-host all web fonts ([#87](https://github.com/Shir0o/inventory/issues/87)) ([f8657f0](https://github.com/Shir0o/inventory/commit/f8657f04e399788d14c033ef5408b2f7133fe7ca))
+
 ## [1.4.5](https://github.com/Shir0o/inventory/compare/v1.4.4...v1.4.5) (2026-12-10)
 
 
