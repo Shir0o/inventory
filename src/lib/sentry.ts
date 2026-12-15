@@ -18,17 +18,91 @@ export function isNoisyRequest(url: string): boolean {
 
 export const MAX_EVENTS_PER_SESSION = 20;
 
+const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const SENSITIVE_HEADERS = new Set(['cookie', 'authorization', 'x-api-key']);
+const URL_KEYS = new Set(['url', 'from', 'to', 'referer', 'referrer']);
+
+function redactEmails(value: string): string {
+  return value.replace(EMAIL_PATTERN, '[redacted-email]');
+}
+
+function stripQueryAndHash(value: string): string {
+  return value.replace(/[?#].*$/, '');
+}
+
+function scrubUrlLike(value: string): string {
+  const scrubbed = redactEmails(value);
+  if (/^(?:https?:)?\/\//i.test(scrubbed) || scrubbed.startsWith('/')) {
+    return stripQueryAndHash(scrubbed);
+  }
+  return scrubbed;
+}
+
+function scrubValue(value: unknown, seen = new WeakSet<object>()): unknown {
+  if (typeof value === 'string') return redactEmails(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (seen.has(value)) return undefined;
+  seen.add(value);
+  if (Array.isArray(value)) return value.map((item) => scrubValue(item, seen));
+  const result: Record<string, unknown> = {};
+  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+    result[key] = scrubValue(nested, seen);
+  }
+  return result;
+}
+
+function scrubHeaders(headers: Record<string, string> | undefined): void {
+  if (!headers) return;
+  for (const key of Object.keys(headers)) {
+    if (SENSITIVE_HEADERS.has(key.toLowerCase())) delete headers[key];
+  }
+}
+
 export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
   let sentCount = 0;
   return (event: Sentry.ErrorEvent): Sentry.ErrorEvent | null => {
     if (sentCount >= maxEvents) return null;
     sentCount += 1;
-    if (event.user) {
-      delete event.user.email;
-      delete event.user.username;
-      delete event.user.ip_address;
+    delete event.user;
+    if (event.request) {
+      if (event.request.url) event.request.url = stripQueryAndHash(event.request.url);
+      delete event.request.cookies;
+      scrubHeaders(event.request.headers);
+      if (event.request.data !== undefined) {
+        event.request.data = scrubValue(event.request.data);
+      }
+    }
+    if (event.message) event.message = redactEmails(event.message);
+    if (event.exception?.values) {
+      for (const exception of event.exception.values) {
+        if (exception.value) exception.value = redactEmails(exception.value);
+      }
+    }
+    if (event.extra) {
+      event.extra = scrubValue(event.extra) as typeof event.extra;
     }
     return event;
+  };
+}
+
+export function createBeforeBreadcrumb() {
+  return (breadcrumb: Sentry.Breadcrumb): Sentry.Breadcrumb | null => {
+    if (breadcrumb.category === 'console') return null;
+    if (breadcrumb.message) breadcrumb.message = scrubUrlLike(breadcrumb.message);
+    if (breadcrumb.data) {
+      const data: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(breadcrumb.data)) {
+        if (typeof value === 'string') {
+          data[key] = URL_KEYS.has(key.toLowerCase())
+            ? stripQueryAndHash(redactEmails(value))
+            : scrubUrlLike(value);
+        } else {
+          data[key] = scrubValue(value);
+        }
+      }
+      breadcrumb.data = data;
+    }
+    return breadcrumb;
   };
 }
 
@@ -47,5 +121,6 @@ export function initSentry(): void {
     // 20% of page loads; a small team stays far below the 5M span free quota.
     tracesSampleRate: 0.2,
     beforeSend: createBeforeSend(),
+    beforeBreadcrumb: createBeforeBreadcrumb(),
   });
 }

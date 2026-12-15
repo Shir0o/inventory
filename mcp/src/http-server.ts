@@ -8,8 +8,11 @@
  *
  * Environment:
  * - `PORT` — listening port (default 8080).
- * - `MCP_AUTH_TOKEN` — Bearer token required on `/mcp`. Required when
- *   `NODE_ENV=production`; otherwise the server starts with a loud warning.
+ * - `MCP_HOST` — listening interface (default 127.0.0.1, loopback only).
+ * - `MCP_AUTH_TOKEN` — Bearer token required on `/mcp`. Required unless
+ *   `MCP_ALLOW_UNAUTHENTICATED_LOCAL=true` and `MCP_HOST` is loopback.
+ * - `MCP_ALLOW_UNAUTHENTICATED_LOCAL` — opt in to unauthenticated `/mcp` on
+ *   loopback only; ignored for non-loopback bind hosts.
  */
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
@@ -19,21 +22,27 @@ import { createBackend, logToStderr } from './firestore.ts';
 import { createMcpServer } from './tools.ts';
 
 const PORT = Number(process.env.PORT ?? 8080);
+const MCP_HOST = process.env.MCP_HOST?.trim() || '127.0.0.1';
 const AUTH_TOKEN = process.env.MCP_AUTH_TOKEN?.trim();
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const ALLOW_UNAUTHENTICATED_LOCAL = process.env.MCP_ALLOW_UNAUTHENTICATED_LOCAL === 'true';
+const IS_LOOPBACK_HOST =
+  MCP_HOST === '127.0.0.1' || MCP_HOST === '::1' || MCP_HOST === 'localhost';
+const UNAUTHENTICATED_ALLOWED =
+  !AUTH_TOKEN && ALLOW_UNAUTHENTICATED_LOCAL && IS_LOOPBACK_HOST;
 const MAX_BODY_BYTES = 1024 * 1024;
 
-if (!AUTH_TOKEN) {
-  if (IS_PRODUCTION) {
-    logToStderr(
-      '[lit-ledger-mcp-http] FATAL: MCP_AUTH_TOKEN is not set. Refusing to expose /mcp ' +
-        'unauthenticated in production. Set MCP_AUTH_TOKEN to a long random secret.'
-    );
-    process.exit(1);
-  }
+if (!AUTH_TOKEN && !UNAUTHENTICATED_ALLOWED) {
   logToStderr(
-    '[lit-ledger-mcp-http] WARNING: MCP_AUTH_TOKEN is not set — /mcp is OPEN to anyone ' +
-      'who can reach this port. Set MCP_AUTH_TOKEN before exposing the server over the internet.'
+    '[lit-ledger-mcp-http] FATAL: MCP_AUTH_TOKEN is not set. Refusing to start without ' +
+      'authentication. Set MCP_AUTH_TOKEN to a long random secret, or for local-only ' +
+      'development set MCP_ALLOW_UNAUTHENTICATED_LOCAL=true with a loopback MCP_HOST.'
+  );
+  process.exit(1);
+}
+if (UNAUTHENTICATED_ALLOWED) {
+  logToStderr(
+    '[lit-ledger-mcp-http] WARNING: MCP_AUTH_TOKEN is not set — /mcp is open without ' +
+      `authentication on loopback host ${MCP_HOST}.`
   );
 }
 
@@ -54,7 +63,7 @@ class HttpError extends Error {
 }
 
 function tokenMatches(provided: string): boolean {
-  if (!AUTH_TOKEN) return true;
+  if (!AUTH_TOKEN) return false;
   const left = Buffer.from(provided);
   const right = Buffer.from(AUTH_TOKEN);
   return left.length === right.length && timingSafeEqual(left, right);
@@ -84,7 +93,7 @@ function unauthorized(res: ServerResponse): void {
 }
 
 function authorized(req: IncomingMessage): boolean {
-  if (!AUTH_TOKEN) return true;
+  if (!AUTH_TOKEN) return UNAUTHENTICATED_ALLOWED;
   const header = req.headers.authorization ?? '';
   const [scheme, token] = header.split(' ');
   return Boolean(token) && scheme.toLowerCase() === 'bearer' && tokenMatches(token);
@@ -203,10 +212,10 @@ const httpServer = createServer(async (req, res) => {
   }
 });
 
-httpServer.listen(PORT, '0.0.0.0', () => {
+httpServer.listen(PORT, MCP_HOST, () => {
   logToStderr(
-    `[lit-ledger-mcp-http] listening on 0.0.0.0:${PORT} (POST/GET/DELETE /mcp, ` +
-      `GET /healthz; auth: ${AUTH_TOKEN ? 'bearer token' : 'DISABLED'}; ` +
+    `[lit-ledger-mcp-http] listening on ${MCP_HOST}:${PORT} (POST/GET/DELETE /mcp, ` +
+      `GET /healthz; auth: ${AUTH_TOKEN ? 'bearer token' : 'DISABLED (loopback only)'}; ` +
       `database: ${backend.databaseId})`
   );
 });

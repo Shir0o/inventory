@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { auth, onAuthStateChanged, User, signInWithPopup, googleProvider } from '../firebase';
+import { auth, db, onAuthStateChanged, User, signInWithPopup, googleProvider } from '../firebase';
+import { terminate, clearIndexedDbPersistence } from 'firebase/firestore';
 import {
   subscribeToInventory, 
   subscribeToEvents, 
@@ -251,10 +252,23 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const logout = async () => {
+    releaseAll();
+    clearData();
     try {
       await auth.signOut();
     } catch (error) {
       console.error("Logout failed", error);
+    }
+    let terminated = false;
+    try {
+      await terminate(db);
+      terminated = true;
+      await clearIndexedDbPersistence(db);
+    } catch (error) {
+      console.warn("Failed to clear local Firestore cache", error);
+    }
+    if (terminated && typeof window !== 'undefined') {
+      window.location.reload();
     }
   };
 

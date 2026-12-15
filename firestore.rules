@@ -3,6 +3,131 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: inventory
+    // Document ID: [auto-generated or SKU string, 1..128 chars]
+    // Fields:
+    //   - sku / code: string (at least one required, 1..128 chars)
+    //   - title / name: string (at least one required, 1..512 chars)
+    //   - subtitle: string | null (optional, <= 512 chars)
+    //   - category / cat: string (optional, 1..64 chars)
+    //   - language / lang: string | null (optional, <= 64 chars)
+    //   - stockLevel / stock: number (optional, >= 0)
+    //   - status: string (optional, 1..64 chars)
+    //   - unitPrice: number | null (optional, >= 0)
+    //   - reorder / pack: number | null (optional, >= 0)
+    //   - baseCode: string | null (optional, <= 128 chars)
+    //   - baseName: string | null (optional, <= 512 chars)
+    //   - aliases: list | null (optional, <= 100 entries)
+    //   - alias: string | null (optional legacy, <= 256 chars)
+    //   - editions: list | null (optional, <= 20 entries)
+    //   - unit: string | null (optional supply unit, <= 32 chars)
+    //   - unitVolume / partialRemainingVolume / totalVolumeEquivalent: number | null (optional, >= 0)
+    //   - fullUnitsCount / reorderThreshold: number | null (optional, >= 0)
+    //   - notes: string | null (optional, <= 1000 chars)
+    //   - location: string | null (optional, <= 256 chars)
+    //   - lastAuditedDate: string | null (optional, <= 64 chars)
+    //   - createdAt: timestamp | null (immutable on update)
+    //   - updatedAt: timestamp | null
+    //
+    // Collection: orders
+    // Document ID: [sanitized key or auto-generated, 1..128 chars]
+    // Fields:
+    //   - key: string (required, 1..128 chars)
+    //   - title: string (required, 1..256 chars)
+    //   - code: string (required, 1..64 chars)
+    //   - qty: number (required, >= 0)
+    //   - orderedDate: string (required, <= 64 chars)
+    //   - packs / shortOf / received: number | null (optional, >= 0)
+    //   - status: string | null (optional, <= 64 chars)
+    //   - bundle: string | null (optional, <= 128 chars)
+    //   - lang: string | null (optional, <= 32 chars)
+    //   - createdAt / updatedAt: timestamp | null
+    //
+    // Collection: events
+    // Document ID: [auto-generated, 1..128 chars]
+    // Fields:
+    //   - name: string (name or location required, 1..256 chars)
+    //   - location: string (name or location required, 1..512 chars)
+    //   - date: timestamp | string (optional, string <= 64 chars)
+    //   - materialsDistributed / totalPassed: number | null (optional, >= 0)
+    //   - status: string (optional, 1..64 chars)
+    //   - categoryStats: map | null (optional, <= 32 entries)
+    //   - lines: list | null (optional, <= 500 entries)
+    //   - corrections: list | null (optional, <= 200 entries)
+    //   - planned: bool | null (optional)
+    //   - createdAt: timestamp | null (immutable on update)
+    //   - updatedAt: timestamp | null
+    //
+    // Subcollection: events/{eventId}/materials
+    // Document ID: [auto-generated, 1..128 chars]
+    // Fields:
+    //   - itemId: string (optional, 1..128 chars)
+    //   - sku: string (required, 1..128 chars)
+    //   - title: string (required, 1..512 chars)
+    //   - language: string | null (optional, <= 64 chars)
+    //   - quantity: number (required, >= 0)
+    //   - preCount / postCount: number (optional, >= 0)
+    //   - unlinked: bool (optional)
+    //   - assignedAt: timestamp | null (immutable on update)
+    //
+    // Collection: users
+    // Document ID: [Firebase Auth UID]
+    // Fields:
+    //   - email: string (required, valid email <= 320 chars; immutable on non-admin update)
+    //   - role: string (required, in ['admin', 'user', 'guest']; immutable on non-admin update)
+    //   - displayName: string | null (optional, <= 200 chars)
+    //   - photoURL: string | null (optional, <= 2048 chars)
+    //   - lastLogin: timestamp | null (optional)
+    //   - uid: string (optional, must match userId; immutable on non-admin update)
+    //   - createdAt / updatedAt: timestamp | null (optional)
+    //
+    // Collection: authorized_emails
+    // Document ID: [lowercase email address]
+    // Fields:
+    //   - addedAt: timestamp | null (optional)
+    //   - addedBy: string | null (optional, <= 320 chars)
+    //   - email: string (optional, valid email <= 320 chars)
+    //   - note: string | null (optional, <= 500 chars)
+    //
+    // Collection: audit_logs
+    // Document ID: [auto-generated, 1..128 chars]
+    // Fields:
+    //   - action: string (required, 1..128 chars)
+    //   - targetId: string (required, <= 256 chars)
+    //   - targetType: string (required, 1..64 chars)
+    //   - details: string (required, <= 4000 chars)
+    //   - userId: string | null (optional, <= 128 chars; null or caller uid on create)
+    //   - userName: string | null (optional, <= 200 chars)
+    //   - userEmail: string | null (optional, <= 320 chars; null or caller email on create)
+    //   - timestamp: timestamp | null (immutable on update)
+    //   - metadata: map | null (optional, <= 64 entries)
+    //
+    // Collection: notifications
+    // Document ID: [auto-generated, 1..128 chars]
+    // Fields:
+    //   - type: string (required, 1..64 chars)
+    //   - title: string (required, 1..256 chars)
+    //   - message: string (required, 1..1024 chars)
+    //   - metadata: map | null (optional, <= 32 entries)
+    //   - read: bool (required)
+    //   - createdAt: timestamp | null (immutable on update)
+    //   - readAt: timestamp | null (optional, server timestamp on mark-read)
+    //   - userId: string | null (optional, <= 128 chars)
+    //
+    // Document: settings/system
+    // Fields:
+    //   - orgName / hallName / taxId / address / timezone / updateFrequency: string (optional, <= 512 chars)
+    //   - warningThreshold / criticalThreshold: number (optional, >= 0)
+    //   - categories: list (optional, <= 50 entries)
+    //   - reorder / pack: map (optional, <= 32 entries)
+    //   - people: list (optional, <= 200 entries)
+    //
+    // ===============================================================
+
+    // ===============================================================
     // Global Deny
     // ===============================================================
     match /{document=**} {
@@ -12,40 +137,74 @@ service cloud.firestore {
     // ===============================================================
     // Helper Primitives
     // ===============================================================
-    function isSignedIn() { return request.auth != null; }
-    function isVerified() { 
-      return isSignedIn() && (
-        request.auth.token.email_verified == true ||
-        isAdmin()
-      ); 
+    function isSignedIn() {
+      return request.auth != null;
     }
-    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
-    
+
+    function hasAuthEmail() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() > 0;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isVerified() {
+      return isSignedIn() && (
+        isEmailVerified() ||
+        isAdmin()
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
     function getUserData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
-    
+
+    function userHasRole(allowedRoles) {
+      return hasUserDoc() &&
+        getUserData() != null &&
+        'role' in getUserData() &&
+        getUserData().role is string &&
+        getUserData().role in allowedRoles;
+    }
+
     function isAdmin() {
       return isSignedIn() && (
-        (request.auth.token.email != null && (
-          request.auth.token.email.lower() == 'yilongwang05@gmail.com' ||
-          request.auth.token.email == 'yilongwang05@gmail.com' ||
-          request.auth.token.email == 'YilongWang05@gmail.com'
-        )) ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData().role == 'admin')
+        (hasAuthEmail() && isEmailVerified() && request.auth.token.email.lower() == 'yilongwang05@gmail.com') ||
+        userHasRole(['admin'])
       );
     }
 
     function isMember() {
       return isSignedIn() && (
         isAdmin() ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData().role in ['admin', 'user']) ||
-        request.auth.token.email_verified == true
+        userHasRole(['admin', 'user'])
       );
     }
 
     function isValidId(id) {
       return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 320 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     }
 
     function incoming() { return request.resource.data; }
@@ -55,12 +214,24 @@ service cloud.firestore {
       return field == request.time;
     }
 
+    function areImmutableFieldsUnchanged(fields) {
+      return !incoming().diff(existing()).affectedKeys().hasAny(fields);
+    }
+
     // ===============================================================
     // Validation Blueprints
     // ===============================================================
 
     function isValidInventoryItem(data) {
       return (
+        data.keys().hasOnly([
+          'sku', 'code', 'title', 'name', 'subtitle', 'category', 'cat',
+          'language', 'lang', 'stockLevel', 'stock', 'status', 'unitPrice',
+          'reorder', 'pack', 'baseCode', 'baseName', 'aliases', 'alias',
+          'editions', 'unit', 'unitVolume', 'fullUnitsCount',
+          'partialRemainingVolume', 'totalVolumeEquivalent', 'reorderThreshold',
+          'notes', 'location', 'lastAuditedDate', 'createdAt', 'updatedAt'
+        ]) &&
         // Must have an identifier
         ('sku' in data || 'code' in data) &&
         (!('sku' in data) || (data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 128)) &&
@@ -77,17 +248,27 @@ service cloud.firestore {
         (!('stock' in data) || (data.stock is number && data.stock >= 0)) &&
         // Status
         (!('status' in data) || (data.status is string && data.status.size() >= 1 && data.status.size() <= 64)) &&
-        // Optional attributes
-        (!('unitPrice' in data) || data.unitPrice == null || data.unitPrice is number) &&
-        (!('reorder' in data) || data.reorder is number) &&
-        (!('pack' in data) || data.pack is number) &&
-        (!('language' in data) || (data.language is string && data.language.size() <= 64)) &&
-        (!('lang' in data) || (data.lang is string && data.lang.size() <= 64)) &&
-        (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 512)) &&
-        (!('baseCode' in data) || (data.baseCode is string && data.baseCode.size() <= 128)) &&
-        (!('baseName' in data) || (data.baseName is string && data.baseName.size() <= 512)) &&
-        (!('aliases' in data) || data.aliases is list) &&
-        (!('editions' in data) || data.editions is list) &&
+        // Optional literature & supply attributes
+        (!('unitPrice' in data) || data.unitPrice == null || (data.unitPrice is number && data.unitPrice >= 0)) &&
+        (!('reorder' in data) || data.reorder == null || (data.reorder is number && data.reorder >= 0)) &&
+        (!('pack' in data) || data.pack == null || (data.pack is number && data.pack >= 0)) &&
+        (!('language' in data) || data.language == null || (data.language is string && data.language.size() <= 64)) &&
+        (!('lang' in data) || data.lang == null || (data.lang is string && data.lang.size() <= 64)) &&
+        (!('subtitle' in data) || data.subtitle == null || (data.subtitle is string && data.subtitle.size() <= 512)) &&
+        (!('baseCode' in data) || data.baseCode == null || (data.baseCode is string && data.baseCode.size() <= 128)) &&
+        (!('baseName' in data) || data.baseName == null || (data.baseName is string && data.baseName.size() <= 512)) &&
+        (!('aliases' in data) || data.aliases == null || (data.aliases is list && data.aliases.size() <= 100)) &&
+        (!('alias' in data) || data.alias == null || (data.alias is string && data.alias.size() <= 256)) &&
+        (!('editions' in data) || data.editions == null || (data.editions is list && data.editions.size() <= 20)) &&
+        (!('unit' in data) || data.unit == null || (data.unit is string && data.unit.size() <= 32)) &&
+        (!('unitVolume' in data) || data.unitVolume == null || (data.unitVolume is number && data.unitVolume >= 0)) &&
+        (!('fullUnitsCount' in data) || data.fullUnitsCount == null || (data.fullUnitsCount is number && data.fullUnitsCount >= 0)) &&
+        (!('partialRemainingVolume' in data) || data.partialRemainingVolume == null || (data.partialRemainingVolume is number && data.partialRemainingVolume >= 0)) &&
+        (!('totalVolumeEquivalent' in data) || data.totalVolumeEquivalent == null || (data.totalVolumeEquivalent is number && data.totalVolumeEquivalent >= 0)) &&
+        (!('reorderThreshold' in data) || data.reorderThreshold == null || (data.reorderThreshold is number && data.reorderThreshold >= 0)) &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 1000)) &&
+        (!('location' in data) || data.location == null || (data.location is string && data.location.size() <= 256)) &&
+        (!('lastAuditedDate' in data) || data.lastAuditedDate == null || (data.lastAuditedDate is string && data.lastAuditedDate.size() <= 64)) &&
         (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp) &&
         (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp)
       );
@@ -95,40 +276,140 @@ service cloud.firestore {
 
     function isValidEvent(data) {
       return (
+        data.keys().hasOnly([
+          'name', 'location', 'date', 'materialsDistributed', 'totalPassed',
+          'status', 'categoryStats', 'lines', 'corrections', 'planned',
+          'updatedAt', 'createdAt'
+        ]) &&
         ('name' in data || 'location' in data) &&
         (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 256)) &&
         (!('location' in data) || (data.location is string && data.location.size() >= 1 && data.location.size() <= 512)) &&
         (!('date' in data) || data.date is timestamp || (data.date is string && data.date.size() <= 64)) &&
-        (!('materialsDistributed' in data) || (data.materialsDistributed is number && data.materialsDistributed >= 0)) &&
+        (!('materialsDistributed' in data) || data.materialsDistributed == null || (data.materialsDistributed is number && data.materialsDistributed >= 0)) &&
+        (!('totalPassed' in data) || data.totalPassed == null || (data.totalPassed is number && data.totalPassed >= 0)) &&
         (!('status' in data) || (data.status is string && data.status.size() >= 1 && data.status.size() <= 64)) &&
-        (!('categoryStats' in data) || data.categoryStats is map) &&
-        (!('lines' in data) || data.lines is list) &&
-        (!('corrections' in data) || data.corrections is list) &&
-        (!('planned' in data) || data.planned is bool) &&
+        (!('categoryStats' in data) || data.categoryStats == null || (data.categoryStats is map && data.categoryStats.size() <= 32)) &&
+        (!('lines' in data) || data.lines == null || (data.lines is list && data.lines.size() <= 500)) &&
+        (!('corrections' in data) || data.corrections == null || (data.corrections is list && data.corrections.size() <= 200)) &&
+        (!('planned' in data) || data.planned == null || data.planned is bool) &&
         (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp) &&
         (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp)
       );
     }
 
-    function isValidUser(data) {
+    function isValidEventMaterial(data) {
+      return (
+        data.keys().hasAll(['sku', 'title', 'quantity']) &&
+        data.keys().hasOnly([
+          'itemId', 'sku', 'title', 'language', 'quantity',
+          'preCount', 'postCount', 'unlinked', 'assignedAt'
+        ]) &&
+        (!('itemId' in data) || isValidId(data.itemId)) &&
+        data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 512 &&
+        (!('language' in data) || data.language == null || (data.language is string && data.language.size() <= 64)) &&
+        data.quantity is number && data.quantity >= 0 &&
+        (!('preCount' in data) || (data.preCount is number && data.preCount >= 0)) &&
+        (!('postCount' in data) || (data.postCount is number && data.postCount >= 0)) &&
+        (!('unlinked' in data) || data.unlinked is bool) &&
+        (!('assignedAt' in data) || data.assignedAt == null || data.assignedAt is timestamp)
+      );
+    }
+
+    function isValidUser(data, userId) {
       return data.keys().hasAll(['email', 'role']) &&
-             data.email is string && data.email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$') &&
-             data.role in ['admin', 'user', 'guest'];
+             data.keys().hasOnly(['email', 'role', 'displayName', 'photoURL', 'lastLogin', 'uid', 'createdAt', 'updatedAt']) &&
+             isValidEmail(data.email) &&
+             data.role in ['admin', 'user', 'guest'] &&
+             (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 200)) &&
+             (!('photoURL' in data) || data.photoURL == null || (data.photoURL is string && data.photoURL.size() <= 2048)) &&
+             (!('lastLogin' in data) || data.lastLogin == null || data.lastLogin is timestamp) &&
+             (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
+             (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+    }
+
+    function isValidAuthorizedEmail(data) {
+      return data.keys().hasOnly(['addedAt', 'addedBy', 'email', 'note']) &&
+             (!('addedAt' in data) || data.addedAt == null || data.addedAt is timestamp) &&
+             (!('addedBy' in data) || data.addedBy == null || (data.addedBy is string && data.addedBy.size() <= 320)) &&
+             (!('email' in data) || isValidEmail(data.email)) &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 500));
     }
 
     function isValidOrder(data) {
       return data.keys().hasAll(['key', 'title', 'code', 'qty', 'orderedDate']) &&
-             data.key is string && data.key.size() <= 128 &&
-             data.title is string && data.title.size() <= 256 &&
-             data.code is string && data.code.size() <= 64 &&
+             data.keys().hasOnly([
+               'key', 'title', 'code', 'qty', 'orderedDate', 'packs',
+               'status', 'bundle', 'lang', 'shortOf', 'received',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.key is string && data.key.size() >= 1 && data.key.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 256 &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 64 &&
              data.qty is number && data.qty >= 0 &&
-             data.orderedDate is string &&
-             (!('packs' in data) || data.packs is number) &&
-             (!('status' in data) || data.status is string) &&
-             (!('bundle' in data) || data.bundle is string) &&
-             (!('lang' in data) || data.lang is string) &&
-             (!('shortOf' in data) || data.shortOf is number) &&
-             (!('received' in data) || data.received is number);
+             data.orderedDate is string && data.orderedDate.size() <= 64 &&
+             (!('packs' in data) || data.packs == null || (data.packs is number && data.packs >= 0)) &&
+             (!('status' in data) || data.status == null || (data.status is string && data.status.size() <= 64)) &&
+             (!('bundle' in data) || data.bundle == null || (data.bundle is string && data.bundle.size() <= 128)) &&
+             (!('lang' in data) || data.lang == null || (data.lang is string && data.lang.size() <= 32)) &&
+             (!('shortOf' in data) || data.shortOf == null || (data.shortOf is number && data.shortOf >= 0)) &&
+             (!('received' in data) || data.received == null || (data.received is number && data.received >= 0)) &&
+             (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'targetId', 'targetType', 'details']) &&
+             data.keys().hasOnly([
+               'action', 'targetId', 'targetType', 'details',
+               'userId', 'userName', 'userEmail', 'timestamp', 'metadata'
+             ]) &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 128 &&
+             data.targetId is string && data.targetId.size() <= 256 &&
+             data.targetType is string && data.targetType.size() >= 1 && data.targetType.size() <= 64 &&
+             data.details is string && data.details.size() <= 4000 &&
+             (!('userId' in data) || data.userId == null || (data.userId is string && data.userId.size() <= 128)) &&
+             (!('userName' in data) || data.userName == null || (data.userName is string && data.userName.size() <= 200)) &&
+             (!('userEmail' in data) || data.userEmail == null || (data.userEmail is string && data.userEmail.size() <= 320)) &&
+             (!('timestamp' in data) || data.timestamp == null || data.timestamp is timestamp) &&
+             (!('metadata' in data) || data.metadata == null || (data.metadata is map && data.metadata.size() <= 64));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['type', 'title', 'message', 'read']) &&
+             data.keys().hasOnly([
+               'type', 'title', 'message', 'metadata',
+               'read', 'createdAt', 'readAt', 'userId'
+             ]) &&
+             data.type is string && data.type.size() >= 1 && data.type.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 256 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 1024 &&
+             data.read is bool &&
+             (!('metadata' in data) || data.metadata == null || (data.metadata is map && data.metadata.size() <= 32)) &&
+             (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+             (!('readAt' in data) || data.readAt == null || data.readAt is timestamp) &&
+             (!('userId' in data) || data.userId == null || (data.userId is string && data.userId.size() <= 128));
+    }
+
+    function isValidSystemSettings(data) {
+      return data.keys().hasOnly([
+               'orgName', 'hallName', 'taxId', 'address', 'timezone',
+               'updateFrequency', 'warningThreshold', 'criticalThreshold',
+               'categories', 'reorder', 'pack', 'people'
+             ]) &&
+             (!('orgName' in data) || data.orgName == null || (data.orgName is string && data.orgName.size() <= 256)) &&
+             (!('hallName' in data) || data.hallName == null || (data.hallName is string && data.hallName.size() <= 256)) &&
+             (!('taxId' in data) || data.taxId == null || (data.taxId is string && data.taxId.size() <= 128)) &&
+             (!('address' in data) || data.address == null || (data.address is string && data.address.size() <= 512)) &&
+             (!('timezone' in data) || data.timezone == null || (data.timezone is string && data.timezone.size() <= 128)) &&
+             (!('updateFrequency' in data) || data.updateFrequency == null || (data.updateFrequency is string && data.updateFrequency.size() <= 128)) &&
+             (!('warningThreshold' in data) || data.warningThreshold == null || (data.warningThreshold is number && data.warningThreshold >= 0)) &&
+             (!('criticalThreshold' in data) || data.criticalThreshold == null || (data.criticalThreshold is number && data.criticalThreshold >= 0)) &&
+             (!('categories' in data) || data.categories == null || (data.categories is list && data.categories.size() <= 50)) &&
+             (!('reorder' in data) || data.reorder == null || (data.reorder is map && data.reorder.size() <= 32)) &&
+             (!('pack' in data) || data.pack == null || (data.pack is map && data.pack.size() <= 32)) &&
+             (!('people' in data) || data.people == null || (data.people is list && data.people.size() <= 200));
     }
 
     // ===============================================================
@@ -137,37 +418,47 @@ service cloud.firestore {
 
     match /inventory/{itemId} {
       allow read: if isMember();
-      allow create: if (isAdmin() || isMember()) && isValidId(itemId) && isValidInventoryItem(incoming()) &&
+      allow create: if isMember() && isValidId(itemId) && isValidInventoryItem(incoming()) &&
+                    (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
                     (!('updatedAt' in incoming()) || isServerTimestamp(incoming().updatedAt));
-      allow update: if (isAdmin() || isMember()) && isValidInventoryItem(incoming()) && 
+      allow update: if isMember() && isValidInventoryItem(incoming()) &&
+                    areImmutableFieldsUnchanged(['createdAt']) &&
                     (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt)) && (
         isAdmin() ||
         // Action: Stock Adjust
         incoming().diff(existing()).affectedKeys().hasOnly(['stockLevel', 'stock', 'status', 'updatedAt', 'lang', 'language']) ||
         // Action: Stock Adjust with editions
         incoming().diff(existing()).affectedKeys().hasOnly(['stockLevel', 'stock', 'status', 'editions', 'updatedAt', 'lang', 'language']) ||
-        // Action: Full Edit / Deduplication & Merge
+        // Action: Full Edit / Deduplication & Merge / Supplies Edit
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'sku', 'title', 'subtitle', 'category', 'language', 'unitPrice', 
-          'stockLevel', 'stock', 'status', 'updatedAt', 'reorder', 'pack', 'aliases', 
-          'editions', 'code', 'name', 'cat', 'baseCode', 'baseName', 'lang'
+          'sku', 'title', 'subtitle', 'category', 'language', 'unitPrice',
+          'stockLevel', 'stock', 'status', 'updatedAt', 'reorder', 'pack', 'aliases', 'alias',
+          'editions', 'code', 'name', 'cat', 'baseCode', 'baseName', 'lang',
+          'unit', 'unitVolume', 'fullUnitsCount', 'partialRemainingVolume',
+          'totalVolumeEquivalent', 'reorderThreshold', 'notes', 'location', 'lastAuditedDate'
         ])
       );
-      allow delete: if isAdmin() || isMember();
+      allow delete: if isMember();
     }
 
     match /orders/{orderId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidId(orderId) && isValidOrder(incoming());
-      allow update: if isMember() && isValidOrder(incoming());
-      allow delete: if isAdmin() || isMember();
+      allow create: if isMember() && isValidId(orderId) && isValidOrder(incoming()) &&
+                    (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
+                    (!('updatedAt' in incoming()) || isServerTimestamp(incoming().updatedAt));
+      allow update: if isMember() && isValidOrder(incoming()) &&
+                    (!('createdAt' in incoming()) || incoming().createdAt == existing().createdAt || isServerTimestamp(incoming().createdAt)) &&
+                    (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt));
+      allow delete: if isMember();
     }
 
     match /events/{eventId} {
       allow read: if isMember();
-      allow create: if (isAdmin() || isMember()) && isValidId(eventId) && isValidEvent(incoming()) &&
-                    (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt));
-      allow update: if (isAdmin() || isMember()) && isValidEvent(incoming()) && 
+      allow create: if isMember() && isValidId(eventId) && isValidEvent(incoming()) &&
+                    (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
+                    (!('updatedAt' in incoming()) || isServerTimestamp(incoming().updatedAt));
+      allow update: if isMember() && isValidEvent(incoming()) &&
+                    areImmutableFieldsUnchanged(['createdAt']) &&
                     (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt)) && (
         isAdmin() ||
         // Action: Update Status
@@ -181,7 +472,7 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly(['lines', 'corrections', 'updatedAt']) ||
         // Action: Full Edit
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'date', 'location', 'status', 'planned', 'materialsDistributed', 
+          'name', 'date', 'location', 'status', 'planned', 'materialsDistributed',
           'lines', 'categoryStats', 'corrections', 'updatedAt'
         ])
       );
@@ -189,47 +480,71 @@ service cloud.firestore {
 
       match /materials/{materialId} {
         allow read: if isMember();
-        allow create: if (isAdmin() || isMember()) && isValidId(materialId) && 
+        allow create: if isMember() && isValidId(materialId) && isValidEventMaterial(incoming()) &&
                       (!('assignedAt' in incoming()) || isServerTimestamp(incoming().assignedAt));
-        allow update: if (isAdmin() || isMember()) && (
+        allow update: if isMember() && isValidEventMaterial(incoming()) &&
+                      areImmutableFieldsUnchanged(['assignedAt']) && (
           isAdmin() ||
           incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'preCount', 'postCount'])
         );
-        allow delete: if isAdmin() || isMember();
+        allow delete: if isMember();
       }
     }
 
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isVerified() && isValidId(userId) && isValidUser(incoming()) && (
-        (isOwner(userId) && incoming().role == 'guest') || isAdmin()
+      allow create: if isVerified() && isValidId(userId) && isValidUser(incoming(), userId) && (
+        (
+          isOwner(userId) &&
+          incoming().role == 'guest' &&
+          hasAuthEmail() &&
+          incoming().email.lower() == request.auth.token.email.lower()
+        ) ||
+        isAdmin()
       );
-      allow update: if isVerified() && isValidUser(incoming()) && (
-        (isOwner(userId) && incoming().role == existing().role) || isAdmin()
+      allow update: if isVerified() && isValidUser(incoming(), userId) && (
+        (
+          isOwner(userId) &&
+          incoming().role == existing().role &&
+          incoming().email == existing().email &&
+          areImmutableFieldsUnchanged(['uid', 'createdAt'])
+        ) ||
+        isAdmin()
       );
     }
 
     match /authorized_emails/{email} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
+      allow get: if isAdmin() || (hasAuthEmail() && request.auth.token.email.lower() == email.lower());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && email is string && email.size() >= 3 && email.size() <= 320 && isValidAuthorizedEmail(incoming());
+      allow delete: if isAdmin();
     }
 
     match /audit_logs/{logId} {
-      allow read: if isAdmin() || isMember();
-      allow create: if isMember() && isValidId(logId) && (!('timestamp' in incoming()) || isServerTimestamp(incoming().timestamp));
-      allow update, delete: if isAdmin();
+      allow read: if isMember();
+      allow create: if isMember() && isValidId(logId) && isValidAuditLog(incoming()) &&
+                    (!('timestamp' in incoming()) || isServerTimestamp(incoming().timestamp)) &&
+                    (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid) &&
+                    (!('userEmail' in incoming()) || incoming().userEmail == null || (hasAuthEmail() && incoming().userEmail.lower() == request.auth.token.email.lower()));
+      allow update: if isAdmin() && isValidAuditLog(incoming()) && areImmutableFieldsUnchanged(['timestamp']);
+      allow delete: if isAdmin();
     }
 
     match /notifications/{notificationId} {
       allow read: if isMember();
-      allow create: if (isAdmin() || isMember()) && (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt));
-      allow update: if isMember() && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAt']) &&
+      allow create: if isMember() && isValidId(notificationId) && isValidNotification(incoming()) &&
+                    (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
+                    (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid);
+      allow update: if isMember() && isValidNotification(incoming()) &&
+                    areImmutableFieldsUnchanged(['createdAt']) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAt']) &&
                     isServerTimestamp(incoming().readAt);
     }
 
     match /settings/system {
       allow read: if isMember();
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && isValidSystemSettings(incoming());
+      allow delete: if isAdmin();
     }
   }
 }

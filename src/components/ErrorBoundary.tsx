@@ -22,26 +22,14 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Uncaught error:', error, errorInfo);
+  public componentDidCatch(error: Error, _errorInfo: ErrorInfo) {
+    console.error('Uncaught UI error:', error?.name || 'Error');
   }
 
   public render() {
     const { children } = this.props;
     if (this.state.hasError) {
-      let errorMessage = "An unexpected error occurred.";
-      
-      try {
-        // Check if it's a Firestore error JSON
-        if (this.state.error?.message) {
-          const parsed = JSON.parse(this.state.error.message);
-          if (parsed.error && parsed.operationType) {
-            errorMessage = `Firestore ${parsed.operationType} error: ${parsed.error}`;
-          }
-        }
-      } catch {
-        errorMessage = this.state.error?.message || errorMessage;
-      }
+      const errorMessage = "An unexpected error occurred.";
 
       return (
         <div className="min-h-screen flex items-center justify-center bg-background p-4">
