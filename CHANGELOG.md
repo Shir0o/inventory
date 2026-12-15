@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.7](https://github.com/Shir0o/inventory/compare/v1.4.6...v1.4.7) (2026-12-15)
+
+
+### Bug Fixes
+
+* **privacy:** harden Firestore rules, error scrubbing, logout cache, and MCP bind ([#92](https://github.com/Shir0o/inventory/issues/92)) ([9f17511](https://github.com/Shir0o/inventory/commit/9f17511fbeb58a9682d3f33fa79a7c27bbabb035))
+
 ## [1.4.6](https://github.com/Shir0o/inventory/compare/v1.4.5...v1.4.6) (2026-12-12)
 
 
