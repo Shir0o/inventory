@@ -42,9 +42,9 @@
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
-    "@sentry/bundler-plugins": "^11.23.0",
+    "@sentry/bundler-plugins": "^11.27.0",
     "@types/express": "^5.0.6",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
