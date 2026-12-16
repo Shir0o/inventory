@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/Shir0o/inventory/compare/v1.5.0...v1.5.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ui:** lower privacy consent banner layer and clear sidebar ([#97](https://github.com/Shir0o/inventory/issues/97)) ([8a2f79a](https://github.com/Shir0o/inventory/commit/8a2f79a20fddaaa26d71fe34cdfb400a170d45d5))
+
 ## [1.5.0](https://github.com/Shir0o/inventory/compare/v1.4.7...v1.5.0) (2026-12-16)
 
 
