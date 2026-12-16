@@ -1,16 +1,5 @@
-import { GoogleGenAI, Type } from "@google/genai";
-
-let aiInstance: any = null;
-
-function getAI() {
-  if (aiInstance) return aiInstance;
-  const key = import.meta.env.VITE_GEMINI_API_KEY || "";
-  if (!key) {
-    console.warn("VITE_GEMINI_API_KEY is missing. AI features will be disabled.");
-  }
-  aiInstance = new GoogleGenAI({ apiKey: key || "MISSING_KEY" });
-  return aiInstance;
-}
+import { sanitizeTextForAi } from "../lib/aiSanitizer";
+import { AiConsentRequiredError, generateAiContent } from "./aiProxy";
 
 export interface ParsedInventoryItem {
   sku: string;
@@ -44,9 +33,9 @@ export interface ParsedEvent {
 
 export async function parseInventoryData(rawData: string, categories: string[] = ['Bibles', 'Tracts', 'Booklets']): Promise<ParsedInventoryItem[]> {
   try {
-    const response = await getAI().models.generateContent({
+    const text = await generateAiContent({
       model: "gemini-3-flash-preview",
-      contents: `Parse the following inventory data into a structured JSON format. 
+      prompt: `Parse the following inventory data into a structured JSON format. 
       The data might be from a CSV, a list, or a messy text block.
       
       Schema:
@@ -64,50 +53,48 @@ export async function parseInventoryData(rawData: string, categories: string[] =
       - status: string (required, must be one of: Healthy, Low, Out. Logic: Healthy > 250, Low <= 250, Out = 0)
       
       Data to parse:
-      ${rawData}
+      ${sanitizeTextForAi(rawData)}
       `,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              sku: { type: Type.STRING },
-              title: { type: Type.STRING },
-              subtitle: { type: Type.STRING },
-              category: { 
-                type: Type.STRING,
-                enum: categories
-              },
-              language: { type: Type.STRING },
-              stockLevel: { type: Type.NUMBER },
-              status: { 
-                type: Type.STRING,
-                enum: ['Healthy', 'Low', 'Out']
-              }
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            sku: { type: 'STRING' },
+            title: { type: 'STRING' },
+            subtitle: { type: 'STRING' },
+            category: {
+              type: 'STRING',
+              enum: categories
             },
-            required: ['sku', 'title', 'category', 'stockLevel', 'status']
-          }
+            language: { type: 'STRING' },
+            stockLevel: { type: 'NUMBER' },
+            status: {
+              type: 'STRING',
+              enum: ['Healthy', 'Low', 'Out']
+            }
+          },
+          required: ['sku', 'title', 'category', 'stockLevel', 'status']
         }
       }
     });
 
-    const text = response.text;
     if (!text) return [];
-    
+
     return JSON.parse(text);
   } catch (error) {
     console.error("AI Parsing failed:", error);
+    if (error instanceof AiConsentRequiredError) throw error;
     throw new Error("Failed to parse inventory data with AI.");
   }
 }
 
 export async function parseEventData(rawData: string): Promise<ParsedEvent[]> {
   try {
-    const response = await getAI().models.generateContent({
+    const text = await generateAiContent({
       model: "gemini-3-flash-preview",
-      contents: `Parse the following event distribution data into a structured JSON format. 
+      prompt: `Parse the following event distribution data into a structured JSON format. 
       The data might contain multiple rows for the same event showing different materials distributed. 
       Group materials by event.
       
@@ -131,47 +118,45 @@ export async function parseEventData(rawData: string): Promise<ParsedEvent[]> {
       CRITICAL: Use the language-specific SKUs ('_EN', '_ES') whenever language is mentioned in bulk counts.
       
       Data to parse:
-      ${rawData}
+      ${sanitizeTextForAi(rawData)}
       `,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              name: { type: Type.STRING },
-              date: { type: Type.STRING },
-              location: { type: Type.STRING },
-              status: { 
-                type: Type.STRING,
-                enum: ['Scheduled', 'Stock Alert', 'Completed']
-              },
-              materials: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    sku: { type: Type.STRING },
-                    quantity: { type: Type.NUMBER },
-                    title: { type: Type.STRING }
-                  },
-                  required: ['sku', 'quantity']
-                }
-              }
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            name: { type: 'STRING' },
+            date: { type: 'STRING' },
+            location: { type: 'STRING' },
+            status: {
+              type: 'STRING',
+              enum: ['Scheduled', 'Stock Alert', 'Completed']
             },
-            required: ['name', 'date', 'location', 'status', 'materials']
-          }
+            materials: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  sku: { type: 'STRING' },
+                  quantity: { type: 'NUMBER' },
+                  title: { type: 'STRING' }
+                },
+                required: ['sku', 'quantity']
+              }
+            }
+          },
+          required: ['name', 'date', 'location', 'status', 'materials']
         }
       }
     });
 
-    const text = response.text;
     if (!text) return [];
-    
+
     return JSON.parse(text);
   } catch (error) {
     console.error("AI Event Parsing failed:", error);
+    if (error instanceof AiConsentRequiredError) throw error;
     throw new Error("Failed to parse event data with AI.");
   }
 }

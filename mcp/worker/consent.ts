@@ -1,11 +1,12 @@
-// Consent screen = the shared access-password gate.
+// Consent screen = per-member access-token gate.
 //
 // GET  /authorize renders the form bound to this browser by the provider's
 //      consent handle (cookie + one-time handle, no CSRF token of our own).
-// POST /authorize verifies the password, then issues the authorization code for
-//      the shared member identity.
+// POST /authorize verifies the member token, checks the member's Firestore
+//      role, then issues the authorization code for that member's identity.
 import type { AuthRequest, ConsentTransaction } from '@cloudflare/workers-oauth-provider';
 import type { Env } from './index.ts';
+import { resolveMemberCredential } from './members.ts';
 
 export async function handleConsent(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
   const helpers = env.OAUTH_PROVIDER;
@@ -20,49 +21,30 @@ export async function handleConsent(request: Request, env: Env, _ctx: ExecutionC
   }
 
   const body = await request.formData();
-  const password = String(body.get('password') ?? '');
+  const credential = String(body.get('credential') ?? body.get('password') ?? '');
   const handle = String(body.get('handle') ?? '');
   const authRequest = await helpers.parseAuthRequest(request);
+  const member = await resolveMemberCredential(env, credential);
 
-  if (!(await verifyAccessPassword(env, password))) {
+  if (!member) {
     // Consume nothing: the old handle stays bound to this browser, but we mint a
     // fresh one so a stolen page cannot be replayed.
     const consent = await helpers.beginConsent(authRequest);
-    return form(authRequest, consent, 'That password was not accepted.', 401);
+    return form(authRequest, consent, 'That access token was not accepted.', 401);
   }
 
   const approved = await helpers.approveConsent(request, handle, { scope: authRequest.scope });
   const { redirectTo } = await helpers.completeAuthorization({
     request: approved.request,
-    userId: env.MCP_MEMBER_ID || 'lit-ledger-team',
-    metadata: { source: 'access-password' },
+    userId: member.member,
+    metadata: { source: member.source },
     scope: approved.request.scope,
-    props: { member: env.MCP_MEMBER_ID || 'lit-ledger-team' },
+    props: { member: member.member, name: member.name, uid: member.uid, role: member.role },
   });
 
   const headers = new Headers(approved.headers);
   headers.set('location', redirectTo);
   return new Response(null, { status: 302, headers });
-}
-
-/**
- * Compares SHA-256 digests so the comparison is constant-time and does not leak
- * the password length. An unset secret never matches.
- */
-async function verifyAccessPassword(env: Env, password: string): Promise<boolean> {
-  const expected = env.MCP_ACCESS_PASSWORD;
-  if (!expected || !password) return false;
-
-  const encoder = new TextEncoder();
-  const [provided, wanted] = await Promise.all([
-    crypto.subtle.digest('SHA-256', encoder.encode(password)),
-    crypto.subtle.digest('SHA-256', encoder.encode(expected)),
-  ]);
-  const a = new Uint8Array(provided);
-  const b = new Uint8Array(wanted);
-  let difference = 0;
-  for (let index = 0; index < a.length; index++) difference |= a[index] ^ b[index];
-  return difference === 0;
 }
 
 function form(authRequest: AuthRequest, consent: ConsentTransaction, error: string | null, status = 200): Response {
@@ -116,12 +98,12 @@ function page(client: string, handle: string, error: string | null): string {
   <p><strong>${esc(client)}</strong> is asking to read the inventory and change stock levels.</p>
   <form method="post">
     <input type="hidden" name="handle" value="${esc(handle)}">
-    <label for="password">Access password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+    <label for="credential">Personal access token</label>
+    <input id="credential" name="credential" type="password" autocomplete="off" required autofocus>
     ${error ? `<p class="err">${esc(error)}</p>` : ''}
     <button type="submit">Connect</button>
   </form>
-  <p class="fine">Claude can update stock and create catalog items. Every change is logged.</p>
+  <p class="fine">Your token identifies your account in the audit log. Every change is logged.</p>
 </main>
 </body>
 </html>`;

@@ -16,10 +16,12 @@ MCP_MEMBER_ID = "lit-ledger-team"
 
 # Secrets (never in this file):
 #   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   # the service-account JSON, one line
-#   npx wrangler secret put MCP_ACCESS_PASSWORD        # the consent-screen password
+#   npx wrangler secret put MCP_MEMBER_TOKENS          # JSON array of { token, uid|email, name }
+#   npx wrangler secret put GEMINI_API_KEY             # server-side key for /ai/generate
+#   npx wrangler secret put MCP_ACCESS_PASSWORD        # deprecated shared-password fallback
 #   npx wrangler secret put MCP_AUTH_TOKEN             # optional static Bearer token for CLI/IDE clients
 #
-# For local `wrangler dev`, put the same two values in mcp/.dev.vars.
+# For local `wrangler dev`, put the same values in mcp/.dev.vars.
 
 [observability]
 enabled = true

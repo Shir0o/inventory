@@ -278,9 +278,17 @@ new one on the next request.
 
 `mcp/worker` serves the same fifteen tools over MCP Streamable HTTP on Cloudflare Workers,
 fronted by OAuth 2.1 (dynamic client registration, PKCE S256, refresh tokens) from
-`@cloudflare/workers-oauth-provider`. The consent screen asks for a shared access password
-stored as the `MCP_ACCESS_PASSWORD` secret; the Worker compares SHA-256 digests, so the
-password never lands in KV, logs or code.
+`@cloudflare/workers-oauth-provider`. The consent screen asks for a member's personal access
+token from the `MCP_MEMBER_TOKENS` secret; the Worker compares SHA-256 digests, resolves the
+token to a Firebase `users/{uid}` profile with role `admin` or `user` (role `user` is
+read-only for MCP write tools), and records that member
+(uid + display name, no raw email) on MCP audit logs. If `MCP_MEMBER_TOKENS` is unset, the
+deprecated shared `MCP_ACCESS_PASSWORD` fallback still works with `MCP_MEMBER_ID`.
+
+The same Worker also exposes an authenticated Gemini proxy at `POST /ai/generate`. The web app
+sends its Firebase ID token plus an already-sanitized prompt; the Worker verifies the ID token
+(Google securetoken JWKs + Firestore role check) and forwards the request with the server-side
+`GEMINI_API_KEY` secret. The browser never receives the Gemini key.
 
 The Worker cannot run `firebase-admin`, so it uses `mcp/rest-store.ts`: the Firestore REST
 API, authenticated with a service-account JWT signed through WebCrypto, pointed at the
@@ -303,7 +311,9 @@ Secrets are set with `wrangler secret put` and never appear in the file:
 | Secret | Purpose |
 | --- | --- |
 | `FIREBASE_SERVICE_ACCOUNT` | Service-account JSON on one line (`roles/datastore.user` is enough). |
-| `MCP_ACCESS_PASSWORD` | Password shown on the consent screen. |
+| `MCP_MEMBER_TOKENS` | JSON array of `{ "token": "...", "uid": "...", "name": "..." }` (or `email` instead of `uid`) for per-user MCP identity. |
+| `GEMINI_API_KEY` | Server-side Gemini key used by `/ai/generate`. |
+| `MCP_ACCESS_PASSWORD` | Deprecated shared consent-screen password fallback. |
 
 ### Deploy
 
@@ -312,7 +322,9 @@ cd mcp
 npx wrangler login
 npx wrangler kv namespace create OAUTH_KV   # paste the id into wrangler.toml
 npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   # service-account JSON, one line
-npx wrangler secret put MCP_ACCESS_PASSWORD
+npx wrangler secret put MCP_MEMBER_TOKENS          # per-user tokens mapped to Firebase users
+npx wrangler secret put GEMINI_API_KEY
+# optional deprecated fallback: npx wrangler secret put MCP_ACCESS_PASSWORD
 # edit worker/config.ts → PUBLIC_URL to the deployed origin
 npx wrangler deploy
 ```
@@ -327,14 +339,14 @@ For local development, create `mcp/.dev.vars` (git-ignored) with the same two se
 `npx wrangler dev` from `mcp/`.
 
 Then in Claude: **Settings → Connectors → Add custom connector**, URL
-`https://<origin>/mcp`. Claude registers itself, opens the consent page, and you enter the
-access password once. The mobile app picks the connector up from the same account.
+`https://<origin>/mcp`. Claude registers itself, opens the consent page, and you enter your
+personal access token once. The mobile app picks the connector up from the same account.
 
 ### What the flow looks like
 
 1. Client fetches `/.well-known/oauth-protected-resource/mcp` → issuer.
 2. Registers at `/register` (DCR), starts `/authorize` with PKCE.
-3. Consent page posts the access password; the Worker verifies its digest.
+3. Consent page posts the personal access token; the Worker verifies its digest and the member's Firestore role.
 4. `/token` exchanges the code for a 1-hour access token + 30-day refresh token.
 5. `/mcp` accepts the bearer token; `env.OAUTH_PROVIDER` validates it before the handler runs.
 

@@ -20,6 +20,7 @@ import {
 } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import { StockUpdate, DEFAULT_WARNING_LIMIT, DEFAULT_CRITICAL_LIMIT } from '../lib/countPosting';
+import { AUDIT_LOG_RETENTION_DAYS, sanitizeAuditLogRecord } from '../lib/auditPolicy';
 
 export enum OperationType {
   CREATE = 'create',
@@ -108,26 +109,45 @@ export type AuditAction =
 export async function createAuditLog(action: AuditAction, targetId: string, targetType: string, details: string, metadata?: any) {
   const path = 'audit_logs';
   try {
-    const logData: any = {
+    const logData: any = sanitizeAuditLogRecord({
       action,
       targetId,
       targetType,
       details,
       userId: auth.currentUser?.uid || null,
       userName: auth.currentUser?.displayName || 'Unknown User',
-      userEmail: auth.currentUser?.email || null,
-      timestamp: serverTimestamp()
-    };
+      timestamp: serverTimestamp(),
+      ...(metadata !== undefined ? { metadata } : {})
+    });
 
-    if (metadata !== undefined) {
-      logData.metadata = cleanUndefined(metadata);
-    }
-
-    return await addDoc(collection(db, path), logData);
+    return await addDoc(collection(db, path), cleanUndefined(logData));
   } catch (error) {
     console.error("Failed to create audit log", error);
     // We don't throw here to avoid blocking the main operation if logging fails
   }
+}
+
+export async function pruneExpiredAuditLogs(now = Date.now()): Promise<number> {
+  const cutoff = Timestamp.fromDate(new Date(now - AUDIT_LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000));
+  const snapshot = await getDocs(query(collection(db, 'audit_logs'), where('timestamp', '<', cutoff)));
+  const docs = snapshot.docs;
+  let deleted = 0;
+  for (let index = 0; index < docs.length; index += 400) {
+    const batch = writeBatch(db);
+    const chunk = docs.slice(index, index + 400);
+    for (const entry of chunk) batch.delete(entry.ref);
+    await batch.commit();
+    deleted += chunk.length;
+  }
+  if (deleted > 0) {
+    await createAuditLog(
+      'AUDIT_LOG_PRUNED',
+      'audit_logs',
+      'system',
+      `Pruned ${deleted} audit log(s) older than ${AUDIT_LOG_RETENTION_DAYS} days`
+    );
+  }
+  return deleted;
 }
 
 export async function deleteAuditLog(id: string) {
@@ -469,7 +489,6 @@ export async function batchApplyCountStockUpdates(
   const CHUNK_SIZE = 120;
   const userId = auth.currentUser?.uid || null;
   const userName = auth.currentUser?.displayName || 'Unknown User';
-  const userEmail = auth.currentUser?.email || null;
   const dateStr = new Date().toISOString().split('T')[0];
 
   let savedEventId = extras?.event?.id;
@@ -513,14 +532,13 @@ export async function batchApplyCountStockUpdates(
             });
           }
 
-          batch.set(doc(collection(db, 'audit_logs')), {
+          batch.set(doc(collection(db, 'audit_logs')), sanitizeAuditLogRecord({
             action: 'STOCK_UPDATE',
             targetId: u.id,
             targetType: 'inventory',
             details: `Stock adjusted for ${u.title}: ${u.previousStock} -> ${u.newStock} (${u.delta > 0 ? '+' : ''}${u.delta})`,
             userId,
             userName,
-            userEmail,
             timestamp: serverTimestamp(),
             metadata: {
               item: { stockLevel: u.newStock },
@@ -529,7 +547,7 @@ export async function batchApplyCountStockUpdates(
               delta: u.delta,
               occurredAt: dateStr
             }
-          });
+          }));
         }
       }
 
@@ -547,17 +565,16 @@ export async function batchApplyCountStockUpdates(
 
         if (extras.auditLog) {
           const auditRef = doc(collection(db, 'audit_logs'));
-          batch.set(auditRef, {
+          batch.set(auditRef, sanitizeAuditLogRecord({
             action: 'COUNT_POSTED',
             targetId: savedEventId || extras.auditLog.targetId,
             targetType: 'event',
             details: extras.auditLog.details,
             userId,
             userName,
-            userEmail,
             timestamp: serverTimestamp(),
             metadata: extras.auditLog.metadata ? cleanUndefined(extras.auditLog.metadata) : null
-          });
+          }));
         }
       }
 
@@ -1485,32 +1502,28 @@ export async function syncUserProfile(user: any) {
     
     if (!userDoc.exists()) {
       const normalizedEmail = user.email?.toLowerCase();
-      const primaryAdminEmail = import.meta.env.VITE_PRIMARY_ADMIN_EMAIL?.toLowerCase() || "yilongwang05@gmail.com";
-      const isPrimaryAdmin = normalizedEmail === primaryAdminEmail;
-
-      if (!isPrimaryAdmin) {
-        // Only check authorized_emails collection if not the primary admin
-        let authEmailDoc;
-        try {
-          const authEmailRef = doc(db, 'authorized_emails', normalizedEmail);
-          authEmailDoc = await getDoc(authEmailRef);
-        } catch (emailErr: any) {
-          if (emailErr?.message?.includes('offline') || emailErr?.code === 'unavailable') {
-            console.info("Firestore client currently offline; deferring email authorization check.");
-            return;
-          }
-          throw emailErr;
-        }
-
-        if (!authEmailDoc || !authEmailDoc.exists()) {
-          throw new Error("NOT_AUTHORIZED");
-        }
+      if (!normalizedEmail) {
+        throw new Error("NOT_AUTHORIZED");
       }
 
-      // New user defaults to 'guest' role for admin approval flow
-      // Unless it's the default admin email
-      const role = isPrimaryAdmin ? 'admin' : 'guest';
-      return await setDoc(userRef, { ...data, role });
+      // Only invited emails may create a profile; new profiles start as guests.
+      let authEmailDoc;
+      try {
+        const authEmailRef = doc(db, 'authorized_emails', normalizedEmail);
+        authEmailDoc = await getDoc(authEmailRef);
+      } catch (emailErr: any) {
+        if (emailErr?.message?.includes('offline') || emailErr?.code === 'unavailable') {
+          console.info("Firestore client currently offline; deferring email authorization check.");
+          return;
+        }
+        throw emailErr;
+      }
+
+      if (!authEmailDoc || !authEmailDoc.exists()) {
+        throw new Error("NOT_AUTHORIZED");
+      }
+
+      return await setDoc(userRef, { ...data, role: 'guest' });
     } else {
       return await updateDoc(userRef, data);
     }

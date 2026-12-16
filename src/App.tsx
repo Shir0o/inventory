@@ -55,6 +55,7 @@ import { collectionsForView } from './lib/collectionLoadPlan';
 import { buildCountStockUpdates } from './lib/countPosting';
 import { isSept18DeliveryReconciled, reconcileSept18Delivery } from './services/historyReconciliationService';
 import { AlertTriangle, Database, RefreshCw, ShieldAlert, PlusCircle } from 'lucide-react';
+import { PrivacyConsentBanner } from './components/PrivacyConsentBanner';
 
 export function App() {
   const { 
@@ -300,7 +301,7 @@ export function App() {
       reorder: rawSettings?.reorder || defaultReorder,
       pack: rawSettings?.pack || defaultPack,
       people: rawSettings?.people || [
-        { id: 'p1', name: user?.displayName || 'Yilong Wang', email: user?.email || 'YilongWang05@gmail.com', role: 'Admin', self: true }
+        { id: 'p1', name: user?.displayName || 'Signed-in user', email: user?.email || '', role: 'Admin', self: true }
       ]
     };
   }, [rawSettings, user]);
@@ -1533,11 +1534,14 @@ export function App() {
             titles={titles}
             rawInventory={rawInventory}
             settings={settings}
+            isAdmin={isAdmin}
             onSaveSettings={handleSaveSettings}
           />
         )}
         </main>
       </div>
+
+      <PrivacyConsentBanner />
 
       {/* Count Event Full Screen Takeover Flow */}
       {isCounting && (

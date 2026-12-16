@@ -1,16 +1,6 @@
-import { GoogleGenAI, Type } from "@google/genai";
-
-let aiInstance: GoogleGenAI | null = null;
-
-function getAI() {
-  if (aiInstance) return aiInstance;
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
-  if (!apiKey) {
-    console.warn("Gemini API key is missing. AI features will be disabled. Set VITE_GEMINI_API_KEY in your environment.");
-  }
-  aiInstance = new GoogleGenAI({ apiKey: apiKey || "MISSING_KEY" });
-  return aiInstance;
-}
+import { hasAiConsent } from '../lib/privacy';
+import { sanitizeForAi } from '../lib/aiSanitizer';
+import { AiConsentRequiredError, generateAiContent } from './aiProxy';
 
 export interface InventoryNeed {
   itemId: string;
@@ -28,13 +18,13 @@ export async function getInventoryPredictions(
   events: any[],
   auditLogs: any[]
 ): Promise<InventoryNeed[]> {
-  if (!import.meta.env.VITE_GEMINI_API_KEY) {
-    console.warn("Gemini API Key is not set. Predictive analysis will not work.");
+  if (!hasAiConsent()) {
+    console.warn("Optional AI features are not enabled. Accept optional features to use predictive analysis.");
     return [];
   }
 
-  // Prepare data for the prompt
-  const inventoryData = inventory.map(item => ({
+  // Prepare data for the prompt; notes and identity fields are removed.
+  const inventoryData = sanitizeForAi(inventory.map(item => ({
     id: item.id,
     sku: item.sku,
     title: item.title,
@@ -42,17 +32,17 @@ export async function getInventoryPredictions(
     language: item.language,
     stockLevel: item.stockLevel,
     status: item.status
-  }));
+  })));
 
-  const eventData = events.map(event => ({
+  const eventData = sanitizeForAi(events.map(event => ({
     name: event.name,
     date: event.date,
     materialsDistributed: event.materialsDistributed,
     status: event.status
-  }));
+  })));
 
   // Filter logs for distribution actions to see trends
-  const trendLogs = auditLogs
+  const trendLogs = sanitizeForAi(auditLogs
     .filter(log => log.action === 'DISTRIBUTION')
     .slice(0, 50) // Last 50 relevant logs
     .map(log => ({
@@ -60,7 +50,7 @@ export async function getInventoryPredictions(
       details: log.details,
       timestamp: log.timestamp,
       metadata: log.metadata
-    }));
+    })));
 
   const prompt = `
     You are an expert inventory analyst for a literature distribution organization.
@@ -94,34 +84,32 @@ export async function getInventoryPredictions(
   `;
 
   try {
-    const response = await getAI().models.generateContent({
+    const text = await generateAiContent({
       model: "gemini-3.1-pro-preview",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              itemId: { type: Type.STRING },
-              sku: { type: Type.STRING },
-              title: { type: Type.STRING },
-              currentStock: { type: Type.NUMBER },
-              predictedNeed: { type: Type.NUMBER },
-              confidence: { type: Type.NUMBER },
-              reasoning: { type: Type.STRING },
-              priority: { type: Type.STRING, enum: ['High', 'Medium', 'Low'] }
-            },
-            required: ["itemId", "sku", "title", "currentStock", "predictedNeed", "confidence", "reasoning", "priority"]
-          }
+      prompt,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            itemId: { type: 'STRING' },
+            sku: { type: 'STRING' },
+            title: { type: 'STRING' },
+            currentStock: { type: 'NUMBER' },
+            predictedNeed: { type: 'NUMBER' },
+            confidence: { type: 'NUMBER' },
+            reasoning: { type: 'STRING' },
+            priority: { type: 'STRING', enum: ['High', 'Medium', 'Low'] }
+          },
+          required: ["itemId", "sku", "title", "currentStock", "predictedNeed", "confidence", "reasoning", "priority"]
         }
       }
     });
 
-    const result = JSON.parse(response.text || "[]");
-    return result;
+    return JSON.parse(text || "[]");
   } catch (error) {
+    if (error instanceof AiConsentRequiredError) return [];
     console.error("Error getting inventory predictions:", error);
     return [];
   }

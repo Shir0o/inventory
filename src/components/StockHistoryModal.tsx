@@ -274,7 +274,7 @@ const StockHistoryModal = ({ isOpen, onClose, item, settings, onLogMovement }: S
                           <div className="pt-2 border-t border-outline-variant/60 flex items-center gap-2 text-on-surface-variant text-[9px]">
                             <User className="w-3 h-3" />
                             <span className="font-bold uppercase tracking-widest">
-                              Logged by {log.userName || 'Admin'} {log.userEmail ? `(${log.userEmail})` : ''}
+                              Logged by {log.userName || 'Admin'}
                             </span>
                           </div>
                         </div>

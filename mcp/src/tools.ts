@@ -10,6 +10,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { FirestoreBackend, FirestoreDoc } from './backend.ts';
+import { redactEmails } from './audit.ts';
 import { normalizeSku, planEventEdit, planItemEdit, STAT_KEYS, type StatKey } from './edits.ts';
 import {
   buildSupplyDoc,
@@ -251,7 +252,23 @@ function scoreItem(item: Record<string, unknown>, query: string, terms: string[]
   return 10;
 }
 
-export function createMcpServer(backend: FirestoreBackend): McpServer {
+export interface McpAuditIdentity {
+  userId?: string | null;
+  userName?: string;
+  role?: string;
+}
+
+export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIdentity = {}): McpServer {
+  const auditIdentity = {
+    userId: identity.userId ?? null,
+    userName: identity.userName || 'Lit-Ledger MCP',
+  };
+  const canWrite = identity.role === undefined || identity.role === 'admin';
+  const requireWriteAccess = () => {
+    if (!canWrite) {
+      throw new Error('This MCP identity is read-only; changing inventory requires an admin member token.');
+    }
+  };
   const server = new McpServer(
     {
       name: 'lit-ledger',
@@ -594,6 +611,7 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
     },
     async ({ itemId, sku, mode, quantity, reason }) =>
       runTool(async () => {
+        requireWriteAccess();
         const reorder = await loadReorderTable(backend);
         const target = await resolveItem(backend, { itemId, sku });
         const title = String(target.data.title ?? target.data.name ?? target.id);
@@ -620,15 +638,15 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
               ? `Received ${quantity} unit(s) of ${title}`
               : `Gave out ${quantity} unit(s) of ${title}`;
         const detail = `${action} (${result.previousStock} → ${result.nextStock})`;
-        const note = reason?.trim();
+        const note = reason ? redactEmails(reason.trim()) : undefined;
 
         await backend.addDoc('audit_logs', {
           action: 'STOCK_UPDATE',
           targetId: target.id,
           targetType: 'inventory',
-          details: note ? `${detail} • "${note}"` : detail,
-          userId: null,
-          userName: 'Lit-Ledger MCP',
+          details: redactEmails(note ? `${detail} • "${note}"` : detail),
+          userId: auditIdentity.userId,
+          userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
           metadata: {
@@ -675,6 +693,7 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
     },
     async ({ sku, title, category, language, subtitle, unitPrice, stockLevel }) =>
       runTool(async () => {
+        requireWriteAccess();
         const reorder = await loadReorderTable(backend);
         const normalizedSku = sku.trim().toUpperCase();
 
@@ -702,9 +721,9 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
           action: 'ITEM_CREATED',
           targetId: itemId,
           targetType: 'inventory',
-          details: `Created catalog item: ${title.trim()} (${normalizedSku})`,
-          userId: null,
-          userName: 'Lit-Ledger MCP',
+          details: redactEmails(`Created catalog item: ${title.trim()} (${normalizedSku})`),
+          userId: auditIdentity.userId,
+          userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
           metadata: { source: 'mcp', sku: normalizedSku, category, language, stockLevel },
@@ -744,6 +763,7 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
     },
     async ({ itemId, sku, newSku, newTitle, newSubtitle, reason }) =>
       runTool(async () => {
+        requireWriteAccess();
         if (newSku === undefined && newTitle === undefined && newSubtitle === undefined) {
           throw new Error('Give at least one of newSku, newTitle or newSubtitle.');
         }
@@ -772,14 +792,14 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
 
         const title = String(plan.fields.title ?? target.data.title ?? target.data.name ?? target.id);
         const summary = plan.changes.map((change) => `${change.field}: ${change.from ?? '(none)'} → ${change.to}`).join('; ');
-        const note = reason?.trim();
+        const note = reason ? redactEmails(reason.trim()) : undefined;
         await backend.addDoc('audit_logs', {
           action: 'ITEM_UPDATED',
           targetId: target.id,
           targetType: 'inventory',
-          details: `Edited ${title} (${summary})${note ? ` • "${note}"` : ''}`,
-          userId: null,
-          userName: 'Lit-Ledger MCP',
+          details: redactEmails(`Edited ${title} (${summary})${note ? ` • "${note}"` : ''}`),
+          userId: auditIdentity.userId,
+          userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
           metadata: {
@@ -827,6 +847,7 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
     },
     async ({ eventId, name, location, date, status, materialsDistributed, categoryStats, reason }) =>
       runTool(async () => {
+        requireWriteAccess();
         const plan = await backend.runTransaction(async (tx) => {
           const current = await tx.get(`events/${eventId}`);
           if (!current) {
@@ -845,14 +866,14 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
         });
 
         const summary = plan.changes.map((change) => `${change.field}: ${change.from ?? '(none)'} → ${change.to}`).join('; ');
-        const note = reason?.trim();
+        const note = reason ? redactEmails(reason.trim()) : undefined;
         await backend.addDoc('audit_logs', {
           action: 'EVENT_UPDATED',
           targetId: eventId,
           targetType: 'event',
-          details: `Updated event: ${plan.eventName} (${summary})${note ? ` • "${note}"` : ''}`,
-          userId: null,
-          userName: 'Lit-Ledger MCP',
+          details: redactEmails(`Updated event: ${plan.eventName} (${summary})${note ? ` • "${note}"` : ''}`),
+          userId: auditIdentity.userId,
+          userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
           metadata: {
@@ -985,6 +1006,7 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
     },
     async ({ itemId, sku, countedOn, reason, ...edit }) =>
       runTool(async () => {
+        requireWriteAccess();
         const target = await resolveSupply({ itemId, sku });
         const auditedOn = countedOn ?? pacificToday();
 
@@ -1002,14 +1024,14 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
         const summary = plan.changes
           .map((change) => `${change.field}: ${change.from ?? '(none)'} → ${change.to ?? '(none)'}`)
           .join('; ');
-        const note = reason?.trim();
+        const note = reason ? redactEmails(reason.trim()) : undefined;
         await backend.addDoc('audit_logs', {
           action: 'SUPPLY_UPDATED',
           targetId: target.id,
           targetType: 'inventory',
-          details: `Updated supply: ${name} (${summary})${note ? ` • "${note}"` : ''}`,
-          userId: null,
-          userName: 'Lit-Ledger MCP',
+          details: redactEmails(`Updated supply: ${name} (${summary})${note ? ` • "${note}"` : ''}`),
+          userId: auditIdentity.userId,
+          userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
           metadata: {
@@ -1060,6 +1082,7 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
     },
     async ({ name, category, unit, unitVolume, fullUnitsCount, partialRemainingVolume, reorderThreshold, sku, location, notes, countedOn }) =>
       runTool(async () => {
+        requireWriteAccess();
         const { docs } = await fetchInventory(backend);
         const wantedName = name.trim().toLowerCase();
         const sameName = docs.find(
@@ -1098,9 +1121,9 @@ export function createMcpServer(backend: FirestoreBackend): McpServer {
           action: 'ITEM_CREATED',
           targetId: itemId,
           targetType: 'inventory',
-          details: `Created supply: ${fields.name} (${finalSku})`,
-          userId: null,
-          userName: 'Lit-Ledger MCP',
+          details: redactEmails(`Created supply: ${fields.name} (${finalSku})`),
+          userId: auditIdentity.userId,
+          userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
           metadata: { source: 'mcp', sku: finalSku, category, unit, fullUnitsCount, partialRemainingVolume: fields.partialRemainingVolume },

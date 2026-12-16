@@ -7,8 +7,9 @@ import { FirebaseProvider } from './context/FirebaseContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { registerSW } from 'virtual:pwa-register';
 import { initSentry } from './lib/sentry';
+import { hasTelemetryConsent } from './lib/privacy';
 
-initSentry();
+if (hasTelemetryConsent()) initSentry();
 
 // Register service worker for PWA caching & auto-updates
 registerSW({ immediate: true });
