@@ -3,11 +3,15 @@ import { Title, SettingsData, Category, Person } from '../types';
 import { Plus, Trash2, Shield, Save, RotateCcw, Sparkles, Database, ShieldCheck } from 'lucide-react';
 import { InventoryCleanupModal } from './InventoryCleanupModal';
 import { analyzeInventory } from '../services/inventoryCleanupService';
+import { pruneExpiredAuditLogs } from '../services/firestoreService';
+import { closeSentry, initSentry } from '../lib/sentry';
+import { PRIVACY_POLICY_URL, getPrivacyConsent, setPrivacyConsent, type PrivacyConsent } from '../lib/privacy';
 
 interface SettingsViewProps {
   titles: Title[];
   rawInventory?: any[];
   settings: SettingsData;
+  isAdmin?: boolean;
   onSaveSettings: (next: SettingsData) => void;
 }
 
@@ -24,9 +28,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   titles,
   rawInventory = [],
   settings,
+  isAdmin = false,
   onSaveSettings
 }) => {
   const [draft, setDraft] = useState<SettingsData>(() => JSON.parse(JSON.stringify(settings)));
+  const [privacyConsent, setPrivacyConsentState] = useState<PrivacyConsent | null>(() => getPrivacyConsent());
+  const [pruneState, setPruneState] = useState<{ busy: boolean; message?: string; error?: string }>({ busy: false });
   const [showAddPerson, setShowAddPerson] = useState(false);
   const [newPersonName, setNewPersonName] = useState('');
   const [newPersonEmail, setNewPersonEmail] = useState('');
@@ -87,6 +94,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         };
       })
     });
+  };
+
+  const handlePrivacyChoice = (consent: PrivacyConsent) => {
+    setPrivacyConsent(consent);
+    setPrivacyConsentState(consent);
+    if (consent === 'granted') initSentry();
+    else void closeSentry();
+  };
+
+  const handlePruneAuditLogs = async () => {
+    setPruneState({ busy: true });
+    try {
+      const count = await pruneExpiredAuditLogs();
+      setPruneState({ busy: false, message: `Removed ${count} audit log(s) older than 12 months.` });
+    } catch (error: any) {
+      setPruneState({ busy: false, error: error?.message || 'Failed to prune audit logs.' });
+    }
   };
 
   return (
@@ -378,6 +402,57 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <Sparkles className="w-4 h-4" />
               <span>Deduplicate & Reconcile</span>
             </button>
+          </div>
+        </div>
+
+        {/* Privacy & data retention */}
+        <div className="space-y-3">
+          <h2 className="text-[17px] font-bold tracking-tight text-[#191c20]">Privacy &amp; data retention</h2>
+          <div className="p-4 border border-[#dcdee3] rounded-lg bg-white space-y-3 shadow-xs">
+            <p className="text-[13px] text-[#44474e]">
+              Optional error diagnostics (Sentry) and AI features are{' '}
+              <strong>{privacyConsent === 'granted' ? 'enabled' : 'disabled'}</strong>. Read the{' '}
+              <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer" className="font-semibold text-[#1f5f8b] underline">
+                Privacy Policy &amp; Notice at Collection
+              </a>.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => handlePrivacyChoice('granted')}
+                className={`px-3 py-1.5 rounded-md border text-[12.5px] font-semibold cursor-pointer ${privacyConsent === 'granted'
+                  ? 'bg-[#e9f1f7] text-[#1f5f8b] border-[#1f5f8b]'
+                  : 'bg-white text-[#44474e] border-[#c9cbd2] hover:bg-[#f6f7f9]'}`}
+              >
+                Accept optional features
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePrivacyChoice('denied')}
+                className={`px-3 py-1.5 rounded-md border text-[12.5px] font-semibold cursor-pointer ${privacyConsent === 'denied'
+                  ? 'bg-[#fdf2f2] text-[#b3261e] border-[#b3261e]'
+                  : 'bg-white text-[#44474e] border-[#c9cbd2] hover:bg-[#f6f7f9]'}`}
+              >
+                Decline optional features
+              </button>
+            </div>
+            {isAdmin && (
+              <div className="pt-2 border-t border-[#eef0f3] space-y-2">
+                <p className="text-[12.5px] text-[#6c6f77]">
+                  Audit logs are retained for 12 months. Prune entries older than that window.
+                </p>
+                <button
+                  type="button"
+                  disabled={pruneState.busy}
+                  onClick={handlePruneAuditLogs}
+                  className="px-3 py-1.5 rounded-md border border-[#1f5f8b]/40 text-[#1f5f8b] hover:bg-[#f0f7fc] disabled:opacity-60 text-[12.5px] font-semibold cursor-pointer"
+                >
+                  {pruneState.busy ? 'Pruning…' : 'Prune audit logs older than 12 months'}
+                </button>
+                {pruneState.message && <p className="text-[12px] text-emerald-700">{pruneState.message}</p>}
+                {pruneState.error && <p className="text-[12px] text-[#b3261e]">{pruneState.error}</p>}
+              </div>
+            )}
           </div>
         </div>
       </div>

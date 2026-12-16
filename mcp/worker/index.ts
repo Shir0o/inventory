@@ -10,6 +10,8 @@
 import OAuthProvider, { type OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import { handleMcp } from './mcp.ts';
 import { handleConsent } from './consent.ts';
+import { handleAiProxy } from './ai.ts';
+import { constantTimeMatches, resolveMemberCredential } from './members.ts';
 import { PUBLIC_URL } from './config.ts';
 
 export interface Env {
@@ -17,35 +19,26 @@ export interface Env {
   OAUTH_PROVIDER: OAuthHelpers;
   FIREBASE_PROJECT_ID: string;
   FIREBASE_DATABASE_ID: string;
-  /** Fixed OAuth subject; the whole team shares one connector identity. */
+  /** Fixed OAuth subject used only by the deprecated shared-password fallback. */
   MCP_MEMBER_ID: string;
   /** Service-account JSON, set with `wrangler secret put`. */
   FIREBASE_SERVICE_ACCOUNT: string;
-  /** Consent-screen password, set with `wrangler secret put`. */
+  /** Optional per-user credentials: JSON array of { token, uid | email, name }. */
+  MCP_MEMBER_TOKENS?: string;
+  /** Deprecated consent-screen password fallback, set with `wrangler secret put`. */
   MCP_ACCESS_PASSWORD: string;
   /** Optional static Bearer token for headless CLI / IDE MCP clients. */
   MCP_AUTH_TOKEN?: string;
+  /** Gemini API key for the /ai/generate proxy, set with `wrangler secret put`. */
+  GEMINI_API_KEY?: string;
 }
 
 const MCP_RESOURCE = `${PUBLIC_URL}/mcp`;
 
-async function constantTimeMatches(provided: string, expected: string | undefined): Promise<boolean> {
-  if (!expected || !provided) return false;
-  const encoder = new TextEncoder();
-  const [left, right] = await Promise.all([
-    crypto.subtle.digest('SHA-256', encoder.encode(provided)),
-    crypto.subtle.digest('SHA-256', encoder.encode(expected)),
-  ]);
-  const a = new Uint8Array(left);
-  const b = new Uint8Array(right);
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
-}
-
 const defaultHandler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (pathname === '/ai/generate') return handleAiProxy(request, env);
     if (pathname === '/authorize') return handleConsent(request, env, ctx);
     if (pathname === '/healthz') return new Response('ok', { headers: { 'content-type': 'text/plain' } });
     if (pathname === '/') return landing();
@@ -54,8 +47,16 @@ const defaultHandler = {
 };
 
 const apiHandler = {
-  async fetch(request: Request, env: Env, _ctx: ExecutionContext, _props?: unknown): Promise<Response> {
-    return handleMcp(request, env);
+  async fetch(
+    request: Request,
+    env: Env,
+    _ctx: ExecutionContext,
+    props?: unknown
+  ): Promise<Response> {
+    const identity = props as
+      | { member?: string; name?: string; uid?: string | null; role?: string }
+      | undefined;
+    return handleMcp(request, env, identity);
   },
 };
 
@@ -74,10 +75,17 @@ export default new OAuthProvider<Env>({
   // TTL also stops abandoned registrations accumulating forever.
   clientRegistrationTTL: 90 * 24 * 60 * 60,
   resolveExternalToken: async ({ token, env }) => {
+    const member = await resolveMemberCredential(env, token);
+    if (member) {
+      return {
+        props: { member: member.member, name: member.name, uid: member.uid, role: member.role },
+        audience: MCP_RESOURCE,
+      };
+    }
     if (!(await constantTimeMatches(token, env.MCP_AUTH_TOKEN))) return null;
     const memberId = env.MCP_MEMBER_ID || 'lit-ledger-team';
     return {
-      props: { member: memberId, source: 'bearer-token' },
+      props: { member: memberId, name: memberId, uid: null, role: 'admin' },
       audience: MCP_RESOURCE,
     };
   },

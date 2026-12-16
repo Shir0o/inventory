@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy &amp; Notice at Collection · Lit-Ledger Inventory</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; background:#f6f7f9; color:#191c20; font:15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:46rem; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+  h1 { font-size:1.75rem; line-height:1.2; margin:0 0 .25rem; letter-spacing:-.01em; }
+  h2 { font-size:1.1rem; margin:2rem 0 .5rem; }
+  p, li { color:#33363d; }
+  ul { padding-left:1.25rem; }
+  .meta { color:#6c6f77; font-size:.85rem; margin:0 0 1.5rem; }
+  .card { background:#fff; border:1px solid #dcdee3; border-radius:12px; padding:1.25rem 1.4rem; margin:1rem 0; }
+  a { color:#1f5f8b; }
+  code { background:#eef0f3; padding:.1rem .3rem; border-radius:4px; font-size:.9em; }
+  footer { margin-top:2.5rem; font-size:.8rem; color:#6c6f77; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy &amp; Notice at Collection</h1>
+  <p class="meta">Lit-Ledger Inventory (CISA Literature Inventory) · Effective December 16, 2026</p>
+
+  <div class="card">
+    <strong>Notice at Collection:</strong> We collect the categories of information described below to operate the
+    inventory, event, order, and distribution ledger for our literature distribution team. We do not sell or share
+    personal information for cross-context behavioral advertising, and we do not use session replay.
+  </div>
+
+  <h2>1. Who this policy covers</h2>
+  <p>
+    This policy applies to the Lit-Ledger Inventory web application and its companion Model Context Protocol (MCP)
+    connector (together, the "Service"). The Service is an internal tool used by authorized volunteers and
+    administrators to track literature stock, events, orders, and distributions.
+  </p>
+
+  <h2>2. Information we collect and why</h2>
+  <ul>
+    <li>
+      <strong>Google account information (Firebase Authentication):</strong> your name, email address, profile photo URL,
+      and Firebase user ID, collected when you sign in with Google. We use this to authenticate you, apply role-based
+      access, and attribute records to the signed-in account.
+    </li>
+    <li>
+      <strong>Inventory and operations data (Cloud Firestore):</strong> catalog items, stock levels, events, event
+      materials, orders, settings, notifications, authorized email addresses, user roles, and audit log entries. We use
+      this to provide the ledger, permissions, and history features.
+    </li>
+    <li>
+      <strong>Optional error diagnostics (Sentry):</strong> only after you accept optional telemetry, production builds
+      send error and performance information such as scrubbed error messages, application route paths, and request timing.
+      We remove user identifiers, emails, IP addresses, cookies, authorization headers, and URL query strings before
+      transmission. No session replay or screen recording is enabled.
+    </li>
+    <li>
+      <strong>Optional AI features (Google Gemini through our proxy):</strong> when you accept optional features and
+      invoke an AI action (such as parsing pasted inventory or event text or generating replenishment predictions), the
+      relevant text is sent through our authenticated server-side proxy to Google Gemini. Before transmission we remove
+      notes, email addresses, and identity fields from structured records and redact email addresses from free text.
+      AI is not used for advertising or profiling, and the Service does not store the proxy request body.
+    </li>
+    <li>
+      <strong>MCP connector activity:</strong> when an authorized MCP client reads or changes inventory, the action and
+      the member's Firebase user ID and display name (not their raw email address) are recorded in the audit log.
+    </li>
+  </ul>
+
+  <h2>3. Legal bases and California privacy notice</h2>
+  <p>
+    Under the California Online Privacy Protection Act (CalOPPA) and the California Consumer Privacy Act as amended by
+    the California Privacy Rights Act (CCPA/CPRA), this notice describes the categories of personal information collected,
+    the purposes for collection, and your rights. We collect identifiers (name, email address, user ID, approximate
+    device/browser data in error reports), commercial activity (orders and distributions), and internet activity
+    (application routes and error diagnostics). We use this information to operate the Service, protect its security,
+    and maintain the distribution ledger. We do not sell personal information or share it for cross-context behavioral
+    advertising. We do not knowingly collect or sell the personal information of consumers under 16.
+  </p>
+
+  <h2>4. Consent and your choices</h2>
+  <p>
+    Optional Sentry error diagnostics and AI features are disabled until you accept the privacy choice in the
+    application. You can decline or change your choice at any time in <strong>Settings → Privacy &amp; data retention</strong>
+    (the choice is stored locally in your browser). Declining does not prevent you from using the core inventory ledger.
+  </p>
+
+  <h2>5. Retention</h2>
+  <ul>
+    <li>Account profile and authorization records are kept while you are authorized to use the Service.</li>
+    <li>Inventory, event, order, and settings records are kept until an administrator deletes them.</li>
+    <li>Audit log entries are kept for <strong>12 months</strong> and can be pruned by an administrator; email addresses
+      are omitted from new audit entries and redacted from audit text and metadata.</li>
+    <li>Optional Sentry error events are subject to Sentry's retention controls (we configure a maximum of 20 events per
+      session and no session replay).</li>
+    <li>AI proxy requests are processed transiently and are not stored by our proxy.</li>
+  </ul>
+
+  <h2>6. How we protect information</h2>
+  <p>
+    Access is limited to authenticated, authorized accounts. Firestore security rules enforce role-based access, server
+    secrets hold service credentials (the Gemini API key is never shipped to browsers), and audit records are redacted.
+    No method of transmission or storage is completely secure, so we cannot guarantee absolute security.
+  </p>
+
+  <h2>7. Service providers</h2>
+  <p>
+    We use Google Firebase (authentication and Cloud Firestore), Cloudflare (hosting and MCP/AI proxy worker), Sentry
+    (optional error diagnostics), and Google Gemini (optional AI processing). These providers process data on our behalf
+    as described above. We do not use their services for advertising.
+  </p>
+
+  <h2>8. Your privacy rights and how to exercise them</h2>
+  <p>
+    California residents may request to know, access, correct, or delete their personal information, or request that we
+    limit the use of sensitive personal information, and may designate an authorized agent. You also have the right not
+    to be discriminated against for exercising these rights. To submit a privacy request or ask a question, open a
+    private report at
+    <a href="https://github.com/Shir0o/inventory/security/advisories/new">github.com/Shir0o/inventory/security/advisories/new</a>
+    (do not include sensitive personal details in a public issue). We will verify your request against your authorized
+    account before acting.
+  </p>
+
+  <h2>9. Children's privacy</h2>
+  <p>
+    The Service is not directed to children under 13, and we do not knowingly collect personal information from children
+    under 13. If you believe a child has provided personal information, contact us through the private channel above so
+    we can remove it.
+  </p>
+
+  <h2>10. Changes to this policy</h2>
+  <p>
+    We may update this policy as the Service or applicable law changes. The effective date above will be revised, and
+    material changes will be announced in the application.
+  </p>
+
+  <footer>
+    This policy is also linked from the application's consent banner and Settings page.
+  </footer>
+</main>
+</body>
+</html>

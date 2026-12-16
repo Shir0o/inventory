@@ -1,0 +1,58 @@
+import React, { useState } from 'react';
+import { initSentry, closeSentry } from '../lib/sentry';
+import { PRIVACY_POLICY_URL, getPrivacyConsent, setPrivacyConsent } from '../lib/privacy';
+
+/**
+ * First-run notice at collection. Optional telemetry (Sentry) and AI features
+ * stay off until the user makes an explicit choice.
+ */
+export const PrivacyConsentBanner: React.FC = () => {
+  const [choice, setChoice] = useState(getPrivacyConsent());
+
+  if (choice !== null) return null;
+
+  const decide = (consent: 'granted' | 'denied') => {
+    setPrivacyConsent(consent);
+    setChoice(consent);
+    if (consent === 'granted') initSentry();
+    else void closeSentry();
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-live="polite"
+      aria-label="Privacy and optional features consent"
+      className="fixed bottom-4 left-4 right-4 z-[70] mx-auto max-w-2xl rounded-xl border border-[#dcdee3] bg-white p-4 shadow-2xl"
+    >
+      <p className="text-[13px] leading-relaxed text-[#191c20]">
+        Optional error diagnostics (Sentry) and AI features are off until you choose. See our{' '}
+        <a
+          href={PRIVACY_POLICY_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-[#1f5f8b] underline"
+        >
+          Privacy Policy &amp; Notice at Collection
+        </a>
+        . Declining does not affect the core inventory ledger.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => decide('denied')}
+          className="px-3 py-1.5 rounded-md border border-[#c9cbd2] text-[12.5px] font-semibold text-[#44474e] hover:bg-[#f6f7f9] cursor-pointer"
+        >
+          Decline optional features
+        </button>
+        <button
+          type="button"
+          onClick={() => decide('granted')}
+          className="px-3 py-1.5 rounded-md bg-[#1f5f8b] text-[12.5px] font-semibold text-white hover:bg-[#17496c] cursor-pointer"
+        >
+          Accept optional features
+        </button>
+      </div>
+    </div>
+  );
+};

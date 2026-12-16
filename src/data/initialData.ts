@@ -252,7 +252,7 @@ export const INITIAL_SETTINGS: SettingsData = {
     Consumable: 1
   },
   people: [
-    { id: 'p-you', name: 'Yilong Wang', email: 'YilongWang05@gmail.com', role: 'Admin', self: true },
+    { id: 'p-you', name: 'Workspace admin', email: 'admin@example.com', role: 'Admin', self: true },
     { id: 'p-tim', name: 'Timothy Miller', email: 'timothy.m@cisa.org', role: 'Admin' },
     { id: 'p-sarah', name: 'Sarah Chen', email: 'sarah.c@cisa.org', role: 'View only' }
   ],

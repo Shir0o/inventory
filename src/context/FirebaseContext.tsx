@@ -139,10 +139,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => unsubscribeAuth();
   }, []);
 
-  const isPrimaryAdmin = user?.email?.toLowerCase() === 'yilongwang05@gmail.com';
-  const role = currentUserProfile?.role || (isPrimaryAdmin ? 'admin' : undefined);
-  const isAllowed = isPrimaryAdmin || role === 'admin' || role === 'user';
-  const isAdmin = isPrimaryAdmin || role === 'admin';
+  const role = currentUserProfile?.role;
+  const isAllowed = role === 'admin' || role === 'user';
+  const isAdmin = role === 'admin';
 
   useEffect(() => {
     if (!isAuthReady || !user) {

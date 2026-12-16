@@ -3,6 +3,7 @@
 //   never uses quota or raises alerts.
 // - No session replay (AGENTS.md §6, CIPA); emails and IPs are stripped.
 import * as Sentry from '@sentry/react';
+import { hasTelemetryConsent } from './privacy';
 
 // Background Google traffic (auth, Firestore long-poll) makes slow, noisy
 // spans that tell us nothing about the app.
@@ -106,9 +107,12 @@ export function createBeforeBreadcrumb() {
   };
 }
 
+let sentryInitialized = false;
+
 export function initSentry(): void {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
-  if (!import.meta.env.PROD || !dsn) return;
+  if (!import.meta.env.PROD || !dsn || !hasTelemetryConsent() || sentryInitialized) return;
+  sentryInitialized = true;
 
   Sentry.init({
     dsn,
@@ -123,4 +127,10 @@ export function initSentry(): void {
     beforeSend: createBeforeSend(),
     beforeBreadcrumb: createBeforeBreadcrumb(),
   });
+}
+
+export async function closeSentry(): Promise<void> {
+  if (!sentryInitialized) return;
+  sentryInitialized = false;
+  await Sentry.close(0);
 }

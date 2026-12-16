@@ -6,7 +6,14 @@ import { createMcpServer } from '../src/tools.ts';
 import { RestStore, type ServiceAccount } from '../src/rest-store.ts';
 import type { Env } from './index.ts';
 
-export async function handleMcp(request: Request, env: Env): Promise<Response> {
+export interface McpRequestProps {
+  member?: string;
+  name?: string;
+  uid?: string | null;
+  role?: string;
+}
+
+export async function handleMcp(request: Request, env: Env, props?: McpRequestProps): Promise<Response> {
   // Stateless servers have no stream to offer on GET. Answering it with an
   // SSE stream that closes at once makes clients reconnect every second,
   // which burned through the Workers daily request limit. 405 tells them
@@ -21,7 +28,11 @@ export async function handleMcp(request: Request, env: Env): Promise<Response> {
     databaseId: env.FIREBASE_DATABASE_ID,
     serviceAccount: { ...serviceAccount, project_id: serviceAccount.project_id || projectId },
   });
-  const server = createMcpServer(store);
+  const server = createMcpServer(store, {
+    userId: props?.uid ?? null,
+    userName: props?.name || props?.member || 'Lit-Ledger MCP',
+    role: props?.role,
+  });
 
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,

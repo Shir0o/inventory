@@ -183,10 +183,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && (
-        (hasAuthEmail() && isEmailVerified() && request.auth.token.email.lower() == 'yilongwang05@gmail.com') ||
-        userHasRole(['admin'])
-      );
+      return isSignedIn() && userHasRole(['admin']);
     }
 
     function isMember() {
@@ -525,7 +522,7 @@ service cloud.firestore {
       allow create: if isMember() && isValidId(logId) && isValidAuditLog(incoming()) &&
                     (!('timestamp' in incoming()) || isServerTimestamp(incoming().timestamp)) &&
                     (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid) &&
-                    (!('userEmail' in incoming()) || incoming().userEmail == null || (hasAuthEmail() && incoming().userEmail.lower() == request.auth.token.email.lower()));
+                    (!('userEmail' in incoming()) || incoming().userEmail == null);
       allow update: if isAdmin() && isValidAuditLog(incoming()) && areImmutableFieldsUnchanged(['timestamp']);
       allow delete: if isAdmin();
     }

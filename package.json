@@ -18,7 +18,6 @@
     "mcp:deploy:worker": "npm --prefix mcp run deploy:worker"
   },
   "dependencies": {
-    "@google/genai": "^3.9.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@sentry/react": "^11.27.0",
     "@tailwindcss/vite": "^4.3.5",

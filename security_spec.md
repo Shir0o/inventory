@@ -5,7 +5,7 @@
 - **Relational Consistency**: An Event Material cannot exist without a valid Item ID in the inventory.
 - **Identity Lock**: Once a user is created, their `email` is immutable.
 - **Role Authority**: Only Admins can modify stock levels or create events. Users are read-only for primary ledger data.
-- **Admin Bootstrapping**: `YilongWang05@gmail.com` (Verified) is the root administrator.
+- **Admin Bootstrapping**: Administrators are seeded out-of-band in the Firebase console by setting `users/{uid}.role` to `admin`; no email address is hardcoded in rules or client code.
 
 ## 2. The "Dirty Dozen" Payloads
 

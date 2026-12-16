@@ -113,7 +113,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
 
   const handleExecuteCodeMigration = async () => {
     if (!user) {
-      setErrorMessage('Please sign in with your Google account (YilongWang05@gmail.com) to execute database modifications.');
+      setErrorMessage('Please sign in with an administrator account to execute database modifications.');
       return;
     }
     setIsMigratingCodes(true);
@@ -134,7 +134,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
 
   const handleConfirmCleanup = async () => {
     if (!user) {
-      setErrorMessage('Please sign in with your Google account (YilongWang05@gmail.com) to execute database modifications.');
+      setErrorMessage('Please sign in with an administrator account to execute database modifications.');
       return;
     }
     setIsExecuting(true);
