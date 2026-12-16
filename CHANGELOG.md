@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/Shir0o/inventory/compare/v1.4.7...v1.5.0) (2026-12-16)
+
+
+### Features
+
+* **privacy:** add privacy policy, AI proxy, and per-user MCP audit identity (closes [#94](https://github.com/Shir0o/inventory/issues/94)) ([#95](https://github.com/Shir0o/inventory/issues/95)) ([2bb6165](https://github.com/Shir0o/inventory/commit/2bb61652066c41871f31a406749dbea3203f311e))
+
 ## [1.4.7](https://github.com/Shir0o/inventory/compare/v1.4.6...v1.4.7) (2026-12-15)
 
 
