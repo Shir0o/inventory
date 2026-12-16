@@ -23,7 +23,7 @@ export const PrivacyConsentBanner: React.FC = () => {
       role="dialog"
       aria-live="polite"
       aria-label="Privacy and optional features consent"
-      className="fixed bottom-4 left-4 right-4 z-[70] mx-auto max-w-2xl rounded-xl border border-[#dcdee3] bg-white p-4 shadow-2xl"
+      className="fixed bottom-4 left-4 right-4 z-30 lg:left-[17rem] mx-auto max-w-2xl rounded-xl border border-[#dcdee3] bg-white p-4 shadow-2xl"
     >
       <p className="text-[13px] leading-relaxed text-[#191c20]">
         Optional error diagnostics (Sentry) and AI features are off until you choose. See our{' '}
@@ -31,7 +31,7 @@ export const PrivacyConsentBanner: React.FC = () => {
           href={PRIVACY_POLICY_URL}
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-[#1f5f8b] underline"
+          className="font-semibold text-[#1f5f8b] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5f8b]"
         >
           Privacy Policy &amp; Notice at Collection
         </a>
@@ -41,14 +41,14 @@ export const PrivacyConsentBanner: React.FC = () => {
         <button
           type="button"
           onClick={() => decide('denied')}
-          className="px-3 py-1.5 rounded-md border border-[#c9cbd2] text-[12.5px] font-semibold text-[#44474e] hover:bg-[#f6f7f9] cursor-pointer"
+          className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-md border border-[#c9cbd2] text-[12.5px] font-semibold text-[#44474e] hover:bg-[#f6f7f9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5f8b]"
         >
           Decline optional features
         </button>
         <button
           type="button"
           onClick={() => decide('granted')}
-          className="px-3 py-1.5 rounded-md bg-[#1f5f8b] text-[12.5px] font-semibold text-white hover:bg-[#17496c] cursor-pointer"
+          className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-md bg-[#1f5f8b] text-[12.5px] font-semibold text-white hover:bg-[#17496c] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5f8b]"
         >
           Accept optional features
         </button>
