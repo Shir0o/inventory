@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/Shir0o/inventory/compare/v1.5.2...v1.6.0) (2026-12-17)
+
+
+### Features
+
+* **supplies:** estimate weekly usage and reorder timing ([#102](https://github.com/Shir0o/inventory/issues/102)) ([bad5654](https://github.com/Shir0o/inventory/commit/bad5654a06f87c32844390e91767a9ad6751df36))
+
 ## [1.5.2](https://github.com/Shir0o/inventory/compare/v1.5.1...v1.5.2) (2026-12-17)
 
 
