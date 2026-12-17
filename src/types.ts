@@ -6,6 +6,7 @@ export type UnitType = 'count' | 'fl_oz' | 'oz' | 'box' | 'pack';
 export interface ConsumableItem {
   id: string;
   name: string;
+  sku?: string;
   category: 'Cleaning Supply' | 'Consumable';
   unit: UnitType;
   fullUnitsCount: number;          // e.g. 3 full bottles
@@ -115,11 +116,31 @@ export interface Person {
   self?: boolean;
 }
 
+export interface SupplyFixtures {
+  toilets?: number;
+  urinals?: number;
+  sinks?: number;
+  mirrors?: number;
+}
+
+export interface SupplyUsageSettings {
+  bathrooms?: number;
+  fixtures?: SupplyFixtures;
+  cleaningsPerWeek?: number;
+  /** Total household weekly use per SKU (fl oz/oz for liquids, containers for count/box/pack). */
+  weeklyUseBySku?: Record<string, number>;
+  /** Observed weeks between reorders per SKU; overrides the baseline weekly use. */
+  reorderWeeksBySku?: Record<string, number>;
+  /** For transparency in the UI: where the baseline number came from. */
+  baselineBasisBySku?: Record<string, string>;
+}
+
 export interface SettingsData {
   reorder: Record<Category, number>;
   pack: Record<Category, number>;
   people: Person[];
   hallName: string;
+  supplyUsage?: SupplyUsageSettings;
 }
 
 export type ActiveTab = 'overview' | 'inventory' | 'consumables' | 'events' | 'order' | 'history' | 'settings';
