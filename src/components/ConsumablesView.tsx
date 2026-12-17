@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { ConsumableItem, UnitType } from '../types';
+import { ConsumableItem, UnitType, SupplyUsageSettings } from '../types';
 import { 
   Search, 
   Plus, 
@@ -22,9 +22,12 @@ import {
   Info
 } from 'lucide-react';
 import { exportToCSV } from '../lib/csvExport';
+import { estimateSupply, formatEstimatedRemaining, formatWeeks, supplyKey } from '../lib/supplyUsage';
 
 interface ConsumablesViewProps {
   items: ConsumableItem[];
+  supplyUsage?: SupplyUsageSettings;
+  onSaveSupplyUsage?: (settings: SupplyUsageSettings) => void | Promise<void>;
   onUpdateItem: (item: ConsumableItem) => void | Promise<void>;
   onAddItem: (item: Omit<ConsumableItem, 'id'>) => void | Promise<void>;
   onDeleteItem: (id: string) => void | Promise<void>;
@@ -88,11 +91,32 @@ export function getConsumableStatus(item: ConsumableItem): {
 
 export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
   items,
+  supplyUsage,
+  onSaveSupplyUsage,
   onUpdateItem,
   onAddItem,
   onDeleteItem,
   onResetToSeed
 }) => {
+  const [usageModalOpen, setUsageModalOpen] = useState(false);
+  const [usageDraft, setUsageDraft] = useState<Record<string, string>>({});
+  const openUsageModal = () => {
+    const draft: Record<string, string> = {};
+    Object.entries(supplyUsage?.reorderWeeksBySku || {}).forEach(([key, weeks]) => {
+      draft[key] = String(weeks);
+    });
+    setUsageDraft(draft);
+    setUsageModalOpen(true);
+  };
+  const saveUsageModal = async () => {
+    const reorderWeeksBySku: Record<string, number> = {};
+    Object.entries(usageDraft).forEach(([key, value]) => {
+      const weeks = Number(value);
+      if (Number.isFinite(weeks) && weeks > 0) reorderWeeksBySku[key] = weeks;
+    });
+    await onSaveSupplyUsage?.({ ...supplyUsage, reorderWeeksBySku });
+    setUsageModalOpen(false);
+  };
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'All' | 'Cleaning Supply' | 'Consumable'>('All');
   const [unitFilter, setUnitFilter] = useState<'All' | 'liquid' | 'count' | 'box_pack'>('All');
@@ -372,6 +396,14 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap">
             <button
+              onClick={openUsageModal}
+              className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#44474e] border border-[#dcdee3] text-[12px] font-semibold rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              title="Weekly usage estimates"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Usage estimator</span>
+            </button>
+            <button
               onClick={handleExportCSV}
               className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#44474e] border border-[#dcdee3] text-[12px] font-semibold rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
               title="Download CSV"
@@ -649,6 +681,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 const partial = item.partialRemainingVolume || 0;
                 const fullCount = item.fullUnitsCount || 0;
                 const totalVol = unitVol > 0 ? (fullCount * unitVol) + partial : fullCount;
+                const estimate = estimateSupply(item, supplyUsage);
 
                 return (
                   <div 
@@ -681,6 +714,15 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                       <div className="text-[11px] text-[#8b8e96] mt-0.5">
                         Audited: {item.lastAuditedDate || 'Recent'}
                       </div>
+                      {estimate && (
+                        <div className="text-[11px] text-[#1f5f8b] mt-1 font-medium">
+                          Est. now: {formatEstimatedRemaining(item, estimate)}
+                          <span className="text-[#6c6f77] font-normal">
+                            {' · '}
+                            {estimate.weeksToReorder === 0 ? 'reorder now' : `${formatWeeks(estimate.weeksToReorder)} to reorder`}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Status Badge */}
@@ -1036,6 +1078,80 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {usageModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setUsageModalOpen(false)} />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="usage-estimator-title"
+            className="relative z-10 w-full max-w-2xl max-h-[85vh] bg-white rounded-xl shadow-xl border border-[#dcdee3] flex flex-col"
+          >
+            <div className="px-5 py-4 border-b border-[#dcdee3] flex items-start justify-between gap-4">
+              <div>
+                <h2 id="usage-estimator-title" className="text-[16px] font-bold text-[#191c20]">Weekly usage estimator</h2>
+                <p className="text-[12px] text-[#6c6f77] mt-1">
+                  {supplyUsage?.bathrooms ? `${supplyUsage.bathrooms} restrooms` : 'Restrooms'}
+                  {supplyUsage?.fixtures && (
+                    <> · {supplyUsage.fixtures.toilets || 0} toilets · {supplyUsage.fixtures.urinals || 0} urinals · {supplyUsage.fixtures.sinks || 0} sinks · {supplyUsage.fixtures.mirrors || 0} mirrors</>
+                  )}
+                  {' · '}estimated from last audit count, minus usage since then.
+                </p>
+              </div>
+              <button type="button" onClick={() => setUsageModalOpen(false)} className="text-[#8b8e96] hover:text-[#191c20] cursor-pointer" aria-label="Close usage estimator">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-4 overflow-y-auto space-y-2">
+              <p className="text-[11px] text-[#6c6f77] mb-2">
+                Baseline guesses are used for now. Enter <strong>weeks between reorders</strong> only when you know from an actual reorder; it overrides the guess from that point on.
+              </p>
+              {items.filter(item => item.category === 'Cleaning Supply').map(item => {
+                const key = supplyKey(item);
+                const estimate = estimateSupply(item, supplyUsage);
+                return (
+                  <div key={key} className="grid grid-cols-1 sm:grid-cols-[1fr_180px_90px] gap-2 items-center rounded-lg border border-[#e4e7ea] px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-[#191c20] truncate">{item.name}</div>
+                      <div className="text-[11px] text-[#6c6f77]">
+                        {supplyUsage?.baselineBasisBySku?.[key] || (supplyUsage?.weeklyUseBySku?.[key] ? `baseline ${supplyUsage.weeklyUseBySku[key]} ${item.unitVolume && item.unitVolume > 0 ? 'fl oz' : item.unit}/wk` : 'No baseline guess')}
+                        {estimate && <> · est. {formatEstimatedRemaining(item, estimate)}</>}
+                      </div>
+                    </div>
+                    <label className="text-[11px] text-[#6c6f77] flex items-center gap-1.5">
+                      Reorder every
+                      <input
+                        type="number"
+                        min={0.1}
+                        step={0.1}
+                        value={usageDraft[key] ?? ''}
+                        onChange={(e) => setUsageDraft(prev => ({ ...prev, [key]: e.target.value }))}
+                        placeholder="—"
+                        className="w-16 px-2 py-1 border border-[#dcdee3] rounded text-[12px] text-[#191c20]"
+                      />
+                      wks
+                    </label>
+                    <div className="text-[11px] text-right text-[#1f5f8b] font-medium">
+                      {estimate ? (estimate.weeksToReorder === 0 ? 'Reorder now' : `${formatWeeks(estimate.weeksToReorder)} left`) : '—'}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="px-5 py-3 border-t border-[#dcdee3] flex justify-end gap-2">
+              <button type="button" onClick={() => setUsageModalOpen(false)} className="px-3.5 py-1.5 bg-[#f1f3f5] hover:bg-[#e4e7ea] text-[#44474e] text-[12px] font-semibold rounded-md cursor-pointer">
+                Cancel
+              </button>
+              <button type="button" onClick={saveUsageModal} className="px-4 py-1.5 bg-[#1f5f8b] hover:bg-[#17496c] text-white text-[12px] font-semibold rounded-md shadow-xs cursor-pointer">
+                Save estimates
+              </button>
+            </div>
           </div>
         </div>
       )}

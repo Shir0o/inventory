@@ -10,7 +10,8 @@ import {
   Category,
   Language,
   Edition,
-  ConsumableItem
+  ConsumableItem,
+  SupplyUsageSettings
 } from './types';
 import { useFirebase } from './context/FirebaseContext';
 import { 
@@ -176,6 +177,7 @@ export function App() {
         const idx = updated.findIndex(u => u.id === fItem.id || u.id === fItem.sku || u.name?.toLowerCase() === (fItem.name || fItem.title || '').toLowerCase());
         const mapped: ConsumableItem = {
           id: fItem.id || fItem.sku || `cs-${Date.now()}`,
+          sku: fItem.sku || undefined,
           name: fItem.name || fItem.title || 'Unknown Supply',
           category: fItem.category === 'Consumable' ? 'Consumable' : 'Cleaning Supply',
           unit: fItem.unit || 'fl_oz',
@@ -311,7 +313,8 @@ export function App() {
       pack: rawSettings?.pack || defaultPack,
       people: rawSettings?.people || [
         { id: 'p1', name: user?.displayName || 'Signed-in user', email: user?.email || '', role: 'Admin', self: true }
-      ]
+      ],
+      supplyUsage: rawSettings?.supplyUsage || undefined
     };
   }, [rawSettings, user]);
 
@@ -1332,6 +1335,14 @@ export function App() {
     }
   };
 
+  const handleSaveSupplyUsage = async (supplyUsage: SupplyUsageSettings) => {
+    try {
+      await saveSystemSettings({ supplyUsage });
+    } catch (err) {
+      console.error('Failed to save supply usage settings:', err);
+    }
+  };
+
   const handleAddAllToOrderList = () => {
     setActiveTab('order');
   };
@@ -1482,6 +1493,8 @@ export function App() {
         {activeTab === 'consumables' && (
           <ConsumablesView
             items={consumables}
+            supplyUsage={settings.supplyUsage}
+            onSaveSupplyUsage={handleSaveSupplyUsage}
             onUpdateItem={handleUpdateConsumable}
             onAddItem={handleAddConsumable}
             onDeleteItem={handleDeleteConsumable}
