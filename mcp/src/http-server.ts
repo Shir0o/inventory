@@ -19,6 +19,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import process from 'node:process';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createBackend, logToStderr } from './firestore.ts';
+import { redactEmails } from './audit.ts';
 import { createMcpServer } from './tools.ts';
 
 const PORT = Number(process.env.PORT ?? 8080);
@@ -204,9 +205,9 @@ const httpServer = createServer(async (req, res) => {
       return;
     }
     logToStderr(
-      `[lit-ledger-mcp-http] request failed: ${
+      `[lit-ledger-mcp-http] request failed: ${redactEmails(
         error instanceof Error ? error.message : String(error)
-      }`
+      )}`
     );
     if (!res.headersSent) jsonRpcError(res, 500, -32603, 'Internal server error.');
   }

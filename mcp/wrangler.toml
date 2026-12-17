@@ -13,6 +13,9 @@ id = "94db921f88c0445fa981f2a6acb6d344"
 FIREBASE_PROJECT_ID = "inventory-website-ca94e"
 FIREBASE_DATABASE_ID = "ai-studio-7dcfaee1-ad85-4940-b13d-8df8f061af40"
 MCP_MEMBER_ID = "lit-ledger-team"
+# Optional comma-separated web origins allowed to call POST /ai/generate.
+# Defaults to the Firebase Hosting origins in worker/ai.ts when unset.
+# APP_ORIGINS = "https://inventory-website-ca94e.web.app,https://inventory-website-ca94e.firebaseapp.com"
 
 # Secrets (never in this file):
 #   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   # the service-account JSON, one line

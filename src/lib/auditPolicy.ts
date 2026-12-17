@@ -30,6 +30,9 @@ function scrubMetadata(value: unknown): unknown {
 export function sanitizeAuditLogRecord<T extends Record<string, unknown>>(record: T): T {
   const { userEmail: _removed, ...rest } = record;
   const result: Record<string, unknown> = { ...rest };
+  if (typeof result.targetId === 'string') {
+    result.targetId = redactEmails(result.targetId);
+  }
   if (typeof result.details === 'string') {
     result.details = redactEmails(result.details);
   }

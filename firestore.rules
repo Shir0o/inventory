@@ -148,6 +148,11 @@ service cloud.firestore {
         request.auth.token.email.size() > 0;
     }
 
+    function hasAuthorizedEmail() {
+      return hasAuthEmail() &&
+        exists(/databases/$(database)/documents/authorized_emails/$(request.auth.token.email.lower()));
+    }
+
     function isEmailVerified() {
       return isSignedIn() &&
         'email_verified' in request.auth.token &&
@@ -189,7 +194,7 @@ service cloud.firestore {
     function isMember() {
       return isSignedIn() && (
         isAdmin() ||
-        userHasRole(['admin', 'user'])
+        (userHasRole(['user']) && hasAuthorizedEmail())
       );
     }
 
@@ -415,76 +420,43 @@ service cloud.firestore {
 
     match /inventory/{itemId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidId(itemId) && isValidInventoryItem(incoming()) &&
+      allow create: if isAdmin() && isValidId(itemId) && isValidInventoryItem(incoming()) &&
                     (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
                     (!('updatedAt' in incoming()) || isServerTimestamp(incoming().updatedAt));
-      allow update: if isMember() && isValidInventoryItem(incoming()) &&
+      allow update: if isAdmin() && isValidInventoryItem(incoming()) &&
                     areImmutableFieldsUnchanged(['createdAt']) &&
-                    (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt)) && (
-        isAdmin() ||
-        // Action: Stock Adjust
-        incoming().diff(existing()).affectedKeys().hasOnly(['stockLevel', 'stock', 'status', 'updatedAt', 'lang', 'language']) ||
-        // Action: Stock Adjust with editions
-        incoming().diff(existing()).affectedKeys().hasOnly(['stockLevel', 'stock', 'status', 'editions', 'updatedAt', 'lang', 'language']) ||
-        // Action: Full Edit / Deduplication & Merge / Supplies Edit
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'sku', 'title', 'subtitle', 'category', 'language', 'unitPrice',
-          'stockLevel', 'stock', 'status', 'updatedAt', 'reorder', 'pack', 'aliases', 'alias',
-          'editions', 'code', 'name', 'cat', 'baseCode', 'baseName', 'lang',
-          'unit', 'unitVolume', 'fullUnitsCount', 'partialRemainingVolume',
-          'totalVolumeEquivalent', 'reorderThreshold', 'notes', 'location', 'lastAuditedDate'
-        ])
-      );
-      allow delete: if isMember();
+                    (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt));
+      allow delete: if isAdmin();
     }
 
     match /orders/{orderId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidId(orderId) && isValidOrder(incoming()) &&
+      allow create: if isAdmin() && isValidId(orderId) && isValidOrder(incoming()) &&
                     (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
                     (!('updatedAt' in incoming()) || isServerTimestamp(incoming().updatedAt));
-      allow update: if isMember() && isValidOrder(incoming()) &&
+      allow update: if isAdmin() && isValidOrder(incoming()) &&
                     (!('createdAt' in incoming()) || incoming().createdAt == existing().createdAt || isServerTimestamp(incoming().createdAt)) &&
                     (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt));
-      allow delete: if isMember();
+      allow delete: if isAdmin();
     }
 
     match /events/{eventId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidId(eventId) && isValidEvent(incoming()) &&
+      allow create: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) &&
                     (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
                     (!('updatedAt' in incoming()) || isServerTimestamp(incoming().updatedAt));
-      allow update: if isMember() && isValidEvent(incoming()) &&
+      allow update: if isAdmin() && isValidEvent(incoming()) &&
                     areImmutableFieldsUnchanged(['createdAt']) &&
-                    (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt)) && (
-        isAdmin() ||
-        // Action: Update Status
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
-        // Action: Update Distribution
-        incoming().diff(existing()).affectedKeys().hasOnly(['materialsDistributed', 'categoryStats', 'updatedAt']) ||
-        // Action: Post Count & Complete Event
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'planned', 'materialsDistributed', 'lines', 'categoryStats', 'updatedAt']) ||
-        // Action: File Correction
-        incoming().diff(existing()).affectedKeys().hasOnly(['lines', 'corrections', 'materialsDistributed', 'updatedAt']) ||
-        incoming().diff(existing()).affectedKeys().hasOnly(['lines', 'corrections', 'updatedAt']) ||
-        // Action: Full Edit
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'date', 'location', 'status', 'planned', 'materialsDistributed',
-          'lines', 'categoryStats', 'corrections', 'updatedAt'
-        ])
-      );
+                    (!('updatedAt' in incoming()) || incoming().updatedAt == existing().updatedAt || isServerTimestamp(incoming().updatedAt));
       allow delete: if isAdmin();
 
       match /materials/{materialId} {
         allow read: if isMember();
-        allow create: if isMember() && isValidId(materialId) && isValidEventMaterial(incoming()) &&
+        allow create: if isAdmin() && isValidId(materialId) && isValidEventMaterial(incoming()) &&
                       (!('assignedAt' in incoming()) || isServerTimestamp(incoming().assignedAt));
-        allow update: if isMember() && isValidEventMaterial(incoming()) &&
-                      areImmutableFieldsUnchanged(['assignedAt']) && (
-          isAdmin() ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'preCount', 'postCount'])
-        );
-        allow delete: if isMember();
+        allow update: if isAdmin() && isValidEventMaterial(incoming()) &&
+                      areImmutableFieldsUnchanged(['assignedAt']);
+        allow delete: if isAdmin();
       }
     }
 
@@ -494,7 +466,7 @@ service cloud.firestore {
         (
           isOwner(userId) &&
           incoming().role == 'guest' &&
-          hasAuthEmail() &&
+          hasAuthorizedEmail() &&
           incoming().email.lower() == request.auth.token.email.lower()
         ) ||
         isAdmin()
@@ -508,6 +480,7 @@ service cloud.firestore {
         ) ||
         isAdmin()
       );
+      allow delete: if isAdmin();
     }
 
     match /authorized_emails/{email} {
@@ -519,7 +492,7 @@ service cloud.firestore {
 
     match /audit_logs/{logId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidId(logId) && isValidAuditLog(incoming()) &&
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming()) &&
                     (!('timestamp' in incoming()) || isServerTimestamp(incoming().timestamp)) &&
                     (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid) &&
                     (!('userEmail' in incoming()) || incoming().userEmail == null);
@@ -529,7 +502,7 @@ service cloud.firestore {
 
     match /notifications/{notificationId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidId(notificationId) && isValidNotification(incoming()) &&
+      allow create: if isAdmin() && isValidId(notificationId) && isValidNotification(incoming()) &&
                     (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
                     (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid);
       allow update: if isMember() && isValidNotification(incoming()) &&

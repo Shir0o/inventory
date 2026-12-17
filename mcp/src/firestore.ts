@@ -12,6 +12,7 @@ import type {
   TransactionContext,
 } from './backend.ts';
 import { MemoryBackend } from './memory.ts';
+import { redactEmails } from './audit.ts';
 
 export type { CollectionQuery, FirestoreBackend, FirestoreData, FirestoreDoc, TransactionContext };
 
@@ -228,7 +229,7 @@ async function createClientBackend(options: {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(
-      `Firebase client sign-in failed for ${options.email}: ${message}. ` +
+      `Firebase client sign-in failed for ${redactEmails(options.email)}: ${redactEmails(message)}. ` +
         'Check FIREBASE_AUTH_EMAIL / FIREBASE_AUTH_PASSWORD.'
     );
   }
