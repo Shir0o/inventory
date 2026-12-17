@@ -3,10 +3,7 @@ import { sanitizePromptForAi } from '../src/audit.ts';
 
 const ALLOWED_MODELS = new Set(['gemini-3-flash-preview', 'gemini-3.1-pro-preview']);
 const MAX_PROMPT_CHARS = 120_000;
-const DEFAULT_ALLOWED_ORIGINS = [
-  'https://inventory-website-ca94e.web.app',
-  'https://inventory-website-ca94e.firebaseapp.com',
-];
+const DEFAULT_ALLOWED_ORIGINS = ['https://inventory-d0r.pages.dev'];
 
 export interface AiProxyEnv extends FirebaseAuthEnv {
   GEMINI_API_KEY?: string;
