@@ -20,7 +20,16 @@ export function isNoisyRequest(url: string): boolean {
 export const MAX_EVENTS_PER_SESSION = 20;
 
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const SENSITIVE_HEADERS = new Set(['cookie', 'authorization', 'x-api-key']);
+const SENSITIVE_HEADERS = new Set([
+  'cookie',
+  'authorization',
+  'x-api-key',
+  'x-forwarded-for',
+  'forwarded',
+  'cf-connecting-ip',
+  'true-client-ip',
+  'x-real-ip',
+]);
 const URL_KEYS = new Set(['url', 'from', 'to', 'referer', 'referrer']);
 
 function redactEmails(value: string): string {
@@ -69,6 +78,11 @@ export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
       if (event.request.url) event.request.url = stripQueryAndHash(event.request.url);
       delete event.request.cookies;
       scrubHeaders(event.request.headers);
+      const env = (event.request as { env?: Record<string, string> }).env;
+      if (env) {
+        delete env.REMOTE_ADDR;
+        delete env['HTTP_X_FORWARDED_FOR'];
+      }
       if (event.request.data !== undefined) {
         event.request.data = scrubValue(event.request.data);
       }
@@ -117,6 +131,13 @@ export function initSentry(): void {
   Sentry.init({
     dsn,
     environment: 'production',
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+    },
     integrations: [
       Sentry.browserTracingIntegration({
         shouldCreateSpanForRequest: (url) => !isNoisyRequest(url),

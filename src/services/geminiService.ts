@@ -23,7 +23,7 @@ export async function getInventoryPredictions(
     return [];
   }
 
-  // Prepare data for the prompt; notes and identity fields are removed.
+  // Prepare data for the prompt; notes, recipients and identity fields are removed.
   const inventoryData = sanitizeForAi(inventory.map(item => ({
     id: item.id,
     sku: item.sku,
@@ -41,13 +41,13 @@ export async function getInventoryPredictions(
     status: event.status
   })));
 
-  // Filter logs for distribution actions to see trends
+  // Filter logs for distribution actions to see trends. Only structured metadata
+  // is sent: free-text details and recipient/note fields stay out of the prompt.
   const trendLogs = sanitizeForAi(auditLogs
     .filter(log => log.action === 'DISTRIBUTION')
     .slice(0, 50) // Last 50 relevant logs
     .map(log => ({
       action: log.action,
-      details: log.details,
       timestamp: log.timestamp,
       metadata: log.metadata
     })));

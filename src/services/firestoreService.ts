@@ -48,7 +48,7 @@ function handleFirestoreError(error: unknown, operationType: OperationType, path
   const errInfo: FirestoreErrorInfo = {
     error: sanitizeErrorMessage(error),
     operationType,
-    path
+    path: path === null ? null : sanitizeErrorMessage(path)
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
@@ -122,7 +122,7 @@ export async function createAuditLog(action: AuditAction, targetId: string, targ
 
     return await addDoc(collection(db, path), cleanUndefined(logData));
   } catch (error) {
-    console.error("Failed to create audit log", error);
+    console.error("Failed to create audit log", sanitizeErrorMessage(error));
     // We don't throw here to avoid blocking the main operation if logging fails
   }
 }
@@ -213,7 +213,7 @@ export async function createNotification(type: NotificationType, title: string, 
       userId: auth.currentUser?.uid || null
     });
   } catch (error) {
-    console.error("Failed to create notification", error);
+    console.error("Failed to create notification", sanitizeErrorMessage(error));
   }
 }
 
@@ -1558,7 +1558,7 @@ export async function authorizeEmail(email: string) {
     const { setDoc } = await import('firebase/firestore');
     await setDoc(doc(db, 'authorized_emails', normalizedEmail), { 
       addedAt: serverTimestamp(),
-      addedBy: auth.currentUser?.email 
+      addedBy: auth.currentUser?.uid ?? null
     });
     await createAuditLog('EMAIL_AUTHORIZED', normalizedEmail, 'auth', `Authorized email: ${normalizedEmail}`);
     return;
@@ -1571,9 +1571,17 @@ export async function removeAuthorizedEmail(email: string) {
   const normalizedEmail = email.toLowerCase();
   const path = `authorized_emails/${normalizedEmail}`;
   try {
-    const { deleteDoc } = await import('firebase/firestore');
     await deleteDoc(doc(db, 'authorized_emails', normalizedEmail));
     await createAuditLog('EMAIL_DEAUTHORIZED', normalizedEmail, 'auth', `Deauthorized email: ${normalizedEmail}`);
+    const usersSnapshot = await getDocs(collection(db, 'users'));
+    const matchingProfiles = usersSnapshot.docs.filter(
+      (userDoc) => String((userDoc.data() as any)?.email ?? '').toLowerCase() === normalizedEmail
+    );
+    const ownUid = auth.currentUser?.uid;
+    matchingProfiles.sort((left, right) => Number(left.id === ownUid) - Number(right.id === ownUid));
+    for (const userDoc of matchingProfiles) {
+      await deleteDoc(userDoc.ref);
+    }
     return;
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);

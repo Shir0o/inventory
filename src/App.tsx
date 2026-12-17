@@ -24,6 +24,7 @@ import {
   updateOrderItem,
   deleteOrderItem,
   createAuditLog,
+  pruneExpiredAuditLogs,
   batchApplyCountStockUpdates
 } from './services/firestoreService';
 import { 
@@ -126,6 +127,14 @@ export function App() {
   useEffect(() => {
     ensureLoaded(collectionsForView(isCounting ? 'count' : activeTab, { isAdmin }));
   }, [activeTab, isCounting, isAdmin, ensureLoaded, user?.uid]);
+
+  // Enforce the 12-month audit-log retention window when an admin signs in.
+  useEffect(() => {
+    if (!isAdmin) return;
+    pruneExpiredAuditLogs().catch((err) => {
+      console.warn('Automatic audit log retention prune failed:', err instanceof Error ? err.message : String(err));
+    });
+  }, [isAdmin, user?.uid]);
 
   // Consumables state: loaded from localStorage, pre-seeded with INITIAL_CONSUMABLES (15 Keep items)
   const [consumables, setConsumables] = useState<ConsumableItem[]>(() => {

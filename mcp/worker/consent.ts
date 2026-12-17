@@ -103,7 +103,7 @@ function page(client: string, handle: string, error: string | null): string {
     ${error ? `<p class="err">${esc(error)}</p>` : ''}
     <button type="submit">Connect</button>
   </form>
-  <p class="fine">Your token identifies your account in the audit log. Every change is logged.</p>
+  <p class="fine">Per-user tokens identify your account in the audit log. Every change is logged.</p>
 </main>
 </body>
 </html>`;

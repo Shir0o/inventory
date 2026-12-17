@@ -13,10 +13,15 @@ const PII_KEYS = new Set([
   'contact',
   'notes',
   'note',
+  'recipient',
 ]);
 
+// Mask values of PII-named fields when a caller sends JSON-like free text.
+const STRUCTURED_PII_FIELD =
+  /("(?:email|useremail|displayname|username|phone|phonenumber|address|contact|notes?|recipient)"\s*:\s*)"(?:[^"\\]|\\.)*"/gi;
+
 export function sanitizeTextForAi(text: string): string {
-  return redactEmails(text);
+  return redactEmails(text).replace(STRUCTURED_PII_FIELD, '$1"[redacted]"');
 }
 
 export function sanitizeForAi<T>(value: T): T {

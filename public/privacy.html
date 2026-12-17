@@ -22,7 +22,7 @@
 <body>
 <main>
   <h1>Privacy Policy &amp; Notice at Collection</h1>
-  <p class="meta">Lit-Ledger Inventory (CISA Literature Inventory) · Effective December 16, 2026</p>
+  <p class="meta">Lit-Ledger Inventory (CISA Literature Inventory) · Effective December 17, 2026</p>
 
   <div class="card">
     <strong>Notice at Collection:</strong> We collect the categories of information described below to operate the
@@ -52,19 +52,24 @@
     <li>
       <strong>Optional error diagnostics (Sentry):</strong> only after you accept optional telemetry, production builds
       send error and performance information such as scrubbed error messages, application route paths, and request timing.
-      We remove user identifiers, emails, IP addresses, cookies, authorization headers, and URL query strings before
-      transmission. No session replay or screen recording is enabled.
+      We disable automatic collection of user info, cookies, headers, request bodies, and URL query parameters, and we
+      strip user identifiers, emails, cookies, authorization headers, and URL query strings before transmission. Like any
+      network request, Sentry receives the IP address used to deliver the event; we configure the Sentry project not to
+      store IP addresses. No session replay or screen recording is enabled.
     </li>
     <li>
       <strong>Optional AI features (Google Gemini through our proxy):</strong> when you accept optional features and
       invoke an AI action (such as parsing pasted inventory or event text or generating replenishment predictions), the
       relevant text is sent through our authenticated server-side proxy to Google Gemini. Before transmission we remove
-      notes, email addresses, and identity fields from structured records and redact email addresses from free text.
-      AI is not used for advertising or profiling, and the Service does not store the proxy request body.
+      notes, recipients, email addresses, and identity fields from structured records and redact email addresses and
+      JSON PII fields from free text. AI is not used for advertising or profiling, and the Service does not store the
+      proxy request body.
     </li>
     <li>
-      <strong>MCP connector activity:</strong> when an authorized MCP client reads or changes inventory, the action and
-      the member's Firebase user ID and display name (not their raw email address) are recorded in the audit log.
+      <strong>MCP connector activity:</strong> when an authorized MCP client using a per-member token reads or changes
+      inventory, the action and the member's Firebase user ID and display name (not their raw email address) are
+      recorded in the audit log. Deployments using a legacy shared connector token, shared password, or local service
+      account attribute actions to that shared connector identity instead of an individual member.
     </li>
   </ul>
 
@@ -78,6 +83,13 @@
     and maintain the distribution ledger. We do not sell personal information or share it for cross-context behavioral
     advertising. We do not knowingly collect or sell the personal information of consumers under 16.
   </p>
+  <p>
+    <strong>Do Not Track and Global Privacy Control:</strong> we do not track users across third-party websites, and
+    optional diagnostics and AI features are off by default until you opt in, so we do not respond differently to
+    browser Do Not Track (DNT) signals. We do not sell or share personal information for cross-context behavioral
+    advertising, and we treat Global Privacy Control (GPC) signals as requests to opt out of sale/share by not selling
+    or sharing personal information. You can change your optional-feature choice at any time in Settings.
+  </p>
 
   <h2>4. Consent and your choices</h2>
   <p>
@@ -90,8 +102,9 @@
   <ul>
     <li>Account profile and authorization records are kept while you are authorized to use the Service.</li>
     <li>Inventory, event, order, and settings records are kept until an administrator deletes them.</li>
-    <li>Audit log entries are kept for <strong>12 months</strong> and can be pruned by an administrator; email addresses
-      are omitted from new audit entries and redacted from audit text and metadata.</li>
+    <li>Audit log entries are kept for <strong>12 months</strong>. Expired entries are pruned automatically when an
+      administrator signs in, and administrators can also prune them manually; email addresses are omitted from new
+      audit entries and redacted from audit text, targets, and metadata.</li>
     <li>Optional Sentry error events are subject to Sentry's retention controls (we configure a maximum of 20 events per
       session and no session replay).</li>
     <li>AI proxy requests are processed transiently and are not stored by our proxy.</li>
@@ -118,8 +131,9 @@
     to be discriminated against for exercising these rights. To submit a privacy request or ask a question, open a
     private report at
     <a href="https://github.com/Shir0o/inventory/security/advisories/new">github.com/Shir0o/inventory/security/advisories/new</a>
-    (do not include sensitive personal details in a public issue). We will verify your request against your authorized
-    account before acting.
+    and enter “Privacy Request” in the title (do not include sensitive personal details in a public issue). We will
+    verify your request against your authorized account, acknowledge it within 10 business days, and respond within
+    45 days.
   </p>
 
   <h2>9. Children's privacy</h2>

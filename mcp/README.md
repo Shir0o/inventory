@@ -82,8 +82,9 @@ password.
 
 Set `FIREBASE_API_KEY`, `FIREBASE_AUTH_EMAIL` and `FIREBASE_AUTH_PASSWORD` instead. The server
 signs in with email/password and therefore **obeys `firestore.rules`** as that user. The user
-must be an admin or have a `users/{uid}` role of `admin`/`user` (or a verified email) to read
-inventory. This mode is a fallback for environments where you cannot create a service account.
+must have a `users/{uid}` role of `admin`, or role `user` with a matching `authorized_emails`
+entry, to read inventory; writes require `admin`. This mode is a fallback for environments
+where you cannot create a service account.
 
 ### Environment variables
 
@@ -305,6 +306,7 @@ at once cannot overwrite each other.
 | `FIREBASE_PROJECT_ID` | `inventory-website-ca94e` |
 | `FIREBASE_DATABASE_ID` | `ai-studio-7dcfaee1-ad85-4940-b13d-8df8f061af40` |
 | `MCP_MEMBER_ID` | OAuth subject for the shared connector identity (`lit-ledger-team`) |
+| `APP_ORIGINS` | Optional comma-separated web origins allowed to call `/ai/generate`; defaults to the deployed Pages origin (`https://inventory-d0r.pages.dev`). |
 
 Secrets are set with `wrangler secret put` and never appear in the file:
 
