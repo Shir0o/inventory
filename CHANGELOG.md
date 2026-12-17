@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/Shir0o/inventory/compare/v1.5.1...v1.5.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **privacy:** tighten Firestore rules, PII redaction, AI CORS, and disclosures ([#100](https://github.com/Shir0o/inventory/issues/100)) ([6f8b80a](https://github.com/Shir0o/inventory/commit/6f8b80a352d5422d1337f7f2595256726b93219a))
+
 ## [1.5.1](https://github.com/Shir0o/inventory/compare/v1.5.0...v1.5.1) (2026-12-16)
 
 
