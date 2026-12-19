@@ -93,14 +93,21 @@ async function findMemberProfile(
     doc = users.find((candidate) => String(candidate.data.email ?? '').toLowerCase() === wanted) ?? null;
   }
   if (!doc) return null;
+  const email = typeof doc.data.email === 'string' ? doc.data.email : entry.email ?? null;
+  const role = doc.data.role;
+  if (role === 'user') {
+    if (!email) return null;
+    const authorized = await store.getDoc(`authorized_emails/${email.toLowerCase()}`);
+    if (!authorized) return null;
+  }
   return {
     uid: doc.id,
-    email: typeof doc.data.email === 'string' ? doc.data.email : entry.email ?? null,
+    email,
     name:
       (typeof doc.data.displayName === 'string' && doc.data.displayName) ||
       entry.name ||
       null,
-    role: doc.data.role,
+    role,
   };
 }
 

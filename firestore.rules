@@ -491,7 +491,7 @@ service cloud.firestore {
     }
 
     match /audit_logs/{logId} {
-      allow read: if isMember();
+      allow read: if isAdmin();
       allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming()) &&
                     (!('timestamp' in incoming()) || isServerTimestamp(incoming().timestamp)) &&
                     (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid) &&
