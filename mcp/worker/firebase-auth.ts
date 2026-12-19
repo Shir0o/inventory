@@ -114,9 +114,16 @@ export async function authorizeFirebaseRequest(
   const profile = await store.getDoc(`users/${verified.uid}`);
   const role = profile?.data?.role;
   if (role !== 'admin' && role !== 'user') return null;
+  const email =
+    typeof profile?.data?.email === 'string' ? profile.data.email : verified.email;
+  if (role === 'user') {
+    if (!email) return null;
+    const authorized = await store.getDoc(`authorized_emails/${email.toLowerCase()}`);
+    if (!authorized) return null;
+  }
   return {
     uid: verified.uid,
-    email: typeof profile?.data?.email === 'string' ? profile.data.email : verified.email,
+    email,
     name:
       (typeof profile?.data?.displayName === 'string' && profile.data.displayName) ||
       verified.name ||
