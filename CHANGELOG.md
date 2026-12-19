@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/Shir0o/inventory/compare/v1.6.0...v1.6.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **privacy:** restrict audit logs to admins and check whitelist ([#105](https://github.com/Shir0o/inventory/issues/105)) ([0b6e811](https://github.com/Shir0o/inventory/commit/0b6e811faa57d666c07f1742937179a7055a0c43))
+
 ## [1.6.0](https://github.com/Shir0o/inventory/compare/v1.5.2...v1.6.0) (2026-12-17)
 
 
