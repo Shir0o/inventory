@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/Shir0o/inventory/compare/v1.6.2...v1.6.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **privacy:** align MCP audit wording, disclose Firestore cache, link consent policy ([#110](https://github.com/Shir0o/inventory/issues/110)) ([#113](https://github.com/Shir0o/inventory/issues/113)) ([cea9701](https://github.com/Shir0o/inventory/commit/cea97013d883786ab4ace773c1288d4c338e3e9c))
+
 ## [1.6.2](https://github.com/Shir0o/inventory/compare/v1.6.1...v1.6.2) (2026-12-22)
 
 
