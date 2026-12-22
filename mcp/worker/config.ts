@@ -5,3 +5,6 @@
 // to your deployed origin before deploying; the default matches the Worker name
 // in wrangler.toml.
 export const PUBLIC_URL = 'https://lit-ledger-mcp.yilongwang05.workers.dev';
+
+// The Privacy Policy & Notice at Collection is served by the web app, not this Worker.
+export const PRIVACY_POLICY_URL = 'https://inventory-d0r.pages.dev/privacy.html';

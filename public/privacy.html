@@ -66,10 +66,18 @@
       proxy request body.
     </li>
     <li>
-      <strong>MCP connector activity:</strong> when an authorized MCP client using a per-member token reads or changes
+      <strong>MCP connector activity:</strong> when an authorized MCP client using a per-member token changes
       inventory, the action and the member's Firebase user ID and display name (not their raw email address) are
-      recorded in the audit log. Deployments using a legacy shared connector token, shared password, or local service
-      account attribute actions to that shared connector identity instead of an individual member.
+      recorded in the audit log. Read-only requests are not logged. Deployments using a legacy shared connector
+      token, shared password, or local service account attribute actions to that shared connector identity instead of
+      an individual member.
+    </li>
+    <li>
+      <strong>Local browser cache (Cloud Firestore IndexedDB):</strong> the web application keeps a persistent local
+      cache of Firestore data in your browser's IndexedDB so the ledger works offline and across tabs. The cache holds
+      records your account is permitted to read (for administrators, this includes the user directory, authorized
+      email addresses, audit logs, and settings). It is not separately encrypted by the application and remains on the
+      device until you sign out, which clears it, or until you clear site data in your browser.
     </li>
   </ul>
 
