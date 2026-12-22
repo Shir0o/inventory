@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.4](https://github.com/Shir0o/inventory/compare/v1.6.3...v1.6.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ui:** dock privacy consent banner in layout flow ([#115](https://github.com/Shir0o/inventory/issues/115)) ([2556976](https://github.com/Shir0o/inventory/commit/2556976cea9b1d7a8543cffccf1afd8b23c3af5a))
+
 ## [1.6.3](https://github.com/Shir0o/inventory/compare/v1.6.2...v1.6.3) (2026-12-22)
 
 
