@@ -26,10 +26,14 @@ test('document id schemas reject path traversal attempts', async () => {
   const client = await connect(backend);
 
   for (const itemId of ['../settings/system', 'inventory/abc', 'abc?x=1', 'abc#frag', '..']) {
-    await assert.rejects(() => call(client, 'get_item', { itemId }), /Invalid Firestore document id/);
+    const res = await call(client, 'get_item', { itemId });
+    assert.equal(res.isError, true);
+    assert.match(res.content[0].text, /Invalid Firestore document id/);
   }
   for (const eventId of ['../inventory/abc', 'a/b', '..']) {
-    await assert.rejects(() => call(client, 'get_event', { eventId }), /Invalid Firestore document id/);
+    const res = await call(client, 'get_event', { eventId });
+    assert.equal(res.isError, true);
+    assert.match(res.content[0].text, /Invalid Firestore document id/);
   }
 });
 
