@@ -1561,9 +1561,8 @@ export function App() {
           />
         )}
         </main>
+        <PrivacyConsentBanner />
       </div>
-
-      <PrivacyConsentBanner />
 
       {/* Count Event Full Screen Takeover Flow */}
       {isCounting && (
