@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { encodeFirestorePath } from '../src/ids.ts';
 import { MemoryBackend } from '../src/memory.ts';
 import { RestStore } from '../src/rest-store.ts';
 import { createMcpServer, type McpAuditIdentity } from '../src/tools.ts';
+import { renderConsentPage } from '../worker/consent-page.ts';
 
 async function connect(backend: MemoryBackend, identity?: McpAuditIdentity): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -100,4 +102,18 @@ test('audit log metadata has emails redacted recursively before it is stored', a
   assert.equal(metadata.includes('jane@example.com'), false);
   assert.equal(metadata.includes('bob@example.com'), false);
   assert.match(metadata, /\[redacted-email\]/);
+});
+
+test('privacy policy says MCP writes are audited and discloses the local Firestore cache', async () => {
+  const html = await readFile(new URL('../../public/privacy.html', import.meta.url), 'utf8');
+  assert.equal(html.includes('reads or changes'), false);
+  assert.match(html, /Read-only requests are not logged/);
+  assert.match(html, /IndexedDB/);
+  assert.match(html, /sign(ing)? out/i);
+});
+
+test('consent screen links to the privacy policy near the token input', () => {
+  const html = renderConsentPage('client.example', 'handle-123', null);
+  assert.match(html, /Privacy Policy/);
+  assert.match(html, /href="https:\/\/inventory-d0r\.pages\.dev\/privacy\.html"/);
 });
