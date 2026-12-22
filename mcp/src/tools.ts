@@ -10,7 +10,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { FirestoreBackend, FirestoreDoc } from './backend.ts';
-import { redactEmails } from './audit.ts';
+import { redactEmails, redactEmailsDeep } from './audit.ts';
+import { assertFirestoreId, FIRESTORE_ID_PATTERN } from './ids.ts';
 import { normalizeSku, planEventEdit, planItemEdit, STAT_KEYS, type StatKey } from './edits.ts';
 import {
   buildSupplyDoc,
@@ -37,6 +38,11 @@ const MAX_INVENTORY_SCAN = 2500;
 const MAX_EVENT_SCAN = 2500;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const firestoreIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .regex(FIRESTORE_ID_PATTERN, 'Invalid Firestore document id.');
 
 /** Today's date (YYYY-MM-DD) in Pacific time, where the counts are taken. */
 function pacificToday(): string {
@@ -194,6 +200,7 @@ async function resolveItem(
   reference: { itemId?: string; sku?: string }
 ): Promise<FirestoreDoc> {
   if (reference.itemId) {
+    assertFirestoreId(reference.itemId, 'itemId');
     const item = await backend.getDoc(`inventory/${reference.itemId}`);
     if (!item) {
       throw new Error(`Inventory item "${reference.itemId}" was not found.`);
@@ -369,7 +376,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
       description:
         'Fetch a single inventory item by Firestore document id or by SKU. SKU matching is case-insensitive.',
       inputSchema: {
-        itemId: z.string().trim().min(1).optional().describe('Firestore document id from the inventory collection.'),
+        itemId: firestoreIdSchema.optional().describe('Firestore document id from the inventory collection.'),
         sku: z.string().trim().min(1).optional().describe('Stock Keeping Unit, e.g. "B-EN-001".'),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -548,13 +555,14 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
       description:
         'Fetch one distribution event by id. By default it also returns the event materials subcollection.',
       inputSchema: {
-        eventId: z.string().trim().min(1).describe('Firestore document id from the events collection.'),
+        eventId: firestoreIdSchema.describe('Firestore document id from the events collection.'),
         includeMaterials: z.boolean().default(true).describe('Include the event materials subcollection.'),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ eventId, includeMaterials }) =>
       runTool(async () => {
+        assertFirestoreId(eventId, 'eventId');
         const event = await backend.getDoc(`events/${eventId}`);
         if (!event) {
           throw new Error(`Event "${eventId}" was not found.`);
@@ -596,7 +604,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
         '"subtract" gives units out (never below zero). Keeps both count fields (stockLevel and stock) ' +
         'equal, recomputes Healthy/Low/Out status from the reorder point and writes an audit log entry.',
       inputSchema: {
-        itemId: z.string().trim().min(1).optional().describe('Firestore document id of the item.'),
+        itemId: firestoreIdSchema.optional().describe('Firestore document id of the item.'),
         sku: z.string().trim().min(1).optional().describe('SKU of the item, if itemId is not provided.'),
         mode: z.enum(['set', 'add', 'subtract']).default('set').describe('How to apply quantity.'),
         quantity: z.number().int().min(0).describe('Units to set, add or subtract.'),
@@ -649,7 +657,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
           userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
-          metadata: {
+          metadata: redactEmailsDeep({
             source: 'mcp',
             mode,
             quantity,
@@ -657,7 +665,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
             newStock: result.nextStock,
             status: result.status,
             item: { id: target.id, title, sku: target.data.sku ?? null },
-          },
+          }),
         });
 
         const updated = await backend.getDoc(`inventory/${target.id}`);
@@ -726,7 +734,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
           userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
-          metadata: { source: 'mcp', sku: normalizedSku, category, language, stockLevel },
+          metadata: redactEmailsDeep({ source: 'mcp', sku: normalizedSku, category, language, stockLevel }),
         });
 
         const created = await backend.getDoc(`inventory/${itemId}`);
@@ -742,7 +750,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
         'Edit an item\'s SKU, title or subtitle. Refuses a SKU another item already uses (case-insensitive), ' +
         'never changes stock or status, and writes an audit log entry with the old and new values.',
       inputSchema: {
-        itemId: z.string().trim().min(1).optional().describe('Firestore document id of the item.'),
+        itemId: firestoreIdSchema.optional().describe('Firestore document id of the item.'),
         sku: z
           .string()
           .trim()
@@ -802,13 +810,13 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
           userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
-          metadata: {
+          metadata: redactEmailsDeep({
             source: 'mcp',
             title,
             sku: plan.fields.sku ?? target.data.sku ?? null,
             changes: plan.changes,
             ...(note ? { note } : {}),
-          },
+          }),
         });
 
         const updated = await backend.getDoc(`inventory/${target.id}`);
@@ -831,7 +839,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
         'bibles + tracts + booklets, and each category must be at least its English + Spanish split. ' +
         'Writes an audit log entry and returns any inconsistencies left as warnings.',
       inputSchema: {
-        eventId: z.string().trim().min(1).describe('Firestore document id from the events collection.'),
+        eventId: firestoreIdSchema.describe('Firestore document id from the events collection.'),
         name: z.string().trim().min(1).max(256).optional(),
         location: z.string().trim().min(1).max(256).optional(),
         date: z.string().regex(DATE_PATTERN).optional().describe('New date (YYYY-MM-DD).'),
@@ -848,6 +856,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
     async ({ eventId, name, location, date, status, materialsDistributed, categoryStats, reason }) =>
       runTool(async () => {
         requireWriteAccess();
+        assertFirestoreId(eventId, 'eventId');
         const plan = await backend.runTransaction(async (tx) => {
           const current = await tx.get(`events/${eventId}`);
           if (!current) {
@@ -876,12 +885,12 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
           userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
-          metadata: {
+          metadata: redactEmailsDeep({
             source: 'mcp',
             eventName: plan.eventName,
             changes: plan.changes,
             ...(note ? { note } : {}),
-          },
+          }),
         });
 
         const updated = await backend.getDoc(`events/${eventId}`);
@@ -898,7 +907,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
   // ---------------------------------------------------------------------------
 
   const supplyRef = {
-    itemId: z.string().trim().min(1).optional().describe('Firestore document id of the supply.'),
+    itemId: firestoreIdSchema.optional().describe('Firestore document id of the supply.'),
     sku: z
       .string()
       .trim()
@@ -1034,14 +1043,14 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
           userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
-          metadata: {
+          metadata: redactEmailsDeep({
             source: 'mcp',
             name,
             sku: target.data.sku ?? null,
             changes: plan.changes,
             status: plan.status,
             ...(note ? { note } : {}),
-          },
+          }),
         });
 
         const updated = await backend.getDoc(`inventory/${target.id}`);
@@ -1126,7 +1135,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
           userName: auditIdentity.userName,
           userEmail: null,
           timestamp: backend.serverTimestamp(),
-          metadata: { source: 'mcp', sku: finalSku, category, unit, fullUnitsCount, partialRemainingVolume: fields.partialRemainingVolume },
+          metadata: redactEmailsDeep({ source: 'mcp', sku: finalSku, category, unit, fullUnitsCount, partialRemainingVolume: fields.partialRemainingVolume }),
         });
 
         const created = await backend.getDoc(`inventory/${itemId}`);
@@ -1158,6 +1167,9 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
     },
     async ({ limit, action, targetId }) =>
       runTool(async () => {
+        if (!canWrite) {
+          throw new Error('This MCP identity is read-only; listing audit logs requires an admin member token.');
+        }
         const fetchLimit = action || targetId ? Math.min(1000, limit * 10) : limit;
         const docs = await backend.listCollection('audit_logs', {
           orderBy: 'timestamp',

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizePromptForAi } from '../src/audit.ts';
+import { redactEmailsDeep, sanitizePromptForAi } from '../src/audit.ts';
 
 test('AI prompt sanitizer redacts emails and structured PII fields', () => {
   const prompt = [
@@ -18,4 +18,21 @@ test('AI prompt sanitizer redacts emails and structured PII fields', () => {
   assert.equal(sanitized.includes('Call me'), false);
   assert.equal(sanitized.includes('555-0100'), false);
   assert.match(sanitized, /"title":"Bible"/);
+});
+
+test('deep email redaction walks nested objects and arrays', () => {
+  const redacted = redactEmailsDeep({
+    note: 'mail jane@example.com',
+    changes: [{ field: 'title', from: 'a@b.com', to: 'nested (bob@example.com)' }],
+    count: 2,
+    flags: [true, null, { contact: 'c@d.org' }],
+  });
+
+  assert.equal(JSON.stringify(redacted).includes('@'), false);
+  assert.deepEqual(redacted, {
+    note: 'mail [redacted-email]',
+    changes: [{ field: 'title', from: '[redacted-email]', to: 'nested ([redacted-email])' }],
+    count: 2,
+    flags: [true, null, { contact: '[redacted-email]' }],
+  });
 });

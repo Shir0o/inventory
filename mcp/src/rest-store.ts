@@ -13,6 +13,7 @@ import type {
   FirestoreDoc,
   TransactionContext,
 } from './backend.ts';
+import { encodeFirestorePath } from './ids.ts';
 
 const FIRESTORE_HOST = 'https://firestore.googleapis.com/v1';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -224,8 +225,9 @@ export class RestStore implements FirestoreBackend {
   }
 
   private async readDocument(path: string, transaction?: string): Promise<FirestoreDoc | null> {
+    const encodedPath = encodeFirestorePath(path);
     const query = transaction ? `?transaction=${encodeURIComponent(transaction)}` : '';
-    const res = await this.request(`/${path}${query}`);
+    const res = await this.request(`/${encodedPath}${query}`);
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Firestore read failed (${res.status}): ${await res.text()}`);
     const doc = (await res.json()) as { name: string; fields?: Record<string, FsValue> };
@@ -241,6 +243,7 @@ export class RestStore implements FirestoreBackend {
       limit?: number;
     }
   ): Promise<FirestoreDoc[]> {
+    encodeFirestorePath(collectionPath);
     const { parent, collectionId } = splitCollectionPath(collectionPath);
     const structuredQuery: Record<string, unknown> = { from: [{ collectionId }] };
     if (options.where) {
@@ -262,10 +265,11 @@ export class RestStore implements FirestoreBackend {
     }
     if (options.limit) structuredQuery.limit = options.limit;
 
+    const encodedParent = parent ? encodeFirestorePath(parent) : '';
     const res = await this.request(':runQuery', {
       method: 'POST',
       body: JSON.stringify({
-        parent: parent ? `${this.root}/${parent}` : this.root,
+        parent: encodedParent ? `${this.root}/${encodedParent}` : this.root,
         structuredQuery,
       }),
     });
@@ -288,7 +292,7 @@ export class RestStore implements FirestoreBackend {
     mask: boolean,
     requireNew = false
   ): Record<string, unknown>[] {
-    const name = `${this.root}/${path}`;
+    const name = `${this.root}/${encodeFirestorePath(path)}`;
     const { fields, transforms } = encodeData(data);
 
     const update: Record<string, unknown> = { update: { name, fields } };
