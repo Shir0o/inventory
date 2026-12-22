@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/Shir0o/inventory/compare/v1.6.1...v1.6.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **privacy:** guard MCP paths, admin logs, and metadata redaction ([#111](https://github.com/Shir0o/inventory/issues/111)) ([b7b203e](https://github.com/Shir0o/inventory/commit/b7b203eb6417474f222d677333b5b97fa8151dde))
+
 ## [1.6.1](https://github.com/Shir0o/inventory/compare/v1.6.0...v1.6.1) (2026-12-19)
 
 
