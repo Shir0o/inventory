@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.5](https://github.com/Shir0o/inventory/compare/v1.6.4...v1.6.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* **privacy:** scope member-readable settings to non-sensitive config (closes [#120](https://github.com/Shir0o/inventory/issues/120)) ([#121](https://github.com/Shir0o/inventory/issues/121)) ([97d8258](https://github.com/Shir0o/inventory/commit/97d8258dc00168a436316eb453c3a161e3521836))
+
 ## [1.6.4](https://github.com/Shir0o/inventory/compare/v1.6.3...v1.6.4) (2026-12-22)
 
 
