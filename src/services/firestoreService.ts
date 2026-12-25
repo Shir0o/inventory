@@ -16,11 +16,13 @@ import {
   where,
   getDocs,
   serverTimestamp,
-  writeBatch
+  writeBatch,
+  deleteField
 } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import { StockUpdate, DEFAULT_WARNING_LIMIT, DEFAULT_CRITICAL_LIMIT } from '../lib/countPosting';
 import { AUDIT_LOG_RETENTION_DAYS, sanitizeAuditLogRecord } from '../lib/auditPolicy';
+import { hasPrivateSystemSettings, splitSettings } from '../lib/settingsPrivacy';
 
 export enum OperationType {
   CREATE = 'create',
@@ -1420,16 +1422,56 @@ export function subscribeToEventMaterials(eventId: string, callback: (materials:
 export function subscribeToSettings(callback: (settings: any) => void) {
   const path = 'settings/system';
   return onSnapshot(doc(db, path), (snapshot) => {
-    callback(snapshot.data() || {});
+    callback(splitSettings(snapshot.data() || {}).system);
   }, (error: FirestoreError) => {
     handleFirestoreError(error, OperationType.GET, path);
   });
 }
 
+export function subscribeToPrivateSettings(callback: (settings: any) => void) {
+  const path = 'settings/private';
+  return onSnapshot(doc(db, path), (snapshot) => {
+    callback(splitSettings(snapshot.data() || {}).private);
+  }, (error: FirestoreError) => {
+    handleFirestoreError(error, OperationType.GET, path);
+  });
+}
+
+export async function migrateLegacySystemSettings(): Promise<void> {
+  try {
+    const systemRef = doc(db, 'settings', 'system');
+    const snapshot = await getDoc(systemRef);
+    if (!snapshot.exists()) return;
+
+    const systemData = snapshot.data();
+    if (!hasPrivateSystemSettings(systemData)) return;
+
+    const legacyPrivate = splitSettings(systemData).private;
+
+    const privateRef = doc(db, 'settings', 'private');
+    const privateSnapshot = await getDoc(privateRef);
+    const existingPrivate = splitSettings(privateSnapshot.exists() ? privateSnapshot.data() : {}).private;
+
+    await setDoc(privateRef, { ...legacyPrivate, ...existingPrivate }, { merge: true });
+
+    const removals: Record<string, any> = {};
+    for (const key of Object.keys(legacyPrivate)) removals[key] = deleteField();
+    await updateDoc(systemRef, removals);
+
+    await createAuditLog('SETTINGS_UPDATE', 'system', 'settings', 'Scoped private settings to admin-only document');
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'settings/private');
+  }
+}
+
 export async function updateSettings(settings: any) {
   const path = 'settings/system';
   try {
-    await setDoc(doc(db, 'settings', 'system'), settings, { merge: true });
+    const { system, private: privateSettings } = splitSettings(settings);
+    await setDoc(doc(db, 'settings', 'system'), system, { merge: true });
+    if (Object.keys(privateSettings).length > 0) {
+      await setDoc(doc(db, 'settings', 'private'), privateSettings, { merge: true });
+    }
     await createAuditLog('SETTINGS_UPDATE', 'system', 'settings', 'Updated system settings');
     return;
   } catch (error) {
@@ -1848,13 +1890,14 @@ export async function seedData() {
     await addDoc(collection(db, eventsPath), event);
   }
 
-  const { updateDoc, doc } = await import('firebase/firestore');
-  await updateDoc(doc(db, settingsPath), {
+  await setDoc(doc(db, settingsPath), {
     orgName: "Literature Inventory Management",
-    taxId: "TX-9920-441-B",
-    address: "722 Industrial Parkway, Suite 400\nNew London, CT 06320\nUnited States",
     timezone: "UTC-05:00 Eastern Standard",
     updateFrequency: "Real-time (Atomic)",
     categories: ['Bibles', 'Tracts', 'Booklets', 'Cleaning Supplies', 'Consumables']
-  });
+  }, { merge: true });
+  await setDoc(doc(db, 'settings', 'private'), {
+    taxId: "TX-9920-441-B",
+    address: "722 Industrial Parkway, Suite 400\nNew London, CT 06320\nUnited States"
+  }, { merge: true });
 }

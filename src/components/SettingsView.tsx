@@ -230,6 +230,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* People & Roles */}
+          {isAdmin && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
@@ -369,6 +370,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* Database Integrity & Deduplication */}

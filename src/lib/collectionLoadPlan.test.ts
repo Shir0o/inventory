@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { collectionsForView, type AppView, type DataCollection } from './collectionLoadPlan';
 
 const ALL_VIEWS: AppView[] = ['overview', 'inventory', 'consumables', 'events', 'order', 'history', 'settings', 'count'];
-const ADMIN_ONLY: DataCollection[] = ['users', 'authorizedEmails', 'auditLogs'];
+const ADMIN_ONLY: DataCollection[] = ['privateSettings', 'users', 'authorizedEmails', 'auditLogs'];
 
 test('every view asks for its own data and nothing else', () => {
   assert.deepEqual(collectionsForView('consumables', { isAdmin: true }), ['inventory']);

@@ -71,17 +71,29 @@
     },
     "SystemSettings": {
       "title": "System Settings",
-      "description": "Global configuration for the Lit-Ledger system.",
+      "description": "Member-readable global configuration for the Lit-Ledger system.",
       "type": "object",
       "properties": {
         "orgName": { "type": "string" },
-        "taxId": { "type": "string" },
-        "address": { "type": "string" },
+        "hallName": { "type": "string" },
         "timezone": { "type": "string" },
         "updateFrequency": { "type": "string" },
         "warningThreshold": { "type": "number" },
         "criticalThreshold": { "type": "number" },
-        "categories": { "type": "array", "items": { "type": "string" } }
+        "categories": { "type": "array", "items": { "type": "string" } },
+        "reorder": { "type": "object" },
+        "pack": { "type": "object" },
+        "supplyUsage": { "type": "object" }
+      }
+    },
+    "PrivateSettings": {
+      "title": "Private Settings",
+      "description": "Admin-only people directory and organization tax metadata.",
+      "type": "object",
+      "properties": {
+        "taxId": { "type": "string" },
+        "address": { "type": "string" },
+        "people": { "type": "array", "items": { "type": "object" } }
       }
     },
     "User": {
@@ -132,7 +144,11 @@
     },
     "/settings/system": {
       "schema": "SystemSettings",
-      "description": "Singleton document for system settings."
+      "description": "Singleton member-readable non-sensitive system configuration."
+    },
+    "/settings/private": {
+      "schema": "PrivateSettings",
+      "description": "Singleton admin-only people directory and organization tax metadata."
     },
     "/users/{userId}": {
       "schema": "User",
