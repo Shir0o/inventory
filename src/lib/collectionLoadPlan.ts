@@ -1,13 +1,15 @@
 import type { ActiveTab } from '../types';
 
 // Firestore collections the app can stream. `settings` is loaded for every
-// signed-in user because the navigation rail renders the hall name, and
-// `notifications` has no consumer yet, so neither appears in a view plan.
+// signed-in user because the navigation rail renders the hall name,
+// `privateSettings` is loaded only for admins, and `notifications` has no
+// consumer yet, so neither appears in a view plan.
 export type DataCollection =
   | 'inventory'
   | 'events'
   | 'orders'
   | 'settings'
+  | 'privateSettings'
   | 'notifications'
   | 'users'
   | 'authorizedEmails'
@@ -26,7 +28,7 @@ const VIEW_COLLECTIONS: Record<AppView, DataCollection[]> = {
   count: ['inventory', 'events'],
 };
 
-const ADMIN_ONLY: DataCollection[] = ['users', 'authorizedEmails', 'auditLogs'];
+const ADMIN_ONLY: DataCollection[] = ['privateSettings', 'users', 'authorizedEmails', 'auditLogs'];
 
 /**
  * The collections a view needs to render, so the app can open listeners as

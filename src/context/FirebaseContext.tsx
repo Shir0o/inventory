@@ -1,10 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { auth, db, onAuthStateChanged, User, signInWithPopup, googleProvider } from '../firebase';
 import { terminate, clearIndexedDbPersistence } from 'firebase/firestore';
 import {
   subscribeToInventory, 
   subscribeToEvents, 
   subscribeToSettings, 
+  subscribeToPrivateSettings,
+  migrateLegacySystemSettings,
   subscribeToUsers,
   subscribeToUserProfile,
   subscribeToAuthorizedEmails,
@@ -14,6 +16,7 @@ import {
   syncUserProfile 
 } from '../services/firestoreService';
 import type { DataCollection } from '../lib/collectionLoadPlan';
+import { settingsForUser } from '../lib/settingsPrivacy';
 
 interface FirebaseContextType {
   user: User | null;
@@ -60,7 +63,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [authorizedEmails, setAuthorizedEmails] = useState<string[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
-  const [settings, setSettings] = useState<any>({});
+  const [systemSettings, setSystemSettings] = useState<any>({});
+  const [privateSettings, setPrivateSettings] = useState<any>({});
   const [currentUserProfile, setCurrentUserProfile] = useState<any | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(true);
   const [requestedVersion, setRequestedVersion] = useState(0);
@@ -86,7 +90,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setAuthorizedEmails([]);
     setAuditLogs([]);
     setNotifications([]);
-    setSettings({});
+    setSystemSettings({});
+    setPrivateSettings({});
   }, []);
 
   // Views declare the collections they render. Each listener opens on first
@@ -142,6 +147,17 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const role = currentUserProfile?.role;
   const isAllowed = role === 'admin' || role === 'user';
   const isAdmin = role === 'admin';
+  const settings = useMemo(
+    () => settingsForUser(systemSettings, privateSettings, isAdmin),
+    [systemSettings, privateSettings, isAdmin]
+  );
+
+  useEffect(() => {
+    if (!isAuthReady || !user || !isAdmin) return;
+    void migrateLegacySystemSettings().catch((error) => {
+      console.warn('Legacy settings migration deferred:', error?.message || error);
+    });
+  }, [isAuthReady, user?.uid, isAdmin]);
 
   useEffect(() => {
     if (!isAuthReady || !user) {
@@ -176,7 +192,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
 
     // Settings drive the navigation rail, so they load for every signed-in user.
-    ensure('settings', () => subscribeToSettings(setSettings));
+    ensure('settings', () => subscribeToSettings(setSystemSettings));
     ensure('inventory', () => subscribeToInventory((items) => {
       setInventory(items);
       setInventoryLoaded(true);
@@ -186,14 +202,16 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     ensure('notifications', () => subscribeToNotifications(setNotifications));
 
     if (isAdmin) {
+      ensure('privateSettings', () => subscribeToPrivateSettings(setPrivateSettings));
       ensure('users', () => subscribeToUsers(setUsers));
       ensure('authorizedEmails', () => subscribeToAuthorizedEmails(setAuthorizedEmails));
       ensure('auditLogs', () => subscribeToAuditLogs(setAuditLogs));
     } else {
-      (['users', 'authorizedEmails', 'auditLogs'] as DataCollection[]).forEach((collection) => {
+      (['privateSettings', 'users', 'authorizedEmails', 'auditLogs'] as DataCollection[]).forEach((collection) => {
         subscriptions[collection]?.();
         delete subscriptions[collection];
       });
+      setPrivateSettings({});
       setUsers([]);
       setAuthorizedEmails([]);
       setAuditLogs([]);

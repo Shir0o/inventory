@@ -1324,12 +1324,13 @@ export function App() {
 
   const handleSaveSettings = async (nextSettings: SettingsData) => {
     try {
-      await saveSystemSettings({
+      const payload: Record<string, any> = {
         hallName: nextSettings.hallName,
         reorder: nextSettings.reorder,
-        pack: nextSettings.pack,
-        people: nextSettings.people
-      });
+        pack: nextSettings.pack
+      };
+      if (isAdmin) payload.people = nextSettings.people;
+      await saveSystemSettings(payload);
     } catch (err) {
       console.error('Failed to save settings in database:', err);
     }

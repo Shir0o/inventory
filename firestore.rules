@@ -118,11 +118,18 @@ service cloud.firestore {
     //   - userId: string | null (optional, <= 128 chars)
     //
     // Document: settings/system
+    // Member-readable, non-sensitive configuration only.
     // Fields:
-    //   - orgName / hallName / taxId / address / timezone / updateFrequency: string (optional, <= 512 chars)
+    //   - orgName / hallName / timezone / updateFrequency: string (optional, <= 512 chars)
     //   - warningThreshold / criticalThreshold: number (optional, >= 0)
     //   - categories: list (optional, <= 50 entries)
-    //   - reorder / pack: map (optional, <= 32 entries)
+    //   - reorder / pack / supplyUsage: map (optional, <= 32 entries)
+    //
+    // Document: settings/private
+    // Admin-only PII and organization tax metadata.
+    // Fields:
+    //   - taxId: string (optional, <= 128 chars)
+    //   - address: string (optional, <= 512 chars)
     //   - people: list (optional, <= 200 entries)
     //
     // ===============================================================
@@ -211,6 +218,10 @@ service cloud.firestore {
 
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
+
+    function hasSensitiveSystemSettingsFields(data) {
+      return 'people' in data || 'taxId' in data || 'address' in data;
+    }
 
     function isServerTimestamp(field) {
       return field == request.time;
@@ -396,14 +407,12 @@ service cloud.firestore {
 
     function isValidSystemSettings(data) {
       return data.keys().hasOnly([
-               'orgName', 'hallName', 'taxId', 'address', 'timezone',
-               'updateFrequency', 'warningThreshold', 'criticalThreshold',
-               'categories', 'reorder', 'pack', 'people'
+               'orgName', 'hallName', 'timezone', 'updateFrequency',
+               'warningThreshold', 'criticalThreshold',
+               'categories', 'reorder', 'pack', 'supplyUsage'
              ]) &&
              (!('orgName' in data) || data.orgName == null || (data.orgName is string && data.orgName.size() <= 256)) &&
              (!('hallName' in data) || data.hallName == null || (data.hallName is string && data.hallName.size() <= 256)) &&
-             (!('taxId' in data) || data.taxId == null || (data.taxId is string && data.taxId.size() <= 128)) &&
-             (!('address' in data) || data.address == null || (data.address is string && data.address.size() <= 512)) &&
              (!('timezone' in data) || data.timezone == null || (data.timezone is string && data.timezone.size() <= 128)) &&
              (!('updateFrequency' in data) || data.updateFrequency == null || (data.updateFrequency is string && data.updateFrequency.size() <= 128)) &&
              (!('warningThreshold' in data) || data.warningThreshold == null || (data.warningThreshold is number && data.warningThreshold >= 0)) &&
@@ -411,6 +420,13 @@ service cloud.firestore {
              (!('categories' in data) || data.categories == null || (data.categories is list && data.categories.size() <= 50)) &&
              (!('reorder' in data) || data.reorder == null || (data.reorder is map && data.reorder.size() <= 32)) &&
              (!('pack' in data) || data.pack == null || (data.pack is map && data.pack.size() <= 32)) &&
+             (!('supplyUsage' in data) || data.supplyUsage == null || (data.supplyUsage is map && data.supplyUsage.size() <= 32));
+    }
+
+    function isValidPrivateSettings(data) {
+      return data.keys().hasOnly(['taxId', 'address', 'people']) &&
+             (!('taxId' in data) || data.taxId == null || (data.taxId is string && data.taxId.size() <= 128)) &&
+             (!('address' in data) || data.address == null || (data.address is string && data.address.size() <= 512)) &&
              (!('people' in data) || data.people == null || (data.people is list && data.people.size() <= 200));
     }
 
@@ -512,8 +528,14 @@ service cloud.firestore {
     }
 
     match /settings/system {
-      allow read: if isMember();
+      allow read: if isAdmin() || (isMember() && (resource == null || !hasSensitiveSystemSettingsFields(resource.data)));
       allow create, update: if isAdmin() && isValidSystemSettings(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /settings/private {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidPrivateSettings(incoming());
       allow delete: if isAdmin();
     }
   }
