@@ -290,7 +290,7 @@ const InventoryModal = ({ isOpen, onClose, item, settings, isAdmin = false }: In
                     <label className="font-headline font-bold text-[10px] sm:text-[11px] text-on-surface-variant uppercase tracking-widest block">
                       Retrospective Context / Log Note
                     </label>
-                    <span className="text-[9px] font-mono text-slate-400 uppercase">Optional • Saved to History</span>
+                    <span className="text-[9px] font-mono text-slate-600 uppercase">Optional • Saved to History</span>
                   </div>
                   
                   <input 

@@ -155,11 +155,11 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
                 <span className="font-mono text-[11px] font-semibold bg-[#f1f3f5] text-[#44474e] px-2 py-0.5 rounded border border-[#dcdee3]">
                   {trailSummary.code}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-[#f6f7f9] text-[#6c6f77] px-2 py-0.5 rounded border border-[#dcdee3]">
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-[#f6f7f9] text-[#525760] px-2 py-0.5 rounded border border-[#dcdee3]">
                   {title.cat}
                 </span>
               </div>
-              <p className="text-[12px] text-[#6c6f77] mt-1">
+              <p className="text-[12px] text-[#525760] mt-1">
                 Complete activity trail — outreach event distributions, delivery receipts, and shelf adjustments.
               </p>
             </div>
@@ -170,12 +170,12 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
                 title="Export this item's trail as CSV"
                 className="px-2.5 py-1.5 border border-[#c9cbd2] bg-white hover:bg-[#f6f7f9] text-[#44474e] text-[11.5px] font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
               >
-                <Download className="w-3.5 h-3.5 text-[#6c6f77]" />
+                <Download className="w-3.5 h-3.5 text-[#525760]" />
                 <span className="hidden sm:inline">Export CSV</span>
               </button>
               <button
                 onClick={onClose}
-                className="p-1.5 text-[#6c6f77] hover:text-[#191c20] hover:bg-[#f1f3f5] rounded-md transition-colors cursor-pointer"
+                className="p-1.5 text-[#525760] hover:text-[#191c20] hover:bg-[#f1f3f5] rounded-md transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -185,7 +185,7 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
           {/* Language Edition Selector Tabs */}
           <div className="px-6 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mr-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#525760] mr-1">
                 Edition:
               </span>
               <button
@@ -235,7 +235,7 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#dcdee3] border-b border-[#dcdee3] bg-white">
             <div className="bg-white p-3.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#6c6f77] flex items-center justify-between">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#525760] flex items-center justify-between">
                 <span>In store now</span>
                 {isOutOfStock ? (
                   <span className="text-[9px] px-1.5 py-0.2 rounded font-bold text-[#b3261e] bg-[#fdeceb] border border-[#f4cfcd]">
@@ -256,37 +256,37 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
               }`}>
                 {trailSummary.currentStock}
               </div>
-              <div className="text-[10.5px] text-[#6c6f77] mt-0.5">
+              <div className="text-[10.5px] text-[#525760] mt-0.5">
                 Reorder point: {trailSummary.reorderPoint} · Pack: {trailSummary.packSize}
               </div>
             </div>
 
             <div className="bg-white p-3.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#6c6f77]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#525760]">
                 Total received
               </div>
               <div className="font-mono text-[22px] font-bold text-[#137333] mt-0.5 tabular-nums">
                 +{trailSummary.totalDelivered.toLocaleString()}
               </div>
-              <div className="text-[10.5px] text-[#6c6f77] mt-0.5">
+              <div className="text-[10.5px] text-[#525760] mt-0.5">
                 From shipments & deliveries
               </div>
             </div>
 
             <div className="bg-white p-3.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#6c6f77]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#525760]">
                 Total distributed
               </div>
               <div className="font-mono text-[22px] font-bold text-[#1f5f8b] mt-0.5 tabular-nums">
                 −{trailSummary.totalDistributed.toLocaleString()}
               </div>
-              <div className="text-[10.5px] text-[#6c6f77] mt-0.5">
+              <div className="text-[10.5px] text-[#525760] mt-0.5">
                 Across {trailSummary.eventCount} outreach event{trailSummary.eventCount === 1 ? '' : 's'}
               </div>
             </div>
 
             <div className="bg-white p-3.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#6c6f77]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#525760]">
                 Shelf adjustments
               </div>
               <div className={`font-mono text-[22px] font-bold mt-0.5 tabular-nums ${
@@ -294,7 +294,7 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
               }`}>
                 {trailSummary.netAdjustments >= 0 ? `+${trailSummary.netAdjustments}` : trailSummary.netAdjustments}
               </div>
-              <div className="text-[10.5px] text-[#6c6f77] mt-0.5">
+              <div className="text-[10.5px] text-[#525760] mt-0.5">
                 Net manual recounts & changes
               </div>
             </div>
@@ -303,7 +303,7 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
           {/* Trail Search & Filter Bar */}
           <div className="px-6 py-3 border-b border-[#dcdee3] flex flex-wrap items-center justify-between gap-3 bg-white">
             <div className="relative flex-1 min-w-[180px] max-w-xs">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5a6069]" />
               <input
                 type="text"
                 value={searchQuery}
@@ -350,10 +350,10 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
           {/* Chronological Trail Ledger */}
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-6 space-y-4">
             {filteredEntries.length === 0 ? (
-              <div className="py-12 text-center text-[#6c6f77] space-y-2">
-                <Package className="w-10 h-10 mx-auto text-[#c9cbd2]" />
+              <div className="py-12 text-center text-[#525760] space-y-2">
+                <Package className="w-10 h-10 mx-auto text-[#5a6069]" />
                 <p className="font-semibold text-[14px] text-[#191c20]">No trail entries found</p>
-                <p className="text-[12px] text-[#6c6f77] max-w-sm mx-auto">
+                <p className="text-[12px] text-[#525760] max-w-sm mx-auto">
                   {searchQuery 
                     ? `No activity matching "${searchQuery}". Try clearing search.`
                     : 'Activity is automatically logged when items are taken to outreach events, received in orders, or adjusted on the shelf.'}
@@ -375,7 +375,7 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
                             ? 'bg-[#1f5f8b]'
                             : entry.type === 'correction'
                               ? 'bg-[#7a4a8b]'
-                              : 'bg-[#6c6f77]'
+                              : 'bg-[#525760]'
                       }`} />
 
                       {/* Card */}
@@ -415,20 +415,20 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
                         </p>
 
                         {/* Metadata Footer */}
-                        <div className="pt-2 border-t border-[#f1f3f5] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8b8e96]">
+                        <div className="pt-2 border-t border-[#f1f3f5] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5a6069]">
                           <div className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-[#8b8e96]" />
+                            <Calendar className="w-3.5 h-3.5 text-[#5a6069]" />
                             <span className="font-mono">{entry.date}</span>
                             {entry.location && (
-                              <span className="ml-2 font-sans font-medium text-[#6c6f77]">
+                              <span className="ml-2 font-sans font-medium text-[#525760]">
                                 • {entry.location}
                               </span>
                             )}
                           </div>
 
                           {entry.user && (
-                            <div className="flex items-center gap-1 font-medium text-[#6c6f77]">
-                              <User className="w-3 h-3 text-[#8b8e96]" />
+                            <div className="flex items-center gap-1 font-medium text-[#525760]">
+                              <User className="w-3 h-3 text-[#5a6069]" />
                               <span>{entry.user}</span>
                             </div>
                           )}
@@ -443,7 +443,7 @@ export const ItemTrailModal: React.FC<ItemTrailModalProps> = ({
 
           {/* Footer */}
           <div className="px-6 py-3 bg-[#fbfbfc] border-t border-[#dcdee3] flex items-center justify-between gap-4">
-            <span className="text-[11.5px] text-[#6c6f77]">
+            <span className="text-[11.5px] text-[#525760]">
               Showing {filteredEntries.length} of {trailSummary.totalEntries} trail record{trailSummary.totalEntries === 1 ? '' : 's'} · {sortOrder === 'desc' ? 'sorted latest on top' : 'sorted oldest first'}
             </span>
             <button

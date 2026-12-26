@@ -206,7 +206,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <span className="font-mono text-[11px] font-semibold bg-[#e9f1f7] text-[#1f5f8b] px-2 py-0.5 rounded border border-[#bed6e8]">
                   {activeTrailSummary.code}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-white text-[#6c6f77] px-2 py-0.5 rounded border border-[#dcdee3]">
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-white text-[#525760] px-2 py-0.5 rounded border border-[#dcdee3]">
                   {activeTrailSummary.category}
                 </span>
                 {selectedItem.lang && (
@@ -228,7 +228,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedItemKey('ALL')}
-                  className="px-2 py-1 text-[11.5px] text-[#6c6f77] hover:text-[#191c20] hover:bg-white rounded-md transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2 py-1 text-[11.5px] text-[#525760] hover:text-[#191c20] hover:bg-white rounded-md transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Show all movements</span>
@@ -238,19 +238,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#e2e8f0] text-[12px]">
               <div>
-                <span className="text-[#6c6f77] block text-[10px] uppercase font-bold tracking-wider">In Store Now</span>
+                <span className="text-[#525760] block text-[10px] uppercase font-bold tracking-wider">In Store Now</span>
                 <strong className="font-mono text-[16px] text-[#191c20]">{activeTrailSummary.currentStock}</strong>
               </div>
               <div>
-                <span className="text-[#6c6f77] block text-[10px] uppercase font-bold tracking-wider">Total Received</span>
+                <span className="text-[#525760] block text-[10px] uppercase font-bold tracking-wider">Total Received</span>
                 <strong className="font-mono text-[16px] text-[#137333]">+{activeTrailSummary.totalDelivered.toLocaleString()}</strong>
               </div>
               <div>
-                <span className="text-[#6c6f77] block text-[10px] uppercase font-bold tracking-wider">Total Distributed</span>
+                <span className="text-[#525760] block text-[10px] uppercase font-bold tracking-wider">Total Distributed</span>
                 <strong className="font-mono text-[16px] text-[#1f5f8b]">−{activeTrailSummary.totalDistributed.toLocaleString()}</strong>
               </div>
               <div>
-                <span className="text-[#6c6f77] block text-[10px] uppercase font-bold tracking-wider">Shelf Adjustments</span>
+                <span className="text-[#525760] block text-[10px] uppercase font-bold tracking-wider">Shelf Adjustments</span>
                 <strong className="font-mono text-[16px] text-[#44474e]">
                   {activeTrailSummary.netAdjustments >= 0 ? `+${activeTrailSummary.netAdjustments}` : activeTrailSummary.netAdjustments}
                 </strong>
@@ -262,19 +262,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         {/* 3 Summary metric tiles */}
         <div className="mt-5 grid grid-cols-3 gap-px bg-[#dcdee3] border border-[#dcdee3] rounded-lg overflow-hidden max-w-xl shadow-xs">
           <div className="bg-white p-4">
-            <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Went out</div>
+            <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Went out</div>
             <div className="font-mono text-[22px] font-bold text-[#191c20] mt-0.5 tabular-nums">
               {totalOut.toLocaleString()}
             </div>
           </div>
           <div className="bg-white p-4">
-            <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Came in</div>
+            <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Came in</div>
             <div className="font-mono text-[22px] font-bold text-[#1f5f8b] mt-0.5 tabular-nums">
               +{totalIn.toLocaleString()}
             </div>
           </div>
           <div className="bg-white p-4">
-            <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Net</div>
+            <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Net</div>
             <div className={`font-mono text-[22px] font-bold mt-0.5 tabular-nums ${net >= 0 ? 'text-[#1f5f8b]' : 'text-[#b3261e]'}`}>
               {net >= 0 ? '+' : ''}{net.toLocaleString()}
             </div>
@@ -287,7 +287,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           {/* Search box */}
           <div className="relative w-56 sm:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6069]" />
             <input
               type="text"
               value={searchQuery}
@@ -328,7 +328,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <button
                   onClick={() => setSelectedItemKey('ALL')}
                   title="Clear item filter"
-                  className="p-1.5 text-[#8b8e96] hover:text-[#191c20] hover:bg-[#f1f3f5] rounded cursor-pointer"
+                  className="p-1.5 text-[#5a6069] hover:text-[#191c20] hover:bg-[#f1f3f5] rounded cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -367,7 +367,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Ledger Table */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-        <div className="sticky top-0 z-10 grid grid-cols-[80px_1fr_90px_60px] items-center px-6 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+        <div className="sticky top-0 z-10 grid grid-cols-[80px_1fr_90px_60px] items-center px-6 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
           <div>Date</div>
           <div>Movement</div>
           <div className="text-right">Change</div>
@@ -375,7 +375,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="py-12 text-center text-[#6c6f77] text-[13px]">
+          <div className="py-12 text-center text-[#525760] text-[13px]">
             No movements match your criteria.
           </div>
         ) : (
@@ -388,7 +388,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   key={m.id || idx}
                   className="grid grid-cols-[80px_1fr_90px_60px] items-baseline px-6 py-3.5 hover:bg-[#fbfbfc] transition-colors"
                 >
-                  <div className="font-mono text-[12px] text-[#6c6f77]">
+                  <div className="font-mono text-[12px] text-[#525760]">
                     {m.date}
                   </div>
 
@@ -421,7 +421,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       )}
                     </div>
                     {m.detail && (
-                      <div className="text-[12px] text-[#6c6f77] mt-0.5 leading-normal">
+                      <div className="text-[12px] text-[#525760] mt-0.5 leading-normal">
                         {m.detail}
                       </div>
                     )}
@@ -439,13 +439,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setTrailModalTarget({ title: matched.title, lang: matched.lang })}
-                        className="p-1 text-[#8b8e96] hover:text-[#1f5f8b] hover:bg-[#e9f1f7] rounded transition-colors cursor-pointer"
+                        className="p-1 text-[#5a6069] hover:text-[#1f5f8b] hover:bg-[#e9f1f7] rounded transition-colors cursor-pointer"
                         title={`View individual trail for ${matched.title.name}`}
                       >
                         <History className="w-3.5 h-3.5 inline" />
                       </button>
                     ) : (
-                      <span className="text-[#c9cbd2] text-[11px]">—</span>
+                      <span className="text-[#5a6069] text-[11px]">—</span>
                     )}
                   </div>
                 </div>

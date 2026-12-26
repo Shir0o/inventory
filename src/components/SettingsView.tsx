@@ -131,7 +131,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <h2 className="text-[17px] font-bold tracking-tight text-[#191c20]">Hall & Workspace</h2>
             <div className="p-4 border border-[#dcdee3] rounded-lg bg-white space-y-3 shadow-xs">
               <div>
-                <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                   Hall name
                 </label>
                 <input
@@ -142,7 +142,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="w-full sm:w-80 px-3 py-2 border border-[#c9cbd2] rounded-md text-[13.5px] text-[#191c20] bg-white outline-none focus:border-[#1f5f8b]"
                 />
               </div>
-              <p className="text-[12px] text-[#8b8e96]">
+              <p className="text-[12px] text-[#5a6069]">
                 Appears at the top of the navigation rail and export headers.
               </p>
             </div>
@@ -151,7 +151,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {/* Reorder Points Setting */}
           <div className="space-y-3">
             <h2 className="text-[17px] font-bold tracking-tight text-[#191c20]">Reorder points per category</h2>
-            <p className="text-[13px] text-[#6c6f77]">
+            <p className="text-[13px] text-[#525760]">
               When an edition falls below this number in store, it is flagged as needing reorder.
             </p>
 
@@ -192,7 +192,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {/* Pack Sizes Setting */}
           <div className="space-y-3">
             <h2 className="text-[17px] font-bold tracking-tight text-[#191c20]">Pack sizes per category</h2>
-            <p className="text-[13px] text-[#6c6f77]">
+            <p className="text-[13px] text-[#525760]">
               Suggested order quantities round up to the nearest whole pack size from the publisher.
             </p>
 
@@ -217,7 +217,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       className="w-full px-3 py-2 border border-[#c9cbd2] rounded-md font-mono text-[14px] font-bold text-right text-[#191c20] bg-white outline-none focus:border-[#1f5f8b] tabular-nums"
                     />
                   </div>
-                  <div className="text-[11.5px] text-[#8b8e96]">
+                  <div className="text-[11.5px] text-[#5a6069]">
                     pieces per shrinkwrapped pack
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-[17px] font-bold tracking-tight text-[#191c20]">People & roles</h2>
-                <p className="text-[13px] text-[#6c6f77]">
+                <p className="text-[13px] text-[#525760]">
                   Admins can post counts, adjust stock, and edit catalog metadata. View-only users can review counts and inventory.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <div className="font-bold text-[14px] text-[#191c20]">Add user or team member</div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                       Name
                     </label>
                     <input
@@ -268,7 +268,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                       Email
                     </label>
                     <input
@@ -281,7 +281,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                       Role
                     </label>
                     <select
@@ -314,7 +314,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* People Table */}
             <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
-              <div className="grid grid-cols-[1fr_1fr_120px_60px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+              <div className="grid grid-cols-[1fr_1fr_120px_60px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                 <div>Name</div>
                 <div>Email</div>
                 <div>Role</div>
@@ -330,11 +330,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <div className="font-semibold text-[#191c20] flex items-center gap-2">
                       <span>{person.name}</span>
                       {person.self && (
-                        <span className="text-[10px] text-[#8b8e96] font-normal italic">(you)</span>
+                        <span className="text-[10px] text-[#5a6069] font-normal italic">(you)</span>
                       )}
                     </div>
 
-                    <div className="text-[#6c6f77] text-[12.5px] truncate pr-2">
+                    <div className="text-[#525760] text-[12.5px] truncate pr-2">
                       {person.email}
                     </div>
 
@@ -346,7 +346,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors cursor-pointer
                           ${person.role === 'Admin'
                             ? 'bg-[#e9f1f7] text-[#1f5f8b] border border-[#1f5f8b]'
-                            : 'bg-[#f6f7f9] text-[#6c6f77] border border-[#dcdee3]'
+                            : 'bg-[#f6f7f9] text-[#525760] border border-[#dcdee3]'
                           }
                         `}
                       >
@@ -359,7 +359,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemovePerson(person.id)}
-                          className="text-[#8b8e96] hover:text-[#b3261e] p-1 cursor-pointer"
+                          className="text-[#5a6069] hover:text-[#b3261e] p-1 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 ml-auto" />
                         </button>
@@ -381,12 +381,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <Database className="w-4 h-4 text-[#1f5f8b]" />
                 <h2 className="text-[16px] font-bold text-[#191c20]">Database Maintenance & Count Reconciliation</h2>
               </div>
-              <p className="text-[13px] text-[#6c6f77] mt-1 max-w-2xl">
+              <p className="text-[13px] text-[#525760] mt-1 max-w-2xl">
                 Scan your Firestore inventory for duplicate title items, inconsistent SKUs, or split English/Spanish records. Reconcile counts to the latest, most accurate shelf records with full <strong>Dry Run preview</strong> before applying batch updates.
               </p>
               {cleanupPlan.duplicateDocsCount > 0 ? (
                 <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-md text-[12px] font-semibold text-amber-800">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-amber-800" />
                   <span>{cleanupPlan.duplicateDocsCount} duplicate document(s) detected across {cleanupPlan.groups.length} title group(s)</span>
                 </div>
               ) : (
@@ -440,7 +440,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             {isAdmin && (
               <div className="pt-2 border-t border-[#eef0f3] space-y-2">
-                <p className="text-[12.5px] text-[#6c6f77]">
+                <p className="text-[12.5px] text-[#525760]">
                   Audit logs are retained for 12 months. Prune entries older than that window.
                 </p>
                 <button

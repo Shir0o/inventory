@@ -388,7 +388,7 @@ const BulkImportModal = ({ isOpen, onClose, initialType = 'inventory', isAdmin =
                       </div>
                       <div className="space-y-1">
                         <p className="font-headline font-bold text-primary uppercase tracking-widest text-[10px] sm:text-xs">Click to browse files</p>
-                        <p className="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase">Supports CSV, TSV, TXT</p>
+                        <p className="text-[9px] sm:text-[10px] font-mono text-slate-600 uppercase">Supports CSV, TSV, TXT</p>
                       </div>
                     </div>
                   </div>
@@ -544,7 +544,7 @@ const BulkImportModal = ({ isOpen, onClose, initialType = 'inventory', isAdmin =
                                         placeholder="Subtitle (Optional)"
                                         value={item.subtitle || ''}
                                         onChange={(e) => updateParsedItem(i, 'subtitle', e.target.value)}
-                                        className="w-full bg-transparent text-[9px] sm:text-[10px] text-slate-400 border-b border-transparent focus:border-primary outline-none focus:bg-surface px-1 py-0.5 rounded"
+                                        className="w-full bg-transparent text-[9px] sm:text-[10px] text-slate-600 border-b border-transparent focus:border-primary outline-none focus:bg-surface px-1 py-0.5 rounded"
                                       />
                                     </div>
                                   </td>

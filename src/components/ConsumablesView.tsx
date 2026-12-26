@@ -62,7 +62,7 @@ export function getConsumableStatus(item: ConsumableItem): {
       status: full === 0 ? 'empty' : 'low',
       label: full === 0 ? 'Partial Only (Low)' : 'Low Stock',
       badgeBg: full === 0 ? 'bg-[#fffbeb]' : 'bg-[#fef9c3]',
-      textColor: full === 0 ? 'text-[#b45309]' : 'text-[#854d0e]',
+      textColor: full === 0 ? 'text-[#92400e]' : 'text-[#854d0e]',
       borderColor: full === 0 ? 'border-[#fde68a]' : 'border-[#fde047]',
       dotColor: full === 0 ? 'bg-[#f59e0b]' : 'bg-[#eab308]'
     };
@@ -389,7 +389,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 Consumables & Cleaning Supplies
               </h1>
             </div>
-            <p className="text-[13px] text-[#6c6f77] mt-1">
+            <p className="text-[13px] text-[#525760] mt-1">
               Tracks full containers, partial open bottle levels (fl oz), packaging counts, and reorder alerts.
             </p>
           </div>
@@ -417,7 +417,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                   onResetToSeed();
                 }
               }}
-              className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#6c6f77] hover:text-[#191c20] border border-[#dcdee3] text-[12px] font-medium rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#525760] hover:text-[#191c20] border border-[#dcdee3] text-[12px] font-medium rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
               title="Reload the 15 baseline items from Keep"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -436,9 +436,9 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
         {/* Metric Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
           <div className="bg-[#fbfbfc] border border-[#dcdee3] rounded-lg p-3">
-            <div className="text-[11px] font-semibold text-[#6c6f77] uppercase tracking-wider">Total Supplies</div>
+            <div className="text-[11px] font-semibold text-[#525760] uppercase tracking-wider">Total Supplies</div>
             <div className="text-[22px] font-bold text-[#191c20] mt-0.5">{stats.total}</div>
-            <div className="text-[11px] text-[#6c6f77] mt-0.5">items cataloged</div>
+            <div className="text-[11px] text-[#525760] mt-0.5">items cataloged</div>
           </div>
 
           <div className="bg-[#fbfbfc] border border-[#dcdee3] rounded-lg p-3">
@@ -447,7 +447,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
               Sufficient
             </div>
             <div className="text-[22px] font-bold text-[#065f46] mt-0.5">{stats.sufficient}</div>
-            <div className="text-[11px] text-[#6c6f77] mt-0.5">above reorder threshold</div>
+            <div className="text-[11px] text-[#525760] mt-0.5">above reorder threshold</div>
           </div>
 
           <button
@@ -504,10 +504,10 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
       {attentionItems.length > 0 && !lowOnly && (
         <div className="mx-6 mt-4 p-3.5 bg-[#fffbeb] border border-[#fde68a] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px]">
           <div className="flex items-start sm:items-center gap-2.5 text-[#92400e]">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-[#d97706] mt-0.5 sm:mt-0" />
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#92400e] mt-0.5 sm:mt-0" />
             <div>
               <span className="font-semibold">{attentionItems.length} supply items need restocking:</span>{' '}
-              <span className="text-[#b45309]">
+              <span className="text-[#92400e]">
                 {attentionItems.slice(0, 4).map(i => i.name).join(', ')}
                 {attentionItems.length > 4 && ` and ${attentionItems.length - 4} more`}
               </span>
@@ -515,7 +515,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
           </div>
           <button
             onClick={() => setStatusFilter('attention')}
-            className="px-2.5 py-1 bg-[#d97706] hover:bg-[#b45309] text-white text-[11px] font-semibold rounded shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
+            className="px-2.5 py-1 bg-[#b45309] hover:bg-[#92400e] text-white text-[11px] font-semibold rounded shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
           >
             View Low Stock ({attentionItems.length})
           </button>
@@ -528,18 +528,18 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           {/* Search Input */}
           <div className="relative flex-1 min-w-[260px]">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6069]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search supplies by name, notes, or volume..."
-              className="w-full pl-9 pr-8 py-1.5 bg-white border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] placeholder-[#8b8e96] focus:outline-none focus:border-[#1f5f8b] focus:ring-1 focus:ring-[#1f5f8b]"
+              className="w-full pl-9 pr-8 py-1.5 bg-white border border-[#dcdee3] rounded-md text-[13px] text-[#191c20] placeholder-[#5a6069] focus:outline-none focus:border-[#1f5f8b] focus:ring-1 focus:ring-[#1f5f8b]"
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8b8e96] hover:text-[#191c20]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5a6069] hover:text-[#191c20]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -554,14 +554,14 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
               className={`px-3 py-1.5 rounded-md text-[12px] font-semibold border transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#eab308] ${
                 statusFilter === 'attention'
                   ? 'bg-[#fef9c3] border-[#fde047] text-[#854d0e]'
-                  : 'bg-white border-[#dcdee3] text-[#6c6f77] hover:text-[#191c20]'
+                  : 'bg-white border-[#dcdee3] text-[#525760] hover:text-[#191c20]'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5" />
               <span>Low Stock Only</span>
               {stats.needsAttention > 0 && (
                 <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                  statusFilter === 'attention' ? 'bg-[#eab308] text-white' : 'bg-[#eef0f3] text-[#6c6f77]'
+                  statusFilter === 'attention' ? 'bg-[#eab308] text-[#422006]' : 'bg-[#eef0f3] text-[#525760]'
                 }`}>
                   {stats.needsAttention}
                 </span>
@@ -570,7 +570,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
             {hasActiveFilters && (
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-[#6c6f77] whitespace-nowrap">
+                <span className="text-[12px] text-[#525760] whitespace-nowrap">
                   Showing <span className="font-semibold text-[#191c20]">{filteredItems.length}</span> of{' '}
                   <span className="font-semibold text-[#191c20]">{stats.total}</span>
                 </span>
@@ -596,7 +596,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 className={`px-2.5 py-1 rounded font-medium transition-all cursor-pointer ${
                   categoryFilter === cat 
                     ? 'bg-white text-[#191c20] shadow-xs font-semibold' 
-                    : 'text-[#6c6f77] hover:text-[#191c20]'
+                    : 'text-[#525760] hover:text-[#191c20]'
                 }`}
               >
                 {cat === 'All' ? 'All categories' : cat}
@@ -609,7 +609,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             <button
               onClick={() => setUnitFilter('All')}
               className={`px-2 py-1 rounded font-medium cursor-pointer ${
-                unitFilter === 'All' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#6c6f77] hover:text-[#191c20]'
+                unitFilter === 'All' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#525760] hover:text-[#191c20]'
               }`}
             >
               All units
@@ -617,7 +617,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             <button
               onClick={() => setUnitFilter('liquid')}
               className={`px-2 py-1 rounded font-medium cursor-pointer ${
-                unitFilter === 'liquid' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#6c6f77] hover:text-[#191c20]'
+                unitFilter === 'liquid' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#525760] hover:text-[#191c20]'
               }`}
             >
               Liquid (fl oz)
@@ -625,7 +625,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             <button
               onClick={() => setUnitFilter('count')}
               className={`px-2 py-1 rounded font-medium cursor-pointer ${
-                unitFilter === 'count' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#6c6f77] hover:text-[#191c20]'
+                unitFilter === 'count' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#525760] hover:text-[#191c20]'
               }`}
             >
               Count
@@ -633,7 +633,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             <button
               onClick={() => setUnitFilter('box_pack')}
               className={`px-2 py-1 rounded font-medium cursor-pointer ${
-                unitFilter === 'box_pack' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#6c6f77] hover:text-[#191c20]'
+                unitFilter === 'box_pack' ? 'bg-white text-[#191c20] shadow-xs font-semibold' : 'text-[#525760] hover:text-[#191c20]'
               }`}
             >
               Box / Pack
@@ -645,10 +645,10 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
       {/* Main Supplies List / Table */}
       <div className="px-6 pb-12 flex-1">
         {filteredItems.length === 0 ? (
-          <div className="bg-white border border-[#dcdee3] rounded-lg py-16 text-center text-[#6c6f77]">
-            <SprayCan className="w-10 h-10 mx-auto text-[#8b8e96]/60 stroke-1" />
+          <div className="bg-white border border-[#dcdee3] rounded-lg py-16 text-center text-[#525760]">
+            <SprayCan className="w-10 h-10 mx-auto text-[#5a6069]/60 stroke-1" />
             <p className="font-semibold text-[15px] text-[#191c20] mt-3">No supply items match your filter</p>
-            <p className="text-[13px] mt-1 text-[#6c6f77]">
+            <p className="text-[13px] mt-1 text-[#525760]">
               Try adjusting your search query or reset the filter chips above.
             </p>
             <div className="mt-4 flex items-center justify-center gap-2">
@@ -663,7 +663,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
         ) : (
           <div className="bg-white border border-[#dcdee3] rounded-lg shadow-xs overflow-hidden">
             {/* Desktop Table Header */}
-            <div className="hidden lg:grid grid-cols-[1.8fr_140px_160px_240px_100px_90px] items-center px-5 py-3 bg-[#f8f9fa] border-b border-[#dcdee3] text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider">
+            <div className="hidden lg:grid grid-cols-[1.8fr_140px_160px_240px_100px_90px] items-center px-5 py-3 bg-[#f8f9fa] border-b border-[#dcdee3] text-[11px] font-bold text-[#525760] uppercase tracking-wider">
               <div>Supply Item & Details</div>
               <div>Status</div>
               <div>Full Containers</div>
@@ -698,26 +698,26 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                           {item.category}
                         </span>
                         {item.location && (
-                          <span className="text-[10px] text-[#6c6f77] bg-[#f8f9fa] px-1.5 py-0.5 rounded border border-[#dcdee3]/40">
+                          <span className="text-[10px] text-[#525760] bg-[#f8f9fa] px-1.5 py-0.5 rounded border border-[#dcdee3]/40">
                             📍 {item.location}
                           </span>
                         )}
                       </div>
 
                       {item.notes && (
-                        <div className="text-[12px] text-[#6c6f77] mt-1 flex items-center gap-1.5">
-                          <Info className="w-3.5 h-3.5 shrink-0 text-[#8b8e96]" />
+                        <div className="text-[12px] text-[#525760] mt-1 flex items-center gap-1.5">
+                          <Info className="w-3.5 h-3.5 shrink-0 text-[#5a6069]" />
                           <span>{item.notes}</span>
                         </div>
                       )}
 
-                      <div className="text-[11px] text-[#8b8e96] mt-0.5">
+                      <div className="text-[11px] text-[#5a6069] mt-0.5">
                         Audited: {item.lastAuditedDate || 'Recent'}
                       </div>
                       {estimate && (
                         <div className="text-[11px] text-[#1f5f8b] mt-1 font-medium">
                           Est. now: {formatEstimatedRemaining(item, estimate)}
-                          <span className="text-[#6c6f77] font-normal">
+                          <span className="text-[#525760] font-normal">
                             {' · '}
                             {estimate.weeksToReorder === 0 ? 'reorder now' : `${formatWeeks(estimate.weeksToReorder)} to reorder`}
                           </span>
@@ -735,14 +735,14 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
                     {/* Full Container Increment / Decrement */}
                     <div>
-                      <div className="text-[11px] font-medium text-[#6c6f77] lg:hidden mb-1">Full Containers:</div>
+                      <div className="text-[11px] font-medium text-[#525760] lg:hidden mb-1">Full Containers:</div>
                       <div className="inline-flex items-center bg-[#f1f3f5] rounded-md border border-[#dcdee3] p-0.5 shadow-2xs">
                         <button
                           onClick={() => handleAdjustFullCount(item, -1)}
                           disabled={fullCount <= 0}
                           className={`w-7 h-7 flex items-center justify-center font-bold text-sm rounded transition-all ${
                             fullCount <= 0 
-                              ? 'text-[#8b8e96]/50 cursor-not-allowed' 
+                              ? 'text-[#5a6069]/50 cursor-not-allowed' 
                               : 'text-[#191c20] hover:bg-white active:scale-95 cursor-pointer'
                           }`}
                           title="Decrease full count by 1"
@@ -751,7 +751,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                         </button>
                         <div className="px-2.5 py-0.5 text-center min-w-[70px]">
                           <span className="font-bold text-[14px] text-[#191c20]">{fullCount}</span>
-                          <span className="text-[11px] text-[#6c6f77] ml-1">
+                          <span className="text-[11px] text-[#525760] ml-1">
                             {item.unit === 'box' ? 'box' : item.unit === 'pack' ? 'pack' : 'full'}
                           </span>
                         </div>
@@ -770,7 +770,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                       {isLiquid ? (
                         <div className="space-y-1.5 pr-2">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-[#6c6f77] font-medium flex items-center gap-1">
+                            <span className="text-[#525760] font-medium flex items-center gap-1">
                               <Droplets className="w-3.5 h-3.5 text-[#1f5f8b]" />
                               <span>Open:</span>
                               <span className="font-semibold text-[#191c20]">
@@ -778,7 +778,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                               </span>
                             </span>
                             {unitVol > 0 && (
-                              <span className="font-mono text-[10px] text-[#8b8e96]">
+                              <span className="font-mono text-[10px] text-[#5a6069]">
                                 cap: {unitVol} oz
                               </span>
                             )}
@@ -812,7 +812,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                             <button
                               onClick={() => handleAdjustPartialVolume(item, 0)}
                               className={`px-1.5 py-0.2 rounded border transition-colors cursor-pointer ${
-                                partial === 0 ? 'bg-[#1f5f8b] text-white border-[#1f5f8b]' : 'bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#6c6f77] border-[#dcdee3]'
+                                partial === 0 ? 'bg-[#1f5f8b] text-white border-[#1f5f8b]' : 'bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#525760] border-[#dcdee3]'
                               }`}
                             >
                               0
@@ -821,25 +821,25 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                               <>
                                 <button
                                   onClick={() => handleAdjustPartialVolume(item, Math.round(unitVol * 0.25))}
-                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#6c6f77] border border-[#dcdee3] cursor-pointer"
+                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#525760] border border-[#dcdee3] cursor-pointer"
                                 >
                                   25%
                                 </button>
                                 <button
                                   onClick={() => handleAdjustPartialVolume(item, Math.round(unitVol * 0.5))}
-                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#6c6f77] border border-[#dcdee3] cursor-pointer"
+                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#525760] border border-[#dcdee3] cursor-pointer"
                                 >
                                   50%
                                 </button>
                                 <button
                                   onClick={() => handleAdjustPartialVolume(item, Math.round(unitVol * 0.75))}
-                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#6c6f77] border border-[#dcdee3] cursor-pointer"
+                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#525760] border border-[#dcdee3] cursor-pointer"
                                 >
                                   75%
                                 </button>
                                 <button
                                   onClick={() => handleAdjustPartialVolume(item, unitVol)}
-                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#6c6f77] border border-[#dcdee3] cursor-pointer"
+                                  className="px-1.5 py-0.2 rounded bg-[#f8f9fa] hover:bg-[#eef0f3] text-[#525760] border border-[#dcdee3] cursor-pointer"
                                 >
                                   Full
                                 </button>
@@ -851,8 +851,8 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="text-[12px] text-[#6c6f77] flex items-center gap-1">
-                          <Package className="w-3.5 h-3.5 text-[#8b8e96]" />
+                        <div className="text-[12px] text-[#525760] flex items-center gap-1">
+                          <Package className="w-3.5 h-3.5 text-[#5a6069]" />
                           <span>Packaged item: {item.unit} count</span>
                         </div>
                       )}
@@ -860,16 +860,16 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
                     {/* Reorder Threshold */}
                     <div className="lg:text-center text-[12px]">
-                      <span className="text-[#6c6f77] lg:hidden mr-1">Reorder at:</span>
+                      <span className="text-[#525760] lg:hidden mr-1">Reorder at:</span>
                       <span className="font-semibold text-[#191c20]">{item.reorderThreshold}</span>
-                      <span className="text-[11px] text-[#6c6f77] ml-0.5">full</span>
+                      <span className="text-[11px] text-[#525760] ml-0.5">full</span>
                     </div>
 
                     {/* Actions */}
                     <div className="flex items-center lg:justify-end gap-1.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-[#dcdee3]/60">
                       <button
                         onClick={() => handleOpenEditModal(item)}
-                        className="p-1.5 rounded hover:bg-[#f1f3f5] text-[#6c6f77] hover:text-[#191c20] transition-colors cursor-pointer"
+                        className="p-1.5 rounded hover:bg-[#f1f3f5] text-[#525760] hover:text-[#191c20] transition-colors cursor-pointer"
                         title="Edit supply details"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -880,7 +880,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                             onDeleteItem(item.id);
                           }
                         }}
-                        className="p-1.5 rounded hover:bg-[#fef2f2] text-[#6c6f77] hover:text-[#b3261e] transition-colors cursor-pointer"
+                        className="p-1.5 rounded hover:bg-[#fef2f2] text-[#525760] hover:text-[#b3261e] transition-colors cursor-pointer"
                         title="Delete supply"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -915,7 +915,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 ref={closeButtonRef}
                 onClick={() => setModalMode(null)}
                 aria-label="Close modal"
-                className="text-[#8b8e96] hover:text-[#191c20] cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f5f8b] focus-visible:ring-offset-1"
+                className="text-[#5a6069] hover:text-[#191c20] cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f5f8b] focus-visible:ring-offset-1"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -923,7 +923,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
             <form onSubmit={handleFormSubmit} className="p-6 space-y-4 overflow-y-auto overscroll-contain">
               <div>
-                <label htmlFor="supply-item-name" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                <label htmlFor="supply-item-name" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                   Item Name *
                 </label>
                 <input
@@ -939,7 +939,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="supply-category" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-category" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Category
                   </label>
                   <select
@@ -954,7 +954,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="supply-measurement-unit" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-measurement-unit" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Measurement Unit
                   </label>
                   <select
@@ -974,7 +974,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="supply-full-containers" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-full-containers" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Full Containers
                   </label>
                   <input
@@ -988,7 +988,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="supply-container-volume" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-container-volume" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Container Vol (oz)
                   </label>
                   <input
@@ -1003,7 +1003,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="supply-open-bottle" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-open-bottle" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Open Bottle (oz)
                   </label>
                   <input
@@ -1020,7 +1020,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="supply-reorder-threshold" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-reorder-threshold" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Reorder Threshold
                   </label>
                   <input
@@ -1034,7 +1034,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="supply-location" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                  <label htmlFor="supply-location" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                     Location / Shelf
                   </label>
                   <input
@@ -1049,7 +1049,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="supply-notes" className="block text-[11px] font-bold uppercase tracking-wider text-[#6c6f77] mb-1">
+                <label htmlFor="supply-notes" className="block text-[11px] font-bold uppercase tracking-wider text-[#525760] mb-1">
                   Notes
                 </label>
                 <input
@@ -1094,7 +1094,7 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
             <div className="px-5 py-4 border-b border-[#dcdee3] flex items-start justify-between gap-4">
               <div>
                 <h2 id="usage-estimator-title" className="text-[16px] font-bold text-[#191c20]">Weekly usage estimator</h2>
-                <p className="text-[12px] text-[#6c6f77] mt-1">
+                <p className="text-[12px] text-[#525760] mt-1">
                   {supplyUsage?.bathrooms ? `${supplyUsage.bathrooms} restrooms` : 'Restrooms'}
                   {supplyUsage?.fixtures && (
                     <> · {supplyUsage.fixtures.toilets || 0} toilets · {supplyUsage.fixtures.urinals || 0} urinals · {supplyUsage.fixtures.sinks || 0} sinks · {supplyUsage.fixtures.mirrors || 0} mirrors</>
@@ -1102,13 +1102,13 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                   {' · '}estimated from last audit count, minus usage since then.
                 </p>
               </div>
-              <button type="button" onClick={() => setUsageModalOpen(false)} className="text-[#8b8e96] hover:text-[#191c20] cursor-pointer" aria-label="Close usage estimator">
+              <button type="button" onClick={() => setUsageModalOpen(false)} className="text-[#5a6069] hover:text-[#191c20] cursor-pointer" aria-label="Close usage estimator">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="px-5 py-4 overflow-y-auto space-y-2">
-              <p className="text-[11px] text-[#6c6f77] mb-2">
+              <p className="text-[11px] text-[#525760] mb-2">
                 Baseline guesses are used for now. Enter <strong>weeks between reorders</strong> only when you know from an actual reorder; it overrides the guess from that point on.
               </p>
               {items.filter(item => item.category === 'Cleaning Supply').map(item => {
@@ -1118,12 +1118,12 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                   <div key={key} className="grid grid-cols-1 sm:grid-cols-[1fr_180px_90px] gap-2 items-center rounded-lg border border-[#e4e7ea] px-3 py-2">
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold text-[#191c20] truncate">{item.name}</div>
-                      <div className="text-[11px] text-[#6c6f77]">
+                      <div className="text-[11px] text-[#525760]">
                         {supplyUsage?.baselineBasisBySku?.[key] || (supplyUsage?.weeklyUseBySku?.[key] ? `baseline ${supplyUsage.weeklyUseBySku[key]} ${item.unitVolume && item.unitVolume > 0 ? 'fl oz' : item.unit}/wk` : 'No baseline guess')}
                         {estimate && <> · est. {formatEstimatedRemaining(item, estimate)}</>}
                       </div>
                     </div>
-                    <label className="text-[11px] text-[#6c6f77] flex items-center gap-1.5">
+                    <label className="text-[11px] text-[#525760] flex items-center gap-1.5">
                       Reorder every
                       <input
                         type="number"

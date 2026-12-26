@@ -216,13 +216,13 @@ export const EventsView: React.FC<EventsViewProps> = ({
               {/* Top Stats Banner */}
               <div className="grid grid-cols-3 gap-px bg-[#dcdee3] border border-[#dcdee3] rounded-lg overflow-hidden max-w-xl">
                 <div className="bg-white p-4">
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Passed out</div>
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Passed out</div>
                   <div className="font-mono text-[24px] font-bold text-[#1f5f8b] mt-1 tabular-nums">
                     {totalPassed}
                   </div>
                 </div>
                 <div className="bg-white p-4">
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                     {viewingEvent.planned ? 'Took out (reserved)' : 'Took out'}
                   </div>
                   <div className="font-mono text-[24px] font-bold text-[#44474e] mt-1 tabular-nums">
@@ -230,7 +230,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                   </div>
                 </div>
                 <div className="bg-white p-4">
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Came back</div>
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Came back</div>
                   <div className="font-mono text-[24px] font-bold text-[#44474e] mt-1 tabular-nums">
                     {totalBack}
                   </div>
@@ -243,7 +243,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                     <div className="text-[13.5px] font-semibold text-[#1e40af]">
                       Literature currently reserved ({totalTook} pieces across {viewingEvent.lines.length} items)
                     </div>
-                    <div className="text-[12px] text-[#3b82f6] mt-0.5">
+                    <div className="text-[12px] text-[#1f5f8b] mt-0.5">
                       Your take-out numbers are saved. Click "Resume count" when you are ready to record what came back.
                     </div>
                   </div>
@@ -259,10 +259,10 @@ export const EventsView: React.FC<EventsViewProps> = ({
               {/* Count Sheet Table */}
               <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
                 <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] flex items-center justify-between">
-                  <span className="text-[11px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                  <span className="text-[11px] font-bold tracking-wider uppercase text-[#525760]">
                     {viewingEvent.planned ? 'Reserved items count sheet' : 'Count sheet'}
                   </span>
-                  <span className="text-[12px] text-[#8b8e96]">
+                  <span className="text-[12px] text-[#5a6069]">
                     {viewingEvent.lines.length > 0 
                       ? `${viewingEvent.lines.length} editions recorded` 
                       : 'Summary record'}
@@ -271,17 +271,17 @@ export const EventsView: React.FC<EventsViewProps> = ({
 
                 {viewingEvent.lines.length === 0 ? (
                   <div className="p-8 text-center bg-white space-y-2">
-                    <History className="w-8 h-8 text-[#8b8e96] mx-auto opacity-70" />
+                    <History className="w-8 h-8 text-[#5a6069] mx-auto opacity-70" />
                     <div className="text-[14.5px] font-semibold text-[#191c20]">
                       Summary Distribution Record
                     </div>
-                    <p className="text-[13px] text-[#6c6f77] max-w-md mx-auto">
+                    <p className="text-[13px] text-[#525760] max-w-md mx-auto">
                       This historic event recorded a total distribution of <strong className="font-mono text-[#1f5f8b] font-bold">{totalPassed.toLocaleString()} pieces</strong>. Detailed line-by-line item counts were not recorded for this past entry.
                     </p>
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-[1fr_80px_80px_80px_100px_70px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                    <div className="grid grid-cols-[1fr_80px_80px_80px_100px_70px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                       <div>Item</div>
                       <div className="text-right">Before</div>
                       <div className="text-right">Took</div>
@@ -310,7 +310,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                                   {line.title}
                                 </div>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="font-mono text-[11px] text-[#6c6f77]">{line.code}</span>
+                                  <span className="font-mono text-[11px] text-[#525760]">{line.code}</span>
                                   <span className={`
                                     text-[9px] font-bold px-1.5 py-0.5 rounded-xs
                                     ${line.lang === 'EN' ? 'text-[#1f5f8b] bg-[#e9f1f7]' : 'text-[#7a4a8b] bg-[#f4edf7]'}
@@ -320,7 +320,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                                 </div>
                               </div>
 
-                              <div className="text-right font-mono text-[13px] text-[#6c6f77] tabular-nums">
+                              <div className="text-right font-mono text-[13px] text-[#525760] tabular-nums">
                                 {line.before}
                               </div>
                               <div className="text-right font-mono text-[13px] text-[#44474e] tabular-nums">
@@ -356,7 +356,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                                   <div className="text-[12px] font-bold uppercase tracking-wider text-[#8a5a00]">
                                     Fix Return Count for: <span className="text-[#191c20] font-bold">{line.title}</span> ({line.lang})
                                   </div>
-                                  <span className="font-mono text-[11px] text-[#8b8e96] bg-white px-2 py-0.5 rounded border border-[#dcdee3]">
+                                  <span className="font-mono text-[11px] text-[#5a6069] bg-white px-2 py-0.5 rounded border border-[#dcdee3]">
                                     {line.code}
                                   </span>
                                 </div>
@@ -376,9 +376,9 @@ export const EventsView: React.FC<EventsViewProps> = ({
 
                                 <div className="flex flex-wrap items-center gap-4 text-[13px]">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[#6c6f77]">Came back:</span>
+                                    <span className="text-[#525760]">Came back:</span>
                                     <span className="font-mono font-bold text-[#44474e]">{line.back}</span>
-                                    <span className="text-[#8b8e96]">→</span>
+                                    <span className="text-[#5a6069]">→</span>
                                     <div className="flex items-center gap-1">
                                       <button
                                         type="button"
@@ -405,10 +405,10 @@ export const EventsView: React.FC<EventsViewProps> = ({
                                     </div>
                                   </div>
 
-                                  <div className="text-[12px] text-[#6c6f77] flex items-center gap-1.5">
+                                  <div className="text-[12px] text-[#525760] flex items-center gap-1.5">
                                     <span>Passed out will be:</span>
                                     <span className="font-mono font-bold text-[#191c20]">{newPassed}</span>
-                                    <span className={`font-mono font-semibold ${backDelta === 0 ? 'text-[#8b8e96]' : backDelta < 0 ? 'text-[#1f5f8b]' : 'text-[#b3261e]'}`}>
+                                    <span className={`font-mono font-semibold ${backDelta === 0 ? 'text-[#5a6069]' : backDelta < 0 ? 'text-[#1f5f8b]' : 'text-[#b3261e]'}`}>
                                       ({backDelta === 0 ? 'no change' : backDelta < 0 ? `+${Math.abs(backDelta)} more passed out` : `−${backDelta} fewer passed out`})
                                     </span>
                                   </div>
@@ -470,13 +470,13 @@ export const EventsView: React.FC<EventsViewProps> = ({
               {/* Historical Corrections List */}
               {viewingEvent.corrections && viewingEvent.corrections.length > 0 && (
                 <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white">
-                  <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[11px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                  <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[11px] font-bold tracking-wider uppercase text-[#525760]">
                     Corrections filed ({viewingEvent.corrections.length})
                   </div>
                   <div className="divide-y divide-[#eef0f3] p-4 space-y-3">
                     {viewingEvent.corrections.map((c) => (
                       <div key={c.id} className="text-[13px] space-y-1">
-                        <div className="flex items-center justify-between text-[11.5px] text-[#8b8e96]">
+                        <div className="flex items-center justify-between text-[11.5px] text-[#5a6069]">
                           <span>{c.when} by {c.by}</span>
                         </div>
                         <div className="font-medium text-[#191c20]">{c.note}</div>
@@ -497,7 +497,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                     <div className="text-[13.5px] font-semibold text-[#1e40af]">
                       Count sheet recorded ({viewingEvent.lines.length} items)
                     </div>
-                    <div className="text-[12px] text-[#3b82f6] mt-0.5">
+                    <div className="text-[12px] text-[#1f5f8b] mt-0.5">
                       Counts have been saved for this event. Click below to close and complete this record.
                     </div>
                   </div>
@@ -514,11 +514,11 @@ export const EventsView: React.FC<EventsViewProps> = ({
               )}
 
               <div className="p-8 border border-dashed border-[#c9cbd2] rounded-lg text-center space-y-3">
-                <Calendar className="w-8 h-8 text-[#8b8e96] mx-auto" />
+                <Calendar className="w-8 h-8 text-[#5a6069] mx-auto" />
                 <div className="font-bold text-[16px] text-[#191c20]">
                   Event is scheduled
                 </div>
-                <p className="text-[13px] text-[#6c6f77] leading-relaxed">
+                <p className="text-[13px] text-[#525760] leading-relaxed">
                   When you are ready to prepare literature or count the returned materials, click below.
                 </p>
                 <div className="flex items-center justify-center gap-2 pt-1">
@@ -574,7 +574,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowPlanForm(false)}
-              className="text-[12.5px] font-semibold text-[#6c6f77] hover:text-[#191c20] cursor-pointer"
+              className="text-[12.5px] font-semibold text-[#525760] hover:text-[#191c20] cursor-pointer"
             >
               Cancel
             </button>
@@ -582,7 +582,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-3.5">
             <div>
-              <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+              <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                 Date
               </label>
               <input
@@ -594,7 +594,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+              <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                 Location
               </label>
               <input
@@ -611,7 +611,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
           {/* Past location chips */}
           {recentLocations.length > 0 && (
             <div>
-              <span className="text-[11px] text-[#8b8e96] mr-2">Recent locations:</span>
+              <span className="text-[11px] text-[#5a6069] mr-2">Recent locations:</span>
               <div className="inline-flex flex-wrap gap-1.5 mt-1">
                 {recentLocations.map(loc => (
                   <button
@@ -643,11 +643,11 @@ export const EventsView: React.FC<EventsViewProps> = ({
         {monthGroups.length === 0 ? (
           <div className="py-16 px-6">
             <div className="max-w-md mx-auto p-8 border border-dashed border-[#c9cbd2] rounded-lg text-center space-y-3">
-              <Calendar className="w-8 h-8 text-[#8b8e96] mx-auto" />
+              <Calendar className="w-8 h-8 text-[#5a6069] mx-auto" />
               <div className="font-bold text-[16px] text-[#191c20]">
                 No outreach events yet
               </div>
-              <p className="text-[13px] text-[#6c6f77] leading-relaxed">
+              <p className="text-[13px] text-[#525760] leading-relaxed">
                 Plan distribution events to schedule dates, reserve literature pieces, and record post-event counts.
               </p>
               <div className="pt-1">
@@ -663,7 +663,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
         ) : monthGroups.map(group => (
           <div key={group.month} className="space-y-3">
             {/* Month Header */}
-            <div className="flex items-center justify-between text-[13px] font-bold text-[#6c6f77] border-b border-[#dcdee3] pb-1.5">
+            <div className="flex items-center justify-between text-[13px] font-bold text-[#525760] border-b border-[#dcdee3] pb-1.5">
               <span>{group.month}</span>
               <span className="font-mono text-[12px] tabular-nums font-semibold">
                 {group.totalPassed.toLocaleString()} pieces passed out
@@ -685,7 +685,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[12px] font-bold text-[#6c6f77]">
+                        <span className="font-mono text-[12px] font-bold text-[#525760]">
                           {formatDateShort(ev.date)}
                         </span>
                         {ev.planned ? (
@@ -703,7 +703,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                       <div className="font-bold text-[15px] text-[#191c20] mt-1 truncate">
                         {ev.location}
                       </div>
-                      <div className="text-[12px] text-[#6c6f77] mt-0.5">
+                      <div className="text-[12px] text-[#525760] mt-0.5">
                         {ev.planned 
                           ? 'Taking literature reserves it until count is posted'
                           : ev.lines.length > 0
@@ -719,7 +719,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                           <div className="font-mono text-[18px] font-bold text-[#1f5f8b] tabular-nums">
                             {passed.toLocaleString()}
                           </div>
-                          <div className="text-[11px] text-[#8b8e96]">passed out</div>
+                          <div className="text-[11px] text-[#5a6069]">passed out</div>
                         </div>
                       )}
 
@@ -757,7 +757,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                           )}
                           <button
                             onClick={() => setViewingEventId(ev.id)}
-                            className="px-2.5 py-2 text-[#6c6f77] hover:text-[#191c20] text-[12px] font-medium transition-colors cursor-pointer"
+                            className="px-2.5 py-2 text-[#525760] hover:text-[#191c20] text-[12px] font-medium transition-colors cursor-pointer"
                           >
                             Details
                           </button>

@@ -179,7 +179,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="px-6 pt-6 pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h2 className="text-[18px] font-bold tracking-tight text-[#191c20]">Running low</h2>
-            <p className="text-[13px] text-[#6c6f77] mt-1">
+            <p className="text-[13px] text-[#525760] mt-1">
               Most urgent first, by how far each edition has fallen below its reorder point.
             </p>
           </div>
@@ -188,7 +188,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               onClick={onAddAllToOrderList}
               className="px-3.5 py-1.5 border border-[#c9cbd2] bg-white hover:bg-[#f6f7f9] text-[#44474e] font-semibold text-[13px] rounded-md transition-colors cursor-pointer flex-none flex items-center gap-1.5"
             >
-              <ShoppingCart className="w-3.5 h-3.5 text-[#6c6f77]" />
+              <ShoppingCart className="w-3.5 h-3.5 text-[#525760]" />
               <span>Add all to order list</span>
             </button>
           )}
@@ -198,7 +198,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="mx-6 mt-3 border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
           <div className="md:overflow-x-auto">
             <div className="md:min-w-[640px]">
-              <div className="hidden md:grid md:grid-cols-[1fr_80px_90px_90px_80px_100px] items-center gap-x-2 px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] whitespace-nowrap">
+              <div className="hidden md:grid md:grid-cols-[1fr_80px_90px_90px_80px_100px] items-center gap-x-2 px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760] whitespace-nowrap">
                 <div>Edition</div>
                 <div>Code</div>
                 <div className="text-right">In store</div>
@@ -236,11 +236,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               <span className="font-semibold text-[#191c20] text-[13.5px] leading-snug truncate">
                                 {item.edition.title}
                               </span>
-                              <span className="font-mono text-[9.5px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 flex-none">
+                              <span className="font-mono text-[9.5px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 flex-none">
                                 {code}
                               </span>
                             </div>
-                            <div className="text-[11.5px] text-[#8b8e96] mt-0.5 truncate">
+                            <div className="text-[11.5px] text-[#5a6069] mt-0.5 truncate">
                               {onOrder 
                                 ? `${onOrder.qty.toLocaleString()} on order since ${onOrder.orderedDate}`
                                 : isOut
@@ -252,7 +252,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </div>
 
                         {/* Code */}
-                        <div className="hidden md:block font-mono text-[11px] text-[#8b8e96] truncate">
+                        <div className="hidden md:block font-mono text-[11px] text-[#5a6069] truncate">
                           <span className="bg-[#f6f7f9] px-1.5 py-0.5 rounded text-[10.5px]">
                             {code}
                           </span>
@@ -263,19 +263,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           text-right font-mono text-[14px] font-bold tabular-nums
                           ${isOut ? 'text-[#b3261e]' : 'text-[#8a5a00]'}
                         `}>
-                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">In store</span>
+                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">In store</span>
                           {item.edition.stock}
                         </div>
 
                         {/* Reorder At */}
-                        <div className="text-right font-mono text-[13px] text-[#6c6f77] tabular-nums">
-                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Reorder at</span>
+                        <div className="text-right font-mono text-[13px] text-[#525760] tabular-nums">
+                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Reorder at</span>
                           {item.at}
                         </div>
 
                         {/* Suggest */}
                         <div className="text-right font-mono text-[13.5px] font-bold text-[#191c20] tabular-nums">
-                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Suggest</span>
+                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Suggest</span>
                           {item.suggest}
                         </div>
 
@@ -297,7 +297,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setTrailModalTarget({ title: item.title, lang: item.edition.lang })}
-                            className="p-1 text-[#8b8e96] hover:text-[#1f5f8b] hover:bg-[#e9f1f7] rounded transition-colors cursor-pointer"
+                            className="p-1 text-[#5a6069] hover:text-[#1f5f8b] hover:bg-[#e9f1f7] rounded transition-colors cursor-pointer"
                             title={`View item trail for ${item.edition.title}`}
                           >
                             <History className="w-3.5 h-3.5" />
@@ -312,14 +312,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           {flagged.length === 0 && (
-            <div className="py-12 px-4 text-center text-[#6c6f77]">
+            <div className="py-12 px-4 text-center text-[#525760]">
               <p className="font-semibold text-[14px] text-[#191c20]">Nothing is below its reorder point.</p>
               <p className="text-[13px] mt-1">All literature editions are currently stocked above their reorder thresholds.</p>
             </div>
           )}
         </div>
 
-        <p className="mx-6 mt-2.5 text-[11.5px] text-[#8b8e96] leading-normal">
+        <p className="mx-6 mt-2.5 text-[11.5px] text-[#5a6069] leading-normal">
           Suggested quantity orders the minimum number of full packs required to bring stock back at or above the reorder threshold.
         </p>
 
@@ -327,7 +327,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6 items-start">
           {/* Next Event Card */}
           <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
-            <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+            <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
               Next event
             </div>
             <div className="p-4">
@@ -373,7 +373,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               onClick={() => onNavigate('events')}
               className="px-4 py-3 border-t border-[#eef0f3] bg-[#fbfbfc] hover:bg-[#f6f7f9] flex items-center justify-between gap-3 text-[12.5px] cursor-pointer transition-colors"
             >
-              <span className="text-[#6c6f77]">
+              <span className="text-[#525760]">
                 {lastPosted ? `Last event — ${lastPosted.location}, ${formatDateShort(lastPosted.date)}` : 'No counts posted yet'}
               </span>
               <span className="font-mono font-bold text-[#191c20] tabular-nums">
@@ -384,7 +384,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {/* Recent Movements Card */}
           <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
-            <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] flex items-center justify-between">
+            <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760] flex items-center justify-between">
               <span>Recent movements</span>
               <button
                 onClick={() => onNavigate('history')}
@@ -396,14 +396,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="divide-y divide-[#eef0f3]">
               {movements.slice(0, 4).map((m, idx) => (
                 <div key={m.id || idx} className="grid grid-cols-[64px_1fr_64px] items-baseline gap-3 px-4 py-3">
-                  <div className="font-mono text-[12px] text-[#8b8e96]">
+                  <div className="font-mono text-[12px] text-[#5a6069]">
                     {m.date}
                   </div>
                   <div className="min-w-0">
                     <div className="font-semibold text-[13px] text-[#191c20] leading-snug">
                       {m.what}
                     </div>
-                    <div className="text-[12px] text-[#6c6f77] mt-0.5 leading-normal">
+                    <div className="text-[12px] text-[#525760] mt-0.5 leading-normal">
                       {m.detail}
                     </div>
                   </div>
@@ -416,7 +416,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
               ))}
             </div>
-            <div className="p-3 bg-[#fbfbfc] border-t border-[#eef0f3] text-[11.5px] text-[#8b8e96] text-center">
+            <div className="p-3 bg-[#fbfbfc] border-t border-[#eef0f3] text-[11.5px] text-[#5a6069] text-center">
               Every movement is logged with full transparency.
             </div>
           </div>

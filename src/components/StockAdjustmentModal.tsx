@@ -293,7 +293,7 @@ export const StockAdjustmentModal = ({ isOpen, onClose, item, settings }: StockA
                 <div className="pt-2 border-t border-outline-variant/60 flex items-center justify-between text-[11px] font-mono">
                   <span className="text-on-surface-variant">Resulting Balance:</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-400 line-through">{currentStock}</span>
+                    <span className="text-slate-600 line-through">{currentStock}</span>
                     <span className="text-on-surface-variant">➔</span>
                     <span className={cn(
                       "font-bold px-2 py-0.5 rounded-sharp",
@@ -392,7 +392,7 @@ export const StockAdjustmentModal = ({ isOpen, onClose, item, settings }: StockA
                     >
                       Today
                     </button>
-                    <span className="text-[9px] text-slate-300">•</span>
+                    <span className="text-[9px] text-slate-600">•</span>
                     <button
                       type="button"
                       onClick={() => handleSetQuickDate(1)}
@@ -400,7 +400,7 @@ export const StockAdjustmentModal = ({ isOpen, onClose, item, settings }: StockA
                     >
                       Yesterday
                     </button>
-                    <span className="text-[9px] text-slate-300">•</span>
+                    <span className="text-[9px] text-slate-600">•</span>
                     <button
                       type="button"
                       onClick={() => handleSetQuickDate(7)}
