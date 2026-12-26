@@ -146,7 +146,7 @@ const StockHistoryModal = ({ isOpen, onClose, item, settings, onLogMovement }: S
                   <Package className="w-12 h-12 text-outline-variant" />
                   <div>
                     <p className="font-headline font-bold text-on-surface-variant uppercase tracking-widest text-[11px]">No history found</p>
-                    <p className="text-[12px] text-slate-400 mt-1 max-w-[250px]">Direct giving, retrospective movement, and distributions will appear here.</p>
+                    <p className="text-[12px] text-slate-600 mt-1 max-w-[250px]">Direct giving, retrospective movement, and distributions will appear here.</p>
                   </div>
                   {onLogMovement && (
                     <button

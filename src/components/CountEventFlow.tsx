@@ -648,7 +648,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
           <div className="mt-3 font-bold text-[15px] text-[#191c20] tracking-tight leading-snug">
             {eventName}
           </div>
-          <div className="text-[12px] text-[#6c6f77] mt-0.5">{eventDate}</div>
+          <div className="text-[12px] text-[#525760] mt-0.5">{eventDate}</div>
 
           {/* Auto-save status and draft reset */}
           <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#dcdee3]">
@@ -660,7 +660,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDiscardConfirm(true)}
-                className="text-[11px] text-[#6c6f77] hover:text-[#b3261e] underline cursor-pointer"
+                className="text-[11px] text-[#525760] hover:text-[#b3261e] underline cursor-pointer"
                 title="Discard saved progress and start over"
               >
                 Reset draft
@@ -692,7 +692,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                     ? 'bg-white font-bold text-[#1f5f8b] border-l-[3px] border-[#1f5f8b]' 
                     : done 
                       ? 'text-[#44474e] border-l-[3px] border-transparent hover:bg-[#eef0f3]' 
-                      : 'text-[#8b8e96] border-l-[3px] border-transparent'
+                      : 'text-[#5a6069] border-l-[3px] border-transparent'
                   }
                 `}
               >
@@ -703,7 +703,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                       ? 'bg-[#1f5f8b] text-white' 
                       : active 
                         ? 'border-2 border-[#1f5f8b] text-[#1f5f8b]' 
-                        : 'border border-[#c9cbd2] text-[#8b8e96]'
+                        : 'border border-[#c9cbd2] text-[#5a6069]'
                     }
                   `}>
                     {done ? '✓' : s.num}
@@ -711,7 +711,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   <span>{s.label}</span>
                 </div>
                 {s.meta && (
-                  <span className="font-mono text-[11px] text-[#8b8e96] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#5a6069] tabular-nums">
                     {s.meta}
                   </span>
                 )}
@@ -753,7 +753,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                         ? 'bg-white font-bold text-[#1f5f8b] border-l-[3px] border-[#1f5f8b]' 
                         : isDone 
                           ? 'text-[#44474e] hover:bg-[#eef0f3] border-l-[3px] border-transparent' 
-                          : 'text-[#8b8e96] hover:bg-[#eef0f3] border-l-[3px] border-transparent'
+                          : 'text-[#5a6069] hover:bg-[#eef0f3] border-l-[3px] border-transparent'
                       }
                     `}
                   >
@@ -772,13 +772,13 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                           <span className="truncate">{item.title}</span>
                         </div>
                         {item.companionTitle && item.companionTitle !== item.title && (
-                          <span className="text-[10.5px] text-[#8b8e96] truncate">
+                          <span className="text-[10.5px] text-[#5a6069] truncate">
                             {item.lang === 'ES' ? `EN: ${item.companionTitle}` : `ES: ${item.companionTitle}`}
                           </span>
                         )}
                       </div>
                     </div>
-                    <span className="font-mono text-[11px] text-[#8b8e96] flex-none tabular-nums">
+                    <span className="font-mono text-[11px] text-[#5a6069] flex-none tabular-nums">
                       {passed !== null ? passed : ''}
                     </span>
                   </div>
@@ -810,7 +810,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
         {step === 1 && (
           <div className="flex-1 min-h-0 flex flex-col">
             <div className="px-8 pt-8 pb-5 border-b border-[#dcdee3]">
-              <div className="text-[10px] font-bold tracking-widest uppercase text-[#6c6f77]">
+              <div className="text-[10px] font-bold tracking-widest uppercase text-[#525760]">
                 Step 1
               </div>
               <h1 className="text-[26px] font-bold tracking-tight text-[#191c20] mt-1">
@@ -828,7 +828,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
               <div className="mt-4 flex flex-col gap-3">
                 {/* Category and Language Touch Chips with "All" button */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11.5px] font-bold text-[#6c6f77] uppercase tracking-wider">Type:</span>
+                  <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider">Type:</span>
                   <div className="flex items-center gap-1 flex-wrap">
                     {(['All', 'Tract', 'Bible', 'Booklet'] as const).map(cat => {
                       const active = selectedCat === cat;
@@ -852,7 +852,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                     })}
                   </div>
 
-                  <span className="text-[11.5px] font-bold text-[#6c6f77] uppercase tracking-wider ml-2">Language:</span>
+                  <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider ml-2">Language:</span>
                   <div className="flex items-center gap-1">
                     {(['All', 'EN', 'ES'] as const).map(lang => {
                       const active = selectedLang === lang;
@@ -903,7 +903,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                       <button
                         type="button"
                         onClick={handleClearAllTaking}
-                        className="px-2.5 py-1.5 bg-white hover:bg-[#fdf2f2] text-[#6c6f77] hover:text-[#b3261e] font-semibold text-[12px] rounded-md border border-[#dcdee3] cursor-pointer active:scale-95 transition-colors"
+                        className="px-2.5 py-1.5 bg-white hover:bg-[#fdf2f2] text-[#525760] hover:text-[#b3261e] font-semibold text-[12px] rounded-md border border-[#dcdee3] cursor-pointer active:scale-95 transition-colors"
                         title="Reset all taking quantities to 0"
                       >
                         Clear All
@@ -916,7 +916,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
             {/* Take out items list */}
             <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-              <div className="sticky top-0 z-10 grid grid-cols-[1fr_80px_200px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+              <div className="sticky top-0 z-10 grid grid-cols-[1fr_80px_200px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                 <div>Item</div>
                 <div className="text-right">In store</div>
                 <div className="text-right">Taking</div>
@@ -951,7 +951,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
                         {/* Display Companion Language (English & Spanish of the same item) */}
                         {item.companionTitle && item.companionTitle !== item.title && (
-                          <div className="text-[12px] text-[#6c6f77] flex items-center gap-1.5 mt-0.5">
+                          <div className="text-[12px] text-[#525760] flex items-center gap-1.5 mt-0.5">
                             <span className={`font-semibold px-1.5 py-0.2 rounded text-[10px] ${item.lang === 'ES' ? 'text-[#1f5f8b] bg-[#e9f1f7]' : 'text-[#7a4a8b] bg-[#f4edf7]'}`}>
                               {item.lang === 'ES' ? 'English title:' : 'Spanish title:'}
                             </span>
@@ -965,11 +965,11 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                           `}>
                             {item.lang}
                           </span>
-                          <span className="font-mono text-[10px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60">
+                          <span className="font-mono text-[10px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60">
                             {item.code}
                           </span>
                           {item.alias && (
-                            <span className="text-[11.5px] text-[#8b8e96] italic">
+                            <span className="text-[11.5px] text-[#5a6069] italic">
                               also known as “{item.alias}”
                             </span>
                           )}
@@ -1068,7 +1068,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
         {step === 2 && currentItem && (
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-8 sm:p-12 flex flex-col justify-between max-w-3xl">
             <div>
-              <div className="text-[10px] font-bold tracking-widest uppercase text-[#6c6f77]">
+              <div className="text-[10px] font-bold tracking-widest uppercase text-[#525760]">
                 {currentItem.cat} · item {activeIndex + 1} of {takenItems.length}
               </div>
               <h1 className="text-[30px] font-bold tracking-tight text-[#191c20] mt-1.5 leading-tight">
@@ -1081,7 +1081,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 `}>
                   {currentItem.lang === 'EN' ? 'ENGLISH' : 'SPANISH'}
                 </span>
-                <span className="font-mono text-[11px] text-[#8b8e96] bg-[#f1f3f5] px-2 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 font-normal">
+                <span className="font-mono text-[11px] text-[#5a6069] bg-[#f1f3f5] px-2 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 font-normal">
                   {currentItem.code}
                 </span>
               </div>
@@ -1094,7 +1094,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 </div>
               )}
               {currentItem.alias && (
-                <div className="text-[13px] text-[#6c6f77] italic mt-2">
+                <div className="text-[13px] text-[#525760] italic mt-2">
                   Your older sheets may call this “{currentItem.alias}” — same item.
                 </div>
               )}
@@ -1103,7 +1103,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
               <div className="mt-8 flex items-end gap-4 flex-wrap">
                 {/* Took out */}
                 <div>
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                     Took out
                   </div>
                   <div className="font-mono text-[44px] font-bold text-[#44474e] leading-none mt-1 tabular-nums">
@@ -1111,7 +1111,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   </div>
                 </div>
 
-                <div className="text-[30px] text-[#c9cbd2] pb-2 font-light">−</div>
+                <div className="text-[30px] text-[#5a6069] pb-2 font-light">−</div>
 
                 {/* Came back Input */}
                 <div>
@@ -1133,11 +1133,11 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   />
                 </div>
 
-                <div className="text-[30px] text-[#c9cbd2] pb-2 font-light">=</div>
+                <div className="text-[30px] text-[#5a6069] pb-2 font-light">=</div>
 
                 {/* Passed out Derived */}
                 <div>
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                     Passed out
                   </div>
                   <div className="font-mono text-[44px] font-bold text-[#191c20] leading-none mt-1 tabular-nums">
@@ -1216,7 +1216,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
             {/* Shortcuts & Buttons */}
             <div className="mt-12 pt-6 border-t border-[#eef0f3] space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[#8b8e96]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[#5a6069]">
                 <div>
                   Shortcut:{' '}
                   <button
@@ -1238,7 +1238,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
                 {takenItems.length > 1 && (
                   <div className="flex items-center gap-2">
-                    <span className="text-[#6c6f77]">Apply to remaining items:</span>
+                    <span className="text-[#525760]">Apply to remaining items:</span>
                     <button
                       type="button"
                       onClick={() => handleSetAllCameBack(true)}
@@ -1285,7 +1285,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
           <div className="flex-1 min-h-0 flex flex-col">
             <div className="px-8 pt-8 pb-5 border-b border-[#dcdee3] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div>
-                <div className="text-[10px] font-bold tracking-widest uppercase text-[#6c6f77]">
+                <div className="text-[10px] font-bold tracking-widest uppercase text-[#525760]">
                   Step 3
                 </div>
                 <h1 className="text-[26px] font-bold tracking-tight text-[#191c20] mt-1">
@@ -1298,7 +1298,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 {/* Step 3 Bulk Actions and Category Filters with "All" button */}
                 <div className="mt-3.5 space-y-2.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11.5px] font-bold text-[#6c6f77] uppercase tracking-wider">Type:</span>
+                    <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider">Type:</span>
                     {(['All', 'Tract', 'Bible', 'Booklet'] as const).map(cat => {
                       const active = selectedCat === cat;
                       const label = cat === 'All' ? 'All types' : cat === 'Bible' ? 'Bibles' : cat === 'Booklet' ? 'Booklets' : 'Tracts';
@@ -1322,7 +1322,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11.5px] font-semibold text-[#6c6f77]">Set all:</span>
+                    <span className="text-[11.5px] font-semibold text-[#525760]">Set all:</span>
                     <button
                       type="button"
                       onClick={() => handleSetAllCameBack(false)}
@@ -1350,13 +1350,13 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 </div>
               </div>
               <div className="text-right flex-none">
-                <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                   Passed out
                 </div>
                 <div className="font-mono text-[32px] font-bold text-[#191c20] leading-none mt-1 tabular-nums">
                   {totalPassed}
                 </div>
-                <div className="text-[12px] text-[#8b8e96] mt-0.5">
+                <div className="text-[12px] text-[#5a6069] mt-0.5">
                   of {totalTook} taken out
                 </div>
               </div>
@@ -1364,7 +1364,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
             {/* Review table */}
             <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-              <div className="sticky top-0 z-10 grid grid-cols-[1fr_70px_140px_90px_120px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+              <div className="sticky top-0 z-10 grid grid-cols-[1fr_70px_140px_90px_120px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                 <div>Item</div>
                 <div className="text-right">Took</div>
                 <div className="text-right">Came back</div>
@@ -1399,7 +1399,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                           `}>
                             {item.lang}
                           </span>
-                          <span className="font-mono text-[10px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60">{item.code}</span>
+                          <span className="font-mono text-[10px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60">{item.code}</span>
                           {isLow && (
                             <span className="text-[11px] font-semibold text-[#8a5a00]">
                               below reorder point of {reorderAt(item.reorder)}
@@ -1452,13 +1452,13 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                       {/* Passed Out */}
                       <div className={`
                         text-right font-mono text-[14px] font-bold tabular-nums
-                        ${isCounted ? 'text-[#1f5f8b]' : 'text-[#8b8e96]'}
+                        ${isCounted ? 'text-[#1f5f8b]' : 'text-[#5a6069]'}
                       `}>
                         {passed !== null ? passed : '—'}
                       </div>
 
                       {/* In Store After */}
-                      <div className="text-right font-mono text-[13px] text-[#8b8e96] tabular-nums">
+                      <div className="text-right font-mono text-[13px] text-[#5a6069] tabular-nums">
                         {item.inStore} → <strong className="text-[#191c20]">{isCounted ? after : '—'}</strong>
                       </div>
                     </div>
@@ -1548,19 +1548,19 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
               {/* Summary 3-tile grid */}
               <div className="grid grid-cols-3 gap-px bg-[#dcdee3] border border-[#dcdee3] rounded-lg overflow-hidden">
                 <div className="bg-white p-4">
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Passed out</div>
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Passed out</div>
                   <div className="font-mono text-[24px] font-bold text-[#191c20] mt-1 tabular-nums">
                     {totalPassed}
                   </div>
                 </div>
                 <div className="bg-white p-4">
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Came back</div>
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Came back</div>
                   <div className="font-mono text-[24px] font-bold text-[#191c20] mt-1 tabular-nums">
                     {totalReturned}
                   </div>
                 </div>
                 <div className="bg-white p-4">
-                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">Stock movements</div>
+                  <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">Stock movements</div>
                   <div className="font-mono text-[24px] font-bold text-[#191c20] mt-1 tabular-nums">
                     {takenItems.length}
                   </div>
@@ -1579,7 +1579,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                       return (
                         <div key={item.code} className="flex items-baseline justify-between gap-3 text-[13.5px]">
                           <span className="text-[#191c20] truncate">
-                            {item.title} <span className="text-[#8b8e96]">· {item.lang}</span>
+                            {item.title} <span className="text-[#5a6069]">· {item.lang}</span>
                           </span>
                           <span className="font-mono text-[12.5px] text-[#44474e] flex-none tabular-nums">
                             {after} left · reorder at {reorderAt(item.reorder)}

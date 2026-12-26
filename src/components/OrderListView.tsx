@@ -307,7 +307,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                       Delivery / Arrival Date
                     </label>
                   </div>
-                  <p className="text-[12px] text-[#6c6f77] mt-0.5">
+                  <p className="text-[12px] text-[#525760] mt-0.5">
                     Tag the physical date this shipment arrived. History records and movements will use this date.
                   </p>
                 </div>
@@ -359,11 +359,11 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
 
             {/* On order check-off */}
             <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
-              <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[11px] font-bold tracking-wider uppercase text-[#6c6f77]">
+              <div className="px-4 py-3 bg-[#f6f7f9] border-b border-[#dcdee3] text-[11px] font-bold tracking-wider uppercase text-[#525760]">
                 Expected from order list
               </div>
 
-              <div className="grid grid-cols-[1fr_90px_120px] items-center px-4 py-2 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+              <div className="grid grid-cols-[1fr_90px_120px] items-center px-4 py-2 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                 <div>Item</div>
                 <div className="text-right">Ordered</div>
                 <div className="text-right">Arrived</div>
@@ -380,7 +380,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                         <div className="font-semibold text-[#191c20] truncate">
                           {o.title}
                         </div>
-                        <div className="text-[11.5px] text-[#8b8e96] mt-0.5">
+                        <div className="text-[11.5px] text-[#5a6069] mt-0.5">
                           {o.bundle ? 'Bundle · Expands into 12 English tract titles' : `Code: ${o.code}`}
                         </div>
                         {isPartial && (
@@ -390,7 +390,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                         )}
                       </div>
 
-                      <div className="text-right font-mono text-[13.5px] text-[#6c6f77] tabular-nums">
+                      <div className="text-right font-mono text-[13.5px] text-[#525760] tabular-nums">
                         {o.qty}
                       </div>
 
@@ -415,12 +415,12 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
 
             {/* Unexpected Items / Extra Arrivals */}
             <div className="border border-[#dcdee3] rounded-lg p-4 bg-white space-y-3">
-              <div className="text-[12px] font-bold tracking-wider uppercase text-[#6c6f77]">
+              <div className="text-[12px] font-bold tracking-wider uppercase text-[#525760]">
                 Add item not on order list
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px_auto] gap-2.5 items-end">
                 <div>
-                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#8b8e96] block mb-1">
+                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#5a6069] block mb-1">
                     Literature edition
                   </label>
                   <select
@@ -439,7 +439,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#8b8e96] block mb-1">
+                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#5a6069] block mb-1">
                     Pieces
                   </label>
                   <input
@@ -539,7 +539,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
               <h2 className="text-[18px] font-bold tracking-tight text-[#191c20]">To order</h2>
-              <p className="text-[13px] text-[#6c6f77] mt-0.5">
+              <p className="text-[13px] text-[#525760] mt-0.5">
                 All order quantities default to 0. Enter your desired quantities or use smart suggestions to order full packs.
               </p>
             </div>
@@ -567,7 +567,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                 <button
                   type="button"
                   onClick={handleResetAllToZero}
-                  className="px-3 py-1.5 border border-[#c9cbd2] bg-white hover:bg-[#f6f7f9] text-[#8b8e96] hover:text-[#b3261e] text-[12.5px] font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1.5 border border-[#c9cbd2] bg-white hover:bg-[#f6f7f9] text-[#5a6069] hover:text-[#b3261e] text-[12.5px] font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset all to 0</span>
@@ -595,7 +595,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                 className={`px-3.5 py-1.5 text-[12.5px] font-semibold rounded-md transition-colors cursor-pointer ${
                   viewFilter === 'all'
                     ? 'bg-white text-[#191c20] shadow-xs'
-                    : 'text-[#6c6f77] hover:text-[#191c20]'
+                    : 'text-[#525760] hover:text-[#191c20]'
                 }`}
               >
                 All items ({allItems.length})
@@ -606,7 +606,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                 className={`px-3.5 py-1.5 text-[12.5px] font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
                   viewFilter === 'low'
                     ? 'bg-white text-[#191c20] shadow-xs'
-                    : 'text-[#6c6f77] hover:text-[#191c20]'
+                    : 'text-[#525760] hover:text-[#191c20]'
                 }`}
               >
                 <span>Needs reorder</span>
@@ -621,7 +621,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
             {/* Search and Category Filter */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <div className="relative flex-1 sm:w-56">
-                <Search className="w-3.5 h-3.5 text-[#8b8e96] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#5a6069] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search editions or codes..."
@@ -647,7 +647,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
           <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
             <div className="md:overflow-x-auto">
               <div className="md:min-w-[680px]">
-                <div className="hidden md:grid md:grid-cols-[36px_1fr_80px_68px_68px_165px_60px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] whitespace-nowrap">
+                <div className="hidden md:grid md:grid-cols-[36px_1fr_80px_68px_68px_165px_60px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760] whitespace-nowrap">
                   <div>
                     <input
                       type="checkbox"
@@ -666,7 +666,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                 </div>
 
                 {filteredItems.length === 0 ? (
-                  <div className="py-12 text-center text-[#6c6f77] text-[13px]">
+                  <div className="py-12 text-center text-[#525760] text-[13px]">
                     {viewFilter === 'low'
                       ? 'No items are below their reorder points right now.'
                       : 'No editions match your search filter.'}
@@ -709,7 +709,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                               <span className="font-semibold text-[#191c20] truncate">
                                 {c.edition.title}
                               </span>
-                              <span className="font-mono text-[10px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 flex-none">
+                              <span className="font-mono text-[10px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 flex-none">
                                 {c.codeKey}
                               </span>
                             </div>
@@ -722,30 +722,30 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                                 Deficit: {c.at - c.edition.stock} below threshold ({c.at}) · Smart suggest: {c.suggest} ({Math.round(c.suggest / c.pack)} {Math.round(c.suggest / c.pack) === 1 ? 'pack' : 'packs'}) to reach ≥{c.at}
                               </div>
                             ) : (
-                              <div className="text-[11px] text-[#8b8e96] mt-0.5">
+                              <div className="text-[11px] text-[#5a6069] mt-0.5">
                                 Healthy stock ({c.edition.stock} on shelf · reorder threshold {c.at})
                               </div>
                             )}
                           </div>
 
-                          <div className="hidden md:block font-mono text-[11px] text-[#8b8e96] truncate">
+                          <div className="hidden md:block font-mono text-[11px] text-[#5a6069] truncate">
                             <span className="bg-[#f6f7f9] px-1.5 py-0.5 rounded text-[10.5px]">
                               {c.codeKey}
                             </span>
                           </div>
 
                           <div className={`col-start-2 md:col-start-auto text-right font-mono text-[13.5px] tabular-nums ${c.isLow ? 'font-bold text-[#8a5a00]' : 'text-[#191c20]'}`}>
-                            <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">In store</span>
+                            <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">In store</span>
                             {c.edition.stock}
                           </div>
 
-                          <div className="text-right font-mono text-[13px] text-[#6c6f77] tabular-nums">
-                            <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Reorder</span>
+                          <div className="text-right font-mono text-[13px] text-[#525760] tabular-nums">
+                            <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Reorder</span>
                             {c.at}
                           </div>
 
                           <div className="col-span-3 md:col-span-1 min-w-0 flex items-center justify-end gap-1.5 overflow-visible">
-                            <span className="md:hidden mr-auto text-[9px] font-bold tracking-wider uppercase text-[#8b8e96]">Order qty</span>
+                            <span className="md:hidden mr-auto text-[9px] font-bold tracking-wider uppercase text-[#5a6069]">Order qty</span>
                             {c.isLow && c.suggest > 0 && qtyVal !== c.suggest && !isOnOrder && (
                               <button
                                 type="button"
@@ -782,7 +782,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                                     setCustomQuantities(prev => ({ ...prev, [c.codeKey]: 0 }));
                                   }}
                                   title="Reset order quantity to 0"
-                                  className="p-1 text-[#8b8e96] hover:text-[#1f5f8b] cursor-pointer transition-colors"
+                                  className="p-1 text-[#5a6069] hover:text-[#1f5f8b] cursor-pointer transition-colors"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
                                 </button>
@@ -790,8 +790,8 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                             </div>
                           </div>
 
-                          <div className="text-right font-mono text-[12.5px] text-[#8b8e96] tabular-nums">
-                            <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Pack</span>
+                          <div className="text-right font-mono text-[12.5px] text-[#5a6069] tabular-nums">
+                            <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Pack</span>
                             {c.pack}
                           </div>
                         </div>
@@ -811,7 +811,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
           <div className="border border-[#dcdee3] rounded-lg overflow-hidden bg-white shadow-xs">
             <div className="md:overflow-x-auto">
               <div className="md:min-w-[560px]">
-                <div className="hidden md:grid md:grid-cols-[1fr_100px_100px_90px_70px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] whitespace-nowrap">
+                <div className="hidden md:grid md:grid-cols-[1fr_100px_100px_90px_70px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760] whitespace-nowrap">
                   <div>Item</div>
                   <div>Code</div>
                   <div>Ordered date</div>
@@ -820,7 +820,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                 </div>
 
                 {orders.length === 0 ? (
-                  <div className="py-8 text-center text-[#6c6f77] text-[13px]">
+                  <div className="py-8 text-center text-[#525760] text-[13px]">
                     No outstanding orders.
                   </div>
                 ) : (
@@ -835,7 +835,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                             <span className="font-semibold text-[#191c20] truncate">
                               {o.title}
                             </span>
-                            <span className="font-mono text-[10px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 flex-none">
+                            <span className="font-mono text-[10px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight border border-[#dcdee3]/60 flex-none">
                               {o.code}
                             </span>
                           </div>
@@ -846,19 +846,19 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                           )}
                         </div>
 
-                        <div className="hidden md:block font-mono text-[11px] text-[#8b8e96] truncate">
+                        <div className="hidden md:block font-mono text-[11px] text-[#5a6069] truncate">
                           <span className="bg-[#f6f7f9] px-1.5 py-0.5 rounded text-[10.5px]">
                             {o.code}
                           </span>
                         </div>
 
-                        <div className="text-[12.5px] text-[#6c6f77]">
-                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Ordered date</span>
+                        <div className="text-[12.5px] text-[#525760]">
+                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Ordered date</span>
                           {o.orderedDate}
                         </div>
 
                         <div className="text-right font-mono text-[14px] font-bold text-[#191c20] tabular-nums">
-                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Quantity</span>
+                          <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Quantity</span>
                           {o.qty}
                         </div>
 
@@ -866,7 +866,7 @@ export const OrderListView: React.FC<OrderListViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onCancelOrder(o.key)}
-                            className="text-[#8b8e96] hover:text-[#b3261e] p-1 cursor-pointer transition-colors"
+                            className="text-[#5a6069] hover:text-[#b3261e] p-1 cursor-pointer transition-colors"
                             title="Cancel this order"
                           >
                             <Trash2 className="w-4 h-4 ml-auto" />

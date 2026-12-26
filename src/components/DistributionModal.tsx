@@ -138,7 +138,7 @@ const DistributionModal = ({ isOpen, onClose, events, inventory, settings }: Dis
               <div className="flex-1 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-outline-variant overflow-y-auto custom-scrollbar">
                 <div className="space-y-4">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
                     <input 
                       type="text"
                       value={searchQuery}
@@ -158,11 +158,11 @@ const DistributionModal = ({ isOpen, onClose, events, inventory, settings }: Dis
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="font-bold text-[13px] text-primary line-clamp-1">{item.title}</p>
-                            <span className="font-mono text-[9.5px] text-slate-500 bg-slate-100 px-1 py-0.5 rounded tracking-tight shrink-0">{item.sku}</span>
+                            <span className="font-mono text-[9.5px] text-slate-600 bg-slate-100 px-1 py-0.5 rounded tracking-tight shrink-0">{item.sku}</span>
                           </div>
                           <p className="text-[11px] font-mono text-on-surface-variant whitespace-nowrap">{item.stockLevel} units available</p>
                         </div>
-                        <Plus className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 ml-2" />
+                        <Plus className="w-4 h-4 text-slate-600 group-hover:text-primary shrink-0 ml-2" />
                       </button>
                     ))}
                   </div>

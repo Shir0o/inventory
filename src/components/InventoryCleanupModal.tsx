@@ -234,7 +234,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                   {activeTab === 'codeMigration' ? 'SKU & Title Reconcile' : 'Interactive Reconcile Preview'}
                 </span>
               </div>
-              <p className="text-[13px] text-[#6c6f77] mt-0.5">
+              <p className="text-[13px] text-[#525760] mt-0.5">
                 {activeTab === 'codeMigration'
                   ? 'Standardize existing inventory to [Category]-[Sequence]-[ItemNumber]-[Language] format and restore human titles.'
                   : 'Consolidate duplicate records and update stock to the latest, most accurate count.'
@@ -244,7 +244,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-[#8b8e96] hover:text-[#191c20] hover:bg-[#eef0f3] rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-[#5a6069] hover:text-[#191c20] hover:bg-[#eef0f3] rounded-lg transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -259,7 +259,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
             className={`py-3 text-[13px] font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
               activeTab === 'codeMigration'
                 ? 'border-[#7a4a8b] text-[#7a4a8b]'
-                : 'border-transparent text-[#6c6f77] hover:text-[#191c20]'
+                : 'border-transparent text-[#525760] hover:text-[#191c20]'
             }`}
           >
             <Code className="w-4 h-4" />
@@ -277,7 +277,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
             className={`py-3 text-[13px] font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
               activeTab === 'deduplicate'
                 ? 'border-[#1f5f8b] text-[#1f5f8b]'
-                : 'border-transparent text-[#6c6f77] hover:text-[#191c20]'
+                : 'border-transparent text-[#525760] hover:text-[#191c20]'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -330,15 +330,15 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                   
                   <div className="p-4 bg-white border border-[#dcdee3] rounded-lg text-left text-[13px] space-y-2 text-[#44474e] shadow-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#6c6f77]">Total records analyzed:</span>
+                      <span className="text-[#525760]">Total records analyzed:</span>
                       <span className="font-bold text-[#191c20]">{codeMigrationResult.totalAnalyzed} items</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6c6f77]">Records updated in database:</span>
+                      <span className="text-[#525760]">Records updated in database:</span>
                       <span className="font-bold text-[#7a4a8b]">{codeMigrationResult.updatedCount} items</span>
                     </div>
                     <div className="flex justify-between border-t border-[#eef0f3] pt-2">
-                      <span className="text-[#6c6f77]">Standard SKU Format:</span>
+                      <span className="text-[#525760]">Standard SKU Format:</span>
                       <span className="font-mono text-[11.5px] font-bold text-[#137333]">TR-009-001-EN</span>
                     </div>
                   </div>
@@ -355,43 +355,43 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                   {/* Summary Metric Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="p-4 bg-white border border-[#dcdee3] rounded-xl shadow-xs">
-                      <div className="text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider mb-1">
+                      <div className="text-[11px] font-bold text-[#525760] uppercase tracking-wider mb-1">
                         Items Needing Update
                       </div>
                       <div className="text-[22px] font-extrabold text-[#7a4a8b]">
                         {codeMigrationPlan.itemsToUpdate.length}
-                        <span className="text-[12px] font-medium text-[#6c6f77] ml-1.5">
+                        <span className="text-[12px] font-medium text-[#525760] ml-1.5">
                           of {codeMigrationPlan.totalDocs} items
                         </span>
                       </div>
-                      <div className="text-[11.5px] text-[#8b8e96] mt-0.5">
+                      <div className="text-[11.5px] text-[#5a6069] mt-0.5">
                         {codeMigrationPlan.hasChanges ? 'Needs SKU format or title fix' : 'All items standardized'}
                       </div>
                     </div>
 
                     <div className="p-4 bg-white border border-[#dcdee3] rounded-xl shadow-xs">
-                      <div className="text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider mb-1">
+                      <div className="text-[11px] font-bold text-[#525760] uppercase tracking-wider mb-1">
                         Standard SKU Format
                       </div>
                       <div className="font-mono text-[14.5px] font-bold text-[#191c20]">
                         [Cat]-[Seq]-[Num]-[Lang]
                       </div>
-                      <div className="text-[11.5px] text-[#8b8e96] mt-0.5 font-mono">
+                      <div className="text-[11.5px] text-[#5a6069] mt-0.5 font-mono">
                         e.g. TR-009-001-EN / ES
                       </div>
                     </div>
 
                     <div className="p-4 bg-white border border-[#dcdee3] rounded-xl shadow-xs">
-                      <div className="text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider mb-1">
+                      <div className="text-[11px] font-bold text-[#525760] uppercase tracking-wider mb-1">
                         Already Standardized
                       </div>
                       <div className="text-[22px] font-extrabold text-[#137333]">
                         {codeMigrationPlan.totalDocs - codeMigrationPlan.itemsToUpdate.length}
-                        <span className="text-[12px] font-medium text-[#6c6f77] ml-1.5">
+                        <span className="text-[12px] font-medium text-[#525760] ml-1.5">
                           items
                         </span>
                       </div>
-                      <div className="text-[11.5px] text-[#8b8e96] mt-0.5">
+                      <div className="text-[11.5px] text-[#5a6069] mt-0.5">
                         Proper SKU & title in place
                       </div>
                     </div>
@@ -413,7 +413,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                   {/* Search and Filters */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 border border-[#dcdee3] rounded-xl shadow-xs">
                     <div className="relative flex-1 max-w-sm">
-                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6069]" />
                       <input
                         type="text"
                         value={codeMigrationSearch}
@@ -451,7 +451,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
 
                   {/* Preview Table */}
                   <div className="bg-white border border-[#dcdee3] rounded-xl overflow-hidden shadow-xs">
-                    <div className="grid grid-cols-[1.2fr_1fr_1.2fr_130px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10.5px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                    <div className="grid grid-cols-[1.2fr_1fr_1.2fr_130px] items-center px-4 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10.5px] font-bold tracking-wider uppercase text-[#525760]">
                       <div>Current In Database</div>
                       <div>Standardized SKU</div>
                       <div>Canonical Human Title</div>
@@ -460,7 +460,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
 
                     <div className="divide-y divide-[#eef0f3] max-h-[400px] overflow-y-auto">
                       {filteredMigrationItems.length === 0 ? (
-                        <div className="py-10 text-center text-[#6c6f77] text-[13px]">
+                        <div className="py-10 text-center text-[#525760] text-[13px]">
                           No items match the current filter.
                         </div>
                       ) : (
@@ -478,9 +478,9 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                 <div className="font-medium text-[#191c20] truncate">
                                   {item.currentTitle}
                                 </div>
-                                <div className="font-mono text-[11px] text-[#8b8e96] flex items-center gap-1.5 mt-0.5">
+                                <div className="font-mono text-[11px] text-[#5a6069] flex items-center gap-1.5 mt-0.5">
                                   <span>sku: {item.currentSku || 'none'}</span>
-                                  <span className="text-[9.5px] text-[#a8abb3]">(id: {item.id.slice(0, 6)}...)</span>
+                                  <span className="text-[9.5px] text-[#5a6069]">(id: {item.id.slice(0, 6)}...)</span>
                                 </div>
                               </div>
 
@@ -506,7 +506,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                 <div className="font-semibold text-[#191c20] text-[13px] truncate">
                                   {item.targetTitle}
                                 </div>
-                                <div className="text-[11px] text-[#6c6f77] truncate">
+                                <div className="text-[11px] text-[#525760] truncate">
                                   {item.category} · base {item.targetBaseCode}
                                 </div>
                               </div>
@@ -555,11 +555,11 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                 
                 <div className="p-4 bg-white border border-[#dcdee3] rounded-lg text-left text-[13px] space-y-2 text-[#44474e] shadow-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#6c6f77]">Duplicate documents removed:</span>
+                    <span className="text-[#525760]">Duplicate documents removed:</span>
                     <span className="font-bold text-[#b3261e]">−{executionResult.deletedCount} docs</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6c6f77]">Canonical records updated:</span>
+                    <span className="text-[#525760]">Canonical records updated:</span>
                     <span className="font-bold text-[#1f5f8b]">{executionResult.updatedCount} records</span>
                   </div>
                   {executionResult.varianceResolved > 0 && (
@@ -569,7 +569,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                     </div>
                   )}
                   <div className="flex justify-between border-t border-[#eef0f3] pt-2">
-                    <span className="text-[#6c6f77]">Final Reconciled Stock:</span>
+                    <span className="text-[#525760]">Final Reconciled Stock:</span>
                     <span className="font-bold text-[#137333]">{executionResult.reconciledStock.toLocaleString()} units</span>
                   </div>
                 </div>
@@ -593,7 +593,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                       Count Reconciliation Strategy
                     </span>
                   </div>
-                  <span className="text-[11.5px] text-[#6c6f77]">
+                  <span className="text-[11.5px] text-[#525760]">
                     Choose how duplicate counts are resolved
                   </span>
                 </div>
@@ -611,7 +611,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Clock className={`w-4 h-4 ${strategy === 'reconcile_latest' ? 'text-[#1f5f8b]' : 'text-[#6c6f77]'}`} />
+                        <Clock className={`w-4 h-4 ${strategy === 'reconcile_latest' ? 'text-[#1f5f8b]' : 'text-[#525760]'}`} />
                         <span className="font-bold text-[13.5px] text-[#191c20]">
                           Reconcile Count (Latest Most Accurate)
                         </span>
@@ -620,7 +620,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                         Recommended
                       </span>
                     </div>
-                    <p className="text-[12px] text-[#6c6f77] mt-1.5 leading-relaxed">
+                    <p className="text-[12px] text-[#525760] mt-1.5 leading-relaxed">
                       Updates stock to the latest verified record among duplicates, avoiding duplicate double-counting from re-imports or multiple entries.
                     </p>
                   </button>
@@ -637,7 +637,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Database className={`w-4 h-4 ${strategy === 'sum_all' ? 'text-[#1f5f8b]' : 'text-[#6c6f77]'}`} />
+                        <Database className={`w-4 h-4 ${strategy === 'sum_all' ? 'text-[#1f5f8b]' : 'text-[#525760]'}`} />
                         <span className="font-bold text-[13.5px] text-[#191c20]">
                           Consolidate Sum (Combine Quantities)
                         </span>
@@ -646,7 +646,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                         Sum All
                       </span>
                     </div>
-                    <p className="text-[12px] text-[#6c6f77] mt-1.5 leading-relaxed">
+                    <p className="text-[12px] text-[#525760] mt-1.5 leading-relaxed">
                       Sums the stock quantities of all duplicate records together. Best if separate documents represented distinct physical inventory boxes.
                     </p>
                   </button>
@@ -656,43 +656,43 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
               {/* Summary Metric Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="p-3.5 bg-white border border-[#dcdee3] rounded-lg shadow-xs">
-                  <div className="text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider">
+                  <div className="text-[11px] font-bold text-[#525760] uppercase tracking-wider">
                     Total Database Docs
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
                     <span className="text-[20px] font-bold text-[#191c20] tabular-nums">
                       {plan.totalDocsBefore}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#8b8e96]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#5a6069]" />
                     <span className="text-[20px] font-bold text-[#1f5f8b] tabular-nums">
                       {plan.totalDocsAfter}
                     </span>
                   </div>
-                  <div className="text-[11.5px] text-[#8b8e96] mt-0.5">
+                  <div className="text-[11.5px] text-[#5a6069] mt-0.5">
                     {plan.docsToDelete.length > 0 ? `−${plan.docsToDelete.length} redundant docs` : 'No excess docs'}
                   </div>
                 </div>
 
                 <div className="p-3.5 bg-white border border-[#dcdee3] rounded-lg shadow-xs">
-                  <div className="text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider">
+                  <div className="text-[11px] font-bold text-[#525760] uppercase tracking-wider">
                     Duplicates to Merge
                   </div>
                   <div className="mt-1 text-[20px] font-bold text-[#b3261e] tabular-nums">
                     {plan.duplicateDocsCount}
                   </div>
-                  <div className="text-[11.5px] text-[#8b8e96] mt-0.5">
+                  <div className="text-[11.5px] text-[#5a6069] mt-0.5">
                     Across {plan.duplicateGroupsCount} title groups
                   </div>
                 </div>
 
                 <div className="p-3.5 bg-white border border-[#dcdee3] rounded-lg shadow-xs">
-                  <div className="text-[11px] font-bold text-[#6c6f77] uppercase tracking-wider">
+                  <div className="text-[11px] font-bold text-[#525760] uppercase tracking-wider">
                     Reconciled Total Stock
                   </div>
                   <div className="mt-1 text-[20px] font-bold text-[#1f5f8b] tabular-nums">
                     {plan.totalStockAfter.toLocaleString()}
                   </div>
-                  <div className="text-[11.5px] text-[#6c6f77] mt-0.5">
+                  <div className="text-[11.5px] text-[#525760] mt-0.5">
                     {strategy === 'reconcile_latest' ? 'Latest verified counts' : 'Consolidated sum'}
                   </div>
                 </div>
@@ -769,7 +769,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                 </div>
 
                 <div className="relative w-full sm:w-64">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6069]" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -783,7 +783,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
               {/* Grouped Breakdown List */}
               <div className="space-y-4">
                 {filteredGroups.length === 0 ? (
-                  <div className="p-8 text-center bg-white border border-[#dcdee3] rounded-lg text-[#6c6f77]">
+                  <div className="p-8 text-center bg-white border border-[#dcdee3] rounded-lg text-[#525760]">
                     <CheckCircle2 className="w-8 h-8 text-[#137333] mx-auto mb-2" />
                     <p className="font-semibold text-[14px] text-[#191c20]">
                       {filterMode === 'issuesOnly' 
@@ -811,7 +811,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                           <span className="font-bold text-[15px] text-[#191c20]">
                             {group.baseName}
                           </span>
-                          <span className="font-mono text-[11px] text-[#8b8e96] bg-[#f6f7f9] px-1.5 py-0.5 rounded border border-[#e8eaed]">
+                          <span className="font-mono text-[11px] text-[#5a6069] bg-[#f6f7f9] px-1.5 py-0.5 rounded border border-[#e8eaed]">
                             {group.baseCode}
                           </span>
                         </div>
@@ -858,7 +858,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                     {ed.title}
                                   </span>
                                 </div>
-                                <span className="font-mono text-[11px] text-[#6c6f77] bg-white px-1.5 py-0.5 rounded border border-[#e3e6eb]">
+                                <span className="font-mono text-[11px] text-[#525760] bg-white px-1.5 py-0.5 rounded border border-[#e3e6eb]">
                                   {ed.canonicalSku}
                                 </span>
                               </div>
@@ -925,7 +925,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                         <button
                                           type="button"
                                           onClick={() => setEditingSku(null)}
-                                          className="px-1.5 py-0.5 text-[#6c6f77] text-[11px] hover:text-[#191c20] cursor-pointer"
+                                          className="px-1.5 py-0.5 text-[#525760] text-[11px] hover:text-[#191c20] cursor-pointer"
                                         >
                                           ✕
                                         </button>
@@ -937,7 +937,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                         className="px-2 py-1 rounded text-[11px] font-medium text-[#44474e] bg-[#f6f7f9] hover:bg-[#eef0f3] border border-[#dcdee3] transition-all cursor-pointer flex items-center gap-1 ml-auto"
                                         title="Manually enter a physical count"
                                       >
-                                        <Edit3 className="w-3 h-3 text-[#6c6f77]" />
+                                        <Edit3 className="w-3 h-3 text-[#525760]" />
                                         Custom
                                       </button>
                                     )}
@@ -962,7 +962,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                   )}
                                 </div>
                               ) : (
-                                <div className="flex items-center justify-between text-[11.5px] text-[#6c6f77] py-1 border-t border-[#f0f2f5]">
+                                <div className="flex items-center justify-between text-[11.5px] text-[#525760] py-1 border-t border-[#f0f2f5]">
                                   <span>Current Stock:</span>
                                   <span className="font-bold text-[#191c20] font-mono text-[13px]">
                                     {ed.stockLevel} units
@@ -980,7 +980,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
 
                               {/* Source documents list */}
                               <div className="space-y-1.5 pt-1 border-t border-[#f0f2f5]">
-                                <div className="text-[11px] font-semibold text-[#6c6f77] flex items-center justify-between">
+                                <div className="text-[11px] font-semibold text-[#525760] flex items-center justify-between">
                                   <span>Source Database Documents ({ed.sourceDocs.length}):</span>
                                 </div>
                                 <div className="space-y-1">
@@ -1009,7 +1009,7 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                                       </div>
                                       
                                       <div className="flex items-center gap-2 flex-none self-end sm:self-auto">
-                                        <span className="text-[10px] text-[#6c6f77]" title={sd.updatedAtFormatted}>
+                                        <span className="text-[10px] text-[#525760]" title={sd.updatedAtFormatted}>
                                           {sd.updatedAtFormatted}
                                         </span>
                                         <span className={`font-bold tabular-nums text-[11.5px] ${
@@ -1028,8 +1028,8 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
                       </div>
 
                       {/* Reason text */}
-                      <div className="text-[11.5px] text-[#6c6f77] flex items-center gap-1.5 pt-0.5">
-                        <Info className="w-3.5 h-3.5 text-[#8b8e96] flex-none" />
+                      <div className="text-[11.5px] text-[#525760] flex items-center gap-1.5 pt-0.5">
+                        <Info className="w-3.5 h-3.5 text-[#5a6069] flex-none" />
                         <span>{group.reason}</span>
                       </div>
                     </div>
@@ -1045,8 +1045,8 @@ export const InventoryCleanupModal: React.FC<InventoryCleanupModalProps> = ({
         {/* Footer Actions */}
         {((activeTab === 'deduplicate' && !executionResult) || (activeTab === 'codeMigration' && !codeMigrationResult)) && (
           <div className="px-6 py-4 border-t border-[#dcdee3] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-[12px] text-[#6c6f77] flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-[#8b8e96]" />
+            <div className="text-[12px] text-[#525760] flex items-center gap-1.5">
+              <Database className="w-4 h-4 text-[#5a6069]" />
               <span>
                 {activeTab === 'codeMigration' ? (
                   codeMigrationPlan.hasChanges

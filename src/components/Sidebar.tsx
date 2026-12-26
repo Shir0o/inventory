@@ -156,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-[14px] font-bold tracking-tight text-[#191c20] truncate">CISA Inventory</div>
-                <div className="text-[12px] text-[#6c6f77] mt-0.5 truncate">{hallName || 'CISA Inventory'}</div>
+                <div className="text-[12px] text-[#525760] mt-0.5 truncate">{hallName || 'CISA Inventory'}</div>
               </div>
             </div>
             <button
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   `}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#1f5f8b]' : 'text-[#6c6f77]'}`} />
+                    <Icon className={`w-4 h-4 ${active ? 'text-[#1f5f8b]' : 'text-[#525760]'}`} />
                     <span>{item.label}</span>
                   </div>
                   {item.badge && (
@@ -217,7 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               `}
             >
               <div className="flex items-center gap-3">
-                <Settings className={`w-4 h-4 ${activeTab === 'settings' ? 'text-[#1f5f8b]' : 'text-[#6c6f77]'}`} />
+                <Settings className={`w-4 h-4 ${activeTab === 'settings' ? 'text-[#1f5f8b]' : 'text-[#525760]'}`} />
                 <span>Settings</span>
               </div>
             </button>
@@ -245,7 +245,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div className="text-[12px] font-semibold text-[#191c20] truncate">
                     {user.displayName || user.email?.split('@')[0]}
                   </div>
-                  <div className="text-[10px] text-[#6c6f77] flex items-center gap-1">
+                  <div className="text-[10px] text-[#525760] flex items-center gap-1">
                     <span className="px-1 py-0.2 bg-[#e9f1f7] text-[#1f5f8b] font-bold rounded text-[9px] uppercase">
                       {isAdmin ? 'Admin' : 'Member'}
                     </span>
@@ -256,7 +256,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   onClick={onLogout}
                   title="Sign out"
-                  className="p-1.5 hover:bg-[#f6f7f9] text-[#6c6f77] hover:text-[#b3261e] rounded transition-colors cursor-pointer"
+                  className="p-1.5 hover:bg-[#f6f7f9] text-[#525760] hover:text-[#b3261e] rounded transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -326,7 +326,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>{hasActiveCountDraft ? 'Resume count' : 'Start a count'}</span>
           </button>
-          <p className="text-[11px] text-[#8b8e96] leading-relaxed text-center">
+          <p className="text-[11px] text-[#5a6069] leading-relaxed text-center">
             {hasActiveCountDraft 
               ? 'You have a saved in-progress count. Click to resume.' 
               : 'Taking literature out reserves it. Stock only moves when the count is posted.'}

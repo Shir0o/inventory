@@ -1412,7 +1412,7 @@ export function App() {
                   {loginStatusMessage || 'Opening Google sign-in window and synchronizing...'}
                 </p>
               </div>
-              <div className="bg-[#f6f7f9] border border-[#dcdee3] rounded-lg p-3 text-[12px] text-[#6c6f77] text-left">
+              <div className="bg-[#f6f7f9] border border-[#dcdee3] rounded-lg p-3 text-[12px] text-[#525760] text-left">
                 <p className="font-semibold text-[#191c20] mb-0.5">Check for popup window:</p>
                 <p>If the Google window didn&apos;t appear in front, check if your browser minimized it or blocked popups in the address bar.</p>
               </div>
@@ -1420,7 +1420,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={dismissLoginError}
-                  className="text-[12px] text-[#6c6f77] hover:text-[#191c20] underline cursor-pointer"
+                  className="text-[12px] text-[#525760] hover:text-[#191c20] underline cursor-pointer"
                 >
                   Dismiss this notice
                 </button>
@@ -1433,7 +1433,7 @@ export function App() {
         {!isAuthorized && (
           <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex items-center justify-between gap-3 text-[12.5px] text-amber-800">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-amber-600 flex-none" />
+              <ShieldAlert className="w-4 h-4 text-amber-800 flex-none" />
               <span>
                 You are signed in as <strong>{user?.email}</strong>, awaiting administrator authorization to access live inventory records.
               </span>

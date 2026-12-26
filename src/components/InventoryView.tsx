@@ -369,13 +369,13 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             {/* Title Section */}
             <div>
               <h2 className="text-[16px] font-bold text-[#191c20]">The title</h2>
-              <p className="text-[12.5px] text-[#6c6f77] mt-0.5">
+              <p className="text-[12.5px] text-[#525760] mt-0.5">
                 The content itself. Its canonical name is shown when referring to the title across editions.
               </p>
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3.5">
                 <div>
-                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1.5">
+                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1.5">
                     Title Name
                   </label>
                   <input
@@ -401,7 +401,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77]">
+                    <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                       Reference Code
                     </label>
                     <button
@@ -422,7 +422,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                     placeholder="TR-001"
                     className="w-full px-3 py-2 border border-[#c9cbd2] rounded-md font-mono text-[13px] font-semibold text-[#191c20] bg-[#fbfbfc] focus:bg-white focus:border-[#1f5f8b] focus:ring-2 focus:ring-[#1f5f8b]/15 outline-none uppercase transition-all"
                   />
-                  <span className="text-[10px] text-[#8b8e96] mt-0.5 block">
+                  <span className="text-[10px] text-[#5a6069] mt-0.5 block">
                     Auto-generated reference tag
                   </span>
                 </div>
@@ -430,7 +430,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-[1fr_160px] gap-3.5 items-end">
                 <div>
-                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1.5">
+                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1.5">
                     Type
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -456,7 +456,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1.5">
+                  <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1.5">
                     Reorder at
                   </label>
                   <input
@@ -468,7 +468,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   />
                 </div>
               </div>
-              <p className="text-[11.5px] text-[#8b8e96] mt-2">
+              <p className="text-[11.5px] text-[#5a6069] mt-2">
                 Anything below {parseInt(draftTitle.reorder, 10) || 0} in store is flagged for reorder. {PLURAL[draftTitle.cat]} default to {DEFAULT_REORDER[draftTitle.cat]}.
               </p>
             </div>
@@ -478,7 +478,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             {/* Former Names (Aliases) */}
             <div>
               <h2 className="text-[16px] font-bold text-[#191c20]">Former names</h2>
-              <p className="text-[12.5px] text-[#6c6f77] mt-0.5">
+              <p className="text-[12.5px] text-[#525760] mt-0.5">
                 Names this title used to be printed under. Search matches them everywhere, so an old count sheet still finds the item.
               </p>
 
@@ -493,7 +493,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveAlias(alias)}
-                        className="text-[#8b8e96] hover:text-[#b3261e] cursor-pointer text-sm font-bold leading-none"
+                        className="text-[#5a6069] hover:text-[#b3261e] cursor-pointer text-sm font-bold leading-none"
                       >
                         ×
                       </button>
@@ -533,7 +533,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             {/* Language Editions */}
             <div>
               <h2 className="text-[16px] font-bold text-[#191c20]">Language editions</h2>
-              <p className="text-[12.5px] text-[#6c6f77] mt-0.5">
+              <p className="text-[12.5px] text-[#525760] mt-0.5">
                 Stock is counted per edition. The Spanish title is whatever is printed on the Spanish copy.
               </p>
 
@@ -549,7 +549,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                           {ed.lang}
                         </span>
                         <span className="text-[12.5px] font-bold text-[#44474e]">{LANG_NAME[ed.lang]}</span>
-                        <span className="font-mono text-[11px] text-[#a8abb3]">{draftTitle.code}-{ed.lang}</span>
+                        <span className="font-mono text-[11px] text-[#5a6069]">{draftTitle.code}-{ed.lang}</span>
                       </div>
                       {ed.isNew && draftTitle.editions.length > 1 && (
                         <button
@@ -564,7 +564,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
                     <div className="mt-3 grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-3 items-end">
                       <div>
-                        <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                        <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                           Edition title
                         </label>
                         <input
@@ -584,7 +584,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
                       {ed.isNew ? (
                         <div>
-                          <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                          <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                             Starting shelf count
                           </label>
                           <input
@@ -603,10 +603,10 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                         </div>
                       ) : (
                         <div>
-                          <label className="text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] block mb-1">
+                          <label className="text-[10px] font-bold tracking-wider uppercase text-[#525760] block mb-1">
                             In store
                           </label>
-                          <div className="px-3 py-2 border border-[#eef0f3] bg-[#f6f7f9] rounded-md font-mono text-[13.5px] font-bold text-right text-[#6c6f77] tabular-nums">
+                          <div className="px-3 py-2 border border-[#eef0f3] bg-[#f6f7f9] rounded-md font-mono text-[13.5px] font-bold text-right text-[#525760] tabular-nums">
                             {ed.stock}
                           </div>
                         </div>
@@ -614,7 +614,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                     </div>
 
                     {!ed.isNew && (
-                      <p className="text-[11px] text-[#8b8e96] mt-2">
+                      <p className="text-[11px] text-[#5a6069] mt-2">
                         Stock is not edited here — use <em>Adjust</em> on the inventory list so the change is logged with a reason.
                       </p>
                     )}
@@ -624,7 +624,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
               {missingLangs.length > 0 && (
                 <div className="mt-3 p-3.5 border border-dashed border-[#c9cbd2] rounded-lg flex flex-wrap items-center justify-between gap-3 bg-[#fbfbfc]">
-                  <span className="text-[12.5px] text-[#6c6f77]">
+                  <span className="text-[12.5px] text-[#525760]">
                     This title exists in {LANG_NAME[existingLangs[0] || 'EN']} only.
                   </span>
                   <div className="flex gap-2">
@@ -647,7 +647,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
         {/* Editor Bottom Actions */}
         <div className="px-6 py-4 border-t border-[#dcdee3] bg-[#f6f7f9] flex items-center justify-between gap-4">
-          <div className="text-[12.5px] text-[#6c6f77]">
+          <div className="text-[12.5px] text-[#525760]">
             {errors.length > 0 ? (
               <span className="text-[#8a5a00] font-semibold">Still needs {errors.join(', ')}.</span>
             ) : isNew ? (
@@ -745,7 +745,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
       {/* Search & Filter Bar */}
       <div className="px-6 py-3.5 flex flex-wrap items-center gap-2.5 border-b border-[#dcdee3] bg-white">
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8e96]" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5a6069]" />
           <input
             type="text"
             value={query}
@@ -828,7 +828,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
       {/* Main Inventory Table */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-        <div className="sticky top-0 z-10 hidden md:grid md:grid-cols-[1fr_90px_80px_80px_70px_130px] items-center px-6 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#6c6f77] whitespace-nowrap">
+        <div className="sticky top-0 z-10 hidden md:grid md:grid-cols-[1fr_90px_80px_80px_70px_130px] items-center px-6 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760] whitespace-nowrap">
           <div>Title and editions</div>
           <div>Code</div>
           <div className="text-right">In store</div>
@@ -838,7 +838,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
         </div>
 
         {visibleGroups.length === 0 ? (
-          <div className="py-16 text-center text-[#6c6f77]">
+          <div className="py-16 text-center text-[#525760]">
             {query.trim() ? (
               <>
                 <p className="font-semibold text-[15px] text-[#191c20]">Nothing matches &ldquo;{query}&rdquo;</p>
@@ -866,23 +866,23 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                         <span className="font-bold text-[14.5px] text-[#191c20] tracking-tight">
                           {t.name}
                         </span>
-                        <span className="font-mono text-[10px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight font-normal border border-[#dcdee3]/60" title="Base reference code">
+                        <span className="font-mono text-[10px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight font-normal border border-[#dcdee3]/60" title="Base reference code">
                           {t.code}
                         </span>
                       </div>
                       {aliases.length > 0 && (
-                        <div className="text-[11.5px] text-[#8b8e96] italic mt-0.5 truncate">
+                        <div className="text-[11.5px] text-[#5a6069] italic mt-0.5 truncate">
                           also known as {aliases.map(a => `“${a}”`).join(', ')}
                         </div>
                       )}
                     </div>
-                    <div className="hidden md:block font-mono text-[11px] text-[#8b8e96] truncate">
+                    <div className="hidden md:block font-mono text-[11px] text-[#5a6069] truncate">
                       <span className="bg-[#f6f7f9] px-1.5 py-0.5 rounded text-[10.5px]">
                         {t.code}
                       </span>
                     </div>
-                    <div className="text-right font-mono text-[13px] font-bold text-[#8b8e96] tabular-nums">
-                      <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">In store</span>
+                    <div className="text-right font-mono text-[13px] font-bold text-[#5a6069] tabular-nums">
+                      <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">In store</span>
                       {titleTotal}
                     </div>
                     <div className="hidden md:block" />
@@ -932,13 +932,13 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                               <span className="font-medium text-[#191c20] text-[13.5px]">
                                 {ed.title}
                               </span>
-                              <span className="font-mono text-[10px] text-[#8b8e96] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight font-normal border border-[#dcdee3]/60" title="Edition reference code">
+                              <span className="font-mono text-[10px] text-[#5a6069] bg-[#f1f3f5] px-1.5 py-0.5 rounded tracking-tight font-normal border border-[#dcdee3]/60" title="Edition reference code">
                                 {codeKey}
                               </span>
                             </div>
 
                             {/* Code */}
-                            <div className="hidden md:block font-mono text-[11px] text-[#8b8e96] truncate">
+                            <div className="hidden md:block font-mono text-[11px] text-[#5a6069] truncate">
                               <span className="bg-[#f6f7f9] px-1.5 py-0.5 rounded text-[10.5px]">
                                 {codeKey}
                               </span>
@@ -949,13 +949,13 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                               text-right font-mono text-[14px] font-bold tabular-nums
                               ${status === 'out' ? 'text-[#b3261e]' : status === 'low' ? 'text-[#8a5a00]' : 'text-[#191c20]'}
                             `}>
-                              <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">In store</span>
+                              <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">In store</span>
                               {ed.stock}
                             </div>
 
                             {/* Reorder point */}
-                            <div className="text-right font-mono text-[13px] text-[#6c6f77] tabular-nums">
-                              <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#8b8e96] mb-0.5">Reorder</span>
+                            <div className="text-right font-mono text-[13px] text-[#525760] tabular-nums">
+                              <span className="md:hidden block text-[9px] font-bold tracking-wider uppercase text-[#5a6069] mb-0.5">Reorder</span>
                               {reorderAt(t)}
                             </div>
 
@@ -1021,7 +1021,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                                   />
                                   <span className={`
                                     font-mono text-[12.5px] font-bold min-w-[65px] tabular-nums
-                                    ${delta === 0 ? 'text-[#8b8e96]' : delta > 0 ? 'text-[#1f5f8b]' : 'text-[#b3261e]'}
+                                    ${delta === 0 ? 'text-[#5a6069]' : delta > 0 ? 'text-[#1f5f8b]' : 'text-[#b3261e]'}
                                   `}>
                                     {delta === 0 ? 'no change' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`}
                                   </span>
@@ -1029,7 +1029,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
                                 {/* Date Field */}
                                 <div className="flex items-center gap-1.5 flex-none">
-                                  <Calendar className="w-3.5 h-3.5 text-[#6c6f77]" />
+                                  <Calendar className="w-3.5 h-3.5 text-[#525760]" />
                                   <span className="text-[12px] font-bold text-[#44474e]">Date:</span>
                                   <input
                                     type="date"
@@ -1100,14 +1100,14 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
       {/* Footer info bar */}
       <div className="px-6 py-3.5 border-t border-[#dcdee3] flex items-center justify-between gap-4 bg-white">
-        <div className="text-[12.5px] text-[#6c6f77]">
+        <div className="text-[12.5px] text-[#525760]">
           Stock changes are logged every time something moves — receiving, events, and shelf adjustments.
         </div>
         <button
           onClick={handleExportCSV}
           className="px-3.5 py-1.5 border border-[#c9cbd2] bg-white hover:bg-[#f6f7f9] text-[#44474e] font-semibold text-[12.5px] rounded-md transition-colors cursor-pointer flex items-center gap-1.5 flex-none"
         >
-          <Download className="w-3.5 h-3.5 text-[#6c6f77]" />
+          <Download className="w-3.5 h-3.5 text-[#525760]" />
           <span>Export CSV</span>
         </button>
       </div>

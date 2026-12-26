@@ -597,7 +597,7 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                         <p className="font-headline font-bold text-base text-primary">{displayStats.bibles || 0}</p>
                         <p className="text-[9px] font-mono text-on-surface-variant uppercase">Bibles</p>
                         {(displayStats.bibles_en > 0 || displayStats.bibles_es > 0) && (
-                          <div className="flex justify-center gap-1 mt-0.5 text-[8px] font-bold text-slate-400 uppercase">
+                          <div className="flex justify-center gap-1 mt-0.5 text-[8px] font-bold text-slate-600 uppercase">
                             <span>EN:{displayStats.bibles_en || 0}</span>
                             <span>•</span>
                             <span>ES:{displayStats.bibles_es || 0}</span>
@@ -608,7 +608,7 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                         <p className="font-headline font-bold text-base text-primary">{displayStats.tracts || 0}</p>
                         <p className="text-[9px] font-mono text-on-surface-variant uppercase">Tracts</p>
                         {(displayStats.tracts_en > 0 || displayStats.tracts_es > 0) && (
-                          <div className="flex justify-center gap-1 mt-0.5 text-[8px] font-bold text-slate-400 uppercase">
+                          <div className="flex justify-center gap-1 mt-0.5 text-[8px] font-bold text-slate-600 uppercase">
                             <span>EN:{displayStats.tracts_en || 0}</span>
                             <span>•</span>
                             <span>ES:{displayStats.tracts_es || 0}</span>
@@ -619,7 +619,7 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                         <p className="font-headline font-bold text-base text-primary">{displayStats.booklets || 0}</p>
                         <p className="text-[9px] font-mono text-on-surface-variant uppercase">Booklets</p>
                         {(displayStats.booklets_en > 0 || displayStats.booklets_es > 0) && (
-                          <div className="flex justify-center gap-1 mt-0.5 text-[8px] font-bold text-slate-400 uppercase">
+                          <div className="flex justify-center gap-1 mt-0.5 text-[8px] font-bold text-slate-600 uppercase">
                             <span>EN:{displayStats.booklets_en || 0}</span>
                             <span>•</span>
                             <span>ES:{displayStats.booklets_es || 0}</span>
@@ -767,7 +767,7 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                             >
                               <div className="flex items-center gap-2 flex-wrap">
                                 <p className="text-xs font-bold text-primary">{i.title}</p>
-                                <span className="font-mono text-[9px] text-slate-500 bg-slate-100 px-1 py-0.5 rounded tracking-tight border border-outline-variant/60">
+                                <span className="font-mono text-[9px] text-slate-600 bg-slate-100 px-1 py-0.5 rounded tracking-tight border border-outline-variant/60">
                                   {i.sku}
                                 </span>
                                 {i.language && (
@@ -881,10 +881,10 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                             <div>
                               <p className="font-headline font-bold text-sm text-primary">{m.title}</p>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="font-mono text-[9.5px] text-slate-500 bg-slate-100 px-1 py-0.5 rounded tracking-tight border border-outline-variant/60">{m.sku}</span>
+                                <span className="font-mono text-[9.5px] text-slate-600 bg-slate-100 px-1 py-0.5 rounded tracking-tight border border-outline-variant/60">{m.sku}</span>
                                 {m.language && (
                                   <>
-                                    <span className="text-slate-300">•</span>
+                                    <span className="text-slate-600">•</span>
                                     <span className="text-[9px] font-bold text-on-surface-variant uppercase bg-surface-container px-1.5 py-0.2 rounded">
                                       {m.language}
                                     </span>
@@ -1058,10 +1058,10 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                                   {m.isOptimistic && <span className="ml-2 text-[10px] text-primary italic font-normal">(Syncing...)</span>}
                                 </p>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="font-mono text-[9.5px] text-slate-500 bg-slate-100 px-1 py-0.5 rounded tracking-tight border border-outline-variant/60">{m.sku}</span>
+                                  <span className="font-mono text-[9.5px] text-slate-600 bg-slate-100 px-1 py-0.5 rounded tracking-tight border border-outline-variant/60">{m.sku}</span>
                                   {m.language && (
                                     <>
-                                      <span className="text-slate-300">•</span>
+                                      <span className="text-slate-600">•</span>
                                       <span className="text-[9px] font-bold text-on-surface-variant uppercase bg-surface-container px-1.5 py-0.2 rounded">
                                         {m.language}
                                       </span>
@@ -1166,9 +1166,9 @@ export const EventEditorView: React.FC<EventEditorViewProps> = ({
                                     </p>
                                     <p className="text-[10px] text-on-surface-variant mt-0.5">
                                       {liveInventoryDiff > 0 ? (
-                                        <span className="text-amber-600 font-bold">⚠️ Will reserve {liveInventoryDiff} additional units from warehouse.</span>
+                                        <span className="text-amber-800 font-bold">⚠️ Will reserve {liveInventoryDiff} additional units from warehouse.</span>
                                       ) : liveInventoryDiff < 0 ? (
-                                        <span className="text-green-600 font-bold">🍀 Will return {Math.abs(liveInventoryDiff)} unclaimed units back to warehouse.</span>
+                                        <span className="text-green-800 font-bold">🍀 Will return {Math.abs(liveInventoryDiff)} unclaimed units back to warehouse.</span>
                                       ) : (
                                         <span>No additional warehouse stock impact.</span>
                                       )}

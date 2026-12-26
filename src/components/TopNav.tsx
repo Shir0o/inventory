@@ -58,7 +58,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               <button
                 onClick={onLogout}
                 aria-label="Sign out"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#6c6f77] hover:text-[#b3261e] rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b3261e] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#525760] hover:text-[#b3261e] rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b3261e] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
