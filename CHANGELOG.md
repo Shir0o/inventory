@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.6](https://github.com/Shir0o/inventory/compare/v1.6.5...v1.6.6) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ui:** raise muted text and warning contrast to WCAG 2.2 AA ([#123](https://github.com/Shir0o/inventory/issues/123)) ([428d334](https://github.com/Shir0o/inventory/commit/428d33418774e03b9a000e58f2efd591af6ea62f))
+
 ## [1.6.5](https://github.com/Shir0o/inventory/compare/v1.6.4...v1.6.5) (2026-12-25)
 
 
