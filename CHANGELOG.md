@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.7](https://github.com/Shir0o/inventory/compare/v1.6.6...v1.6.7) (2026-12-27)
+
+
+### Bug Fixes
+
+* **privacy:** fail closed on MCP role and clear drafts on logout ([#126](https://github.com/Shir0o/inventory/issues/126)) ([875b16a](https://github.com/Shir0o/inventory/commit/875b16af5f4d6049f6d133b209ef577eac50d436))
+
 ## [1.6.6](https://github.com/Shir0o/inventory/compare/v1.6.5...v1.6.6) (2026-12-26)
 
 
