@@ -14,7 +14,7 @@ import { createBackend, logToStderr } from './firestore.ts';
 import { createMcpServer } from './tools.ts';
 
 const backend = await createBackend();
-const server = createMcpServer(backend);
+const server = createMcpServer(backend, { role: 'admin' });
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

@@ -71,12 +71,14 @@ test('a read-only user token cannot list audit logs', async () => {
   assert.equal(denied.isError, true);
   assert.match(denied.content[0].text, /read-only/);
 
-  const adminClient = await connect(backend, { userId: 'u-admin', userName: 'Admin', role: 'admin' });
   const legacyClient = await connect(backend);
-  for (const allowedClient of [adminClient, legacyClient]) {
-    const allowed = await call(allowedClient, 'list_audit_logs', {});
-    assert.equal(allowed.isError, undefined, allowed.content[0].text);
-  }
+  const legacyDenied = await call(legacyClient, 'list_audit_logs', {});
+  assert.equal(legacyDenied.isError, true);
+  assert.match(legacyDenied.content[0].text, /read-only/);
+
+  const adminClient = await connect(backend, { userId: 'u-admin', userName: 'Admin', role: 'admin' });
+  const allowed = await call(adminClient, 'list_audit_logs', {});
+  assert.equal(allowed.isError, undefined, allowed.content[0].text);
 });
 
 test('audit log metadata has emails redacted recursively before it is stored', async () => {
@@ -87,7 +89,7 @@ test('audit log metadata has emails redacted recursively before it is stored', a
     category: 'Bibles',
     stockLevel: 10,
   });
-  const client = await connect(backend);
+  const client = await connect(backend, { role: 'admin' });
 
   const result = await call(client, 'update_item', {
     itemId,

@@ -272,6 +272,19 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     releaseAll();
     clearData();
     try {
+      localStorage.removeItem('lit_ledger_is_counting');
+      localStorage.removeItem('lit_ledger_active_count_event');
+      localStorage.removeItem('lit_ledger_consumables');
+      for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('lit_ledger_count_draft_')) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch (error) {
+      console.warn("Failed to clear local operational storage", error);
+    }
+    try {
       await auth.signOut();
     } catch (error) {
       console.error("Logout failed", error);

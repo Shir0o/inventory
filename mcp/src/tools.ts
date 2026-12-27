@@ -270,7 +270,7 @@ export function createMcpServer(backend: FirestoreBackend, identity: McpAuditIde
     userId: identity.userId ?? null,
     userName: identity.userName || 'Lit-Ledger MCP',
   };
-  const canWrite = identity.role === undefined || identity.role === 'admin';
+  const canWrite = identity.role === 'admin';
   const requireWriteAccess = () => {
     if (!canWrite) {
       throw new Error('This MCP identity is read-only; changing inventory requires an admin member token.');

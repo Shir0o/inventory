@@ -123,7 +123,7 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
 }
 
 async function openSession(): Promise<StreamableHTTPServerTransport> {
-  const server = createMcpServer(backend);
+  const server = createMcpServer(backend, { role: 'admin' });
   const transport: StreamableHTTPServerTransport = new StreamableHTTPServerTransport({
     sessionIdGenerator: () => randomUUID(),
     onsessionclosed: (sessionId) => {

@@ -41,7 +41,7 @@ async function seed(): Promise<{ backend: MemoryBackend; palabra: string; librad
 
 test('update_item changes the SKU by item id, keeps stock and logs it', async () => {
   const { backend, palabra } = await seed();
-  const client = await connect(backend);
+  const client = await connect(backend, { role: 'admin' });
 
   const result = await call(client, 'update_item', { itemId: palabra, newSku: 'tr-001-es' });
   assert.equal(result.isError, undefined, result.content[0].text);
@@ -58,7 +58,7 @@ test('update_item changes the SKU by item id, keeps stock and logs it', async ()
 
 test('update_item refuses a SKU another item uses and an ambiguous current SKU', async () => {
   const { backend, palabra } = await seed();
-  const client = await connect(backend);
+  const client = await connect(backend, { role: 'admin' });
 
   const taken = await call(client, 'update_item', { itemId: palabra, newSku: 'TR-001-EN' });
   assert.equal(taken.isError, true);
@@ -72,7 +72,7 @@ test('update_item refuses a SKU another item uses and an ambiguous current SKU',
 
 test('audit logs attribute MCP changes to the member and redact emails', async () => {
   const { backend, palabra } = await seed();
-  const client = await connect(backend, { userId: 'u-123', userName: 'Jane Doe' });
+  const client = await connect(backend, { userId: 'u-123', userName: 'Jane Doe', role: 'admin' });
 
   const result = await call(client, 'update_item', {
     itemId: palabra,
@@ -104,7 +104,7 @@ test('a read-only member identity can read but not write', async () => {
 
 test('update_event fixes the totals and reports what is left', async () => {
   const { backend, event } = await seed();
-  const client = await connect(backend);
+  const client = await connect(backend, { role: 'admin' });
 
   const result = await call(client, 'update_event', {
     eventId: event,
