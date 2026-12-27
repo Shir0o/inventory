@@ -22,7 +22,7 @@
 <body>
 <main>
   <h1>Privacy Policy &amp; Notice at Collection</h1>
-  <p class="meta">Lit-Ledger Inventory (CISA Literature Inventory) · Effective December 17, 2026</p>
+  <p class="meta">Lit-Ledger Inventory (CISA Literature Inventory) · Operated by Tony Wang · Effective December 27, 2026</p>
 
   <div class="card">
     <strong>Notice at Collection:</strong> We collect the categories of information described below to operate the
@@ -34,7 +34,8 @@
   <p>
     This policy applies to the Lit-Ledger Inventory web application and its companion Model Context Protocol (MCP)
     connector (together, the "Service"). The Service is an internal tool used by authorized volunteers and
-    administrators to track literature stock, events, orders, and distributions.
+    administrators to track literature stock, events, orders, and distributions. The Service is operated by
+    Tony Wang (GitHub: @Shir0o), who is responsible for privacy requests and notices.
   </p>
 
   <h2>2. Information we collect and why</h2>
@@ -46,8 +47,15 @@
     </li>
     <li>
       <strong>Inventory and operations data (Cloud Firestore):</strong> catalog items, stock levels, events, event
-      materials, orders, settings, notifications, authorized email addresses, user roles, and audit log entries. We use
-      this to provide the ledger, permissions, and history features.
+      materials, orders, system settings, notifications, authorized email addresses, user roles, and audit log entries.
+      We use this to provide the ledger, permissions, and history features.
+    </li>
+    <li>
+      <strong>Private administrator settings (Cloud Firestore, admin-only):</strong> administrators may store an
+      organization tax identifier (<code>taxId</code>), organization address (<code>address</code>), and a people
+      directory (<code>people</code>) containing names, email addresses, and roles. We collect these fields only to
+      prepare the organization's tax and administrative records, assign roles, and run the inventory. These
+      admin-only documents are readable only by administrators.
     </li>
     <li>
       <strong>Optional error diagnostics (Sentry):</strong> only after you accept optional telemetry, production builds
@@ -68,16 +76,22 @@
     <li>
       <strong>MCP connector activity:</strong> when an authorized MCP client using a per-member token changes
       inventory, the action and the member's Firebase user ID and display name (not their raw email address) are
-      recorded in the audit log. Read-only requests are not logged. Deployments using a legacy shared connector
-      token, shared password, or local service account attribute actions to that shared connector identity instead of
-      an individual member.
+      recorded in the audit log. Read-only requests are not logged. Hosted MCP connector access requires an
+      individual per-member access token tied to a Firebase user, so changes are attributed to that member rather
+      than a shared identity.
     </li>
     <li>
-      <strong>Local browser cache (Cloud Firestore IndexedDB):</strong> the web application keeps a persistent local
-      cache of Firestore data in your browser's IndexedDB so the ledger works offline and across tabs. The cache holds
-      records your account is permitted to read (for administrators, this includes the user directory, authorized
-      email addresses, audit logs, and settings). It is not separately encrypted by the application and remains on the
-      device until you sign out, which clears it, or until you clear site data in your browser.
+      <strong>Local browser storage (Cloud Firestore IndexedDB and localStorage):</strong> the web application keeps
+      a persistent local cache of Firestore data in your browser's IndexedDB so the ledger works offline and across
+      tabs. The cache holds records your account is permitted to read (for administrators, this includes the user
+      directory, authorized email addresses, audit logs, and private settings). It is not separately encrypted by the
+      application and remains on the device until you sign out, which clears it, or until you clear site data in your
+      browser. The application also stores operational state in <code>localStorage</code>: in-progress count drafts
+      (<code>lit_ledger_count_draft_*</code>, <code>lit_ledger_active_count_event</code>,
+      <code>lit_ledger_is_counting</code>), consumables state (<code>lit_ledger_consumables</code>), and your
+      optional-feature privacy choice (<code>lit_ledger_privacy_consent_v1</code>). Signing out removes the count
+      drafts, active count event, counting flag, consumables state, and Firestore cache; your privacy choice remains
+      in <code>localStorage</code> until you change it or clear site data in your browser.
     </li>
   </ul>
 
@@ -86,10 +100,15 @@
     Under the California Online Privacy Protection Act (CalOPPA) and the California Consumer Privacy Act as amended by
     the California Privacy Rights Act (CCPA/CPRA), this notice describes the categories of personal information collected,
     the purposes for collection, and your rights. We collect identifiers (name, email address, user ID, approximate
-    device/browser data in error reports), commercial activity (orders and distributions), and internet activity
-    (application routes and error diagnostics). We use this information to operate the Service, protect its security,
-    and maintain the distribution ledger. We do not sell personal information or share it for cross-context behavioral
-    advertising. We do not knowingly collect or sell the personal information of consumers under 16.
+    device/browser data in error reports), commercial activity (orders and distributions), internet activity
+    (application routes and error diagnostics), and the private administrator settings described above (organization
+    tax identifier, organization address, and people-directory names, emails, and roles). We use this information to
+    operate the Service, protect its security, prepare organizational records, and maintain the distribution ledger.
+    When an administrator enters a tax identifier or other sensitive personal information, we use it only for those
+    administrative purposes and not to infer characteristics, advertise, or profile. You may request that we limit
+    the use of sensitive personal information as described in Section 8. We do not sell personal information or share
+    it for cross-context behavioral advertising. We do not knowingly collect or sell the personal information of
+    consumers under 16.
   </p>
   <p>
     <strong>Do Not Track and Global Privacy Control:</strong> we do not track users across third-party websites, and
@@ -136,19 +155,24 @@
   <p>
     California residents may request to know, access, correct, or delete their personal information, or request that we
     limit the use of sensitive personal information, and may designate an authorized agent. You also have the right not
-    to be discriminated against for exercising these rights. To submit a privacy request or ask a question, open a
-    private report at
+    to be discriminated against for exercising these rights. To submit a privacy request or ask a question, email the
+    operator and privacy contact, Tony Wang, at
+    <a href="mailto:yilongwang05@gmail.com">yilongwang05@gmail.com</a>, or open a private report at
     <a href="https://github.com/Shir0o/inventory/security/advisories/new">github.com/Shir0o/inventory/security/advisories/new</a>
-    and enter “Privacy Request” in the title (do not include sensitive personal details in a public issue). We will
-    verify your request against your authorized account, acknowledge it within 10 business days, and respond within
-    45 days.
+    and enter “Privacy Request” in the title (do not include sensitive personal details in a public issue).
+  </p>
+  <p>
+    We will verify your request against your authorized account and may ask for matching account details before
+    acting. If you use an authorized agent, we may require written permission signed by you authorizing the agent to
+    act on your behalf, and we may verify your identity directly or confirm that the agent has your authority. We will
+    acknowledge requests within 10 business days and respond within 45 days.
   </p>
 
   <h2>9. Children's privacy</h2>
   <p>
     The Service is not directed to children under 13, and we do not knowingly collect personal information from children
-    under 13. If you believe a child has provided personal information, contact us through the private channel above so
-    we can remove it.
+    under 13. If you believe a child has provided personal information, contact the privacy contact above so we can
+    remove it.
   </p>
 
   <h2>10. Changes to this policy</h2>
