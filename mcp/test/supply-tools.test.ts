@@ -7,7 +7,7 @@ import { createMcpServer } from '../src/tools.ts';
 
 async function connect(backend: MemoryBackend): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  await createMcpServer(backend).connect(serverTransport);
+  await createMcpServer(backend, { role: 'admin' }).connect(serverTransport);
   const client = new Client({ name: 'test', version: '1.0.0' });
   await client.connect(clientTransport);
   return client;
