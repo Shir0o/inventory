@@ -1,0 +1,55 @@
+# Opens the built site in a real browser and walks through the core features
+# in e2e/. Firebase runs locally with this repository's security rules, so no
+# real account or data is touched.
+name: Core check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-check:
+    name: Open the site and try core features
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - run: npm ci
+
+      - name: Build the site
+        run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: local-check
+          VITE_FIREBASE_APP_ID: local-check
+
+      # Kept out of package.json: only this check uses them.
+      - name: Install Playwright and the Firebase emulators
+        run: |
+          npm install --no-save @playwright/test@1.66.1 firebase-tools@16.0.1
+          npx playwright install --with-deps chromium
+
+      - name: Try core features
+        run: npx firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project inventory-website-ca94e "npx playwright test --config e2e/playwright.config.js"
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: core-check
+          path: playwright-report/
+          retention-days: 7
