@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.9](https://github.com/Shir0o/inventory/compare/v1.6.8...v1.6.9) (2026-12-27)
+
+
+### Bug Fixes
+
+* save history entries again, and check the built site on every pull request ([#130](https://github.com/Shir0o/inventory/issues/130)) ([88bd098](https://github.com/Shir0o/inventory/commit/88bd0981f976c15f50e042a98aa61544b760c7db))
+
 ## [1.6.8](https://github.com/Shir0o/inventory/compare/v1.6.7...v1.6.8) (2026-12-27)
 
 
