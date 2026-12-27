@@ -13,3 +13,7 @@ coverage/
 .gemini/*
 !.gemini/README.md
 !.gemini/settings.example.json
+
+# Browser check output
+playwright-report
+test-results

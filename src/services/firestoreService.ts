@@ -22,6 +22,7 @@ import {
 import { db, auth } from '../firebase';
 import { StockUpdate, DEFAULT_WARNING_LIMIT, DEFAULT_CRITICAL_LIMIT } from '../lib/countPosting';
 import { AUDIT_LOG_RETENTION_DAYS, sanitizeAuditLogRecord } from '../lib/auditPolicy';
+import { cleanUndefined } from '../lib/cleanUndefined';
 import { hasPrivateSystemSettings, splitSettings } from '../lib/settingsPrivacy';
 
 export enum OperationType {
@@ -54,33 +55,6 @@ function handleFirestoreError(error: unknown, operationType: OperationType, path
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
-}
-
-// --- Helper to sanitize undefined values for Firestore ---
-function cleanUndefined(obj: any): any {
-  if (obj === null || obj === undefined) {
-    return null;
-  }
-  if (Array.isArray(obj)) {
-    return obj.map(item => cleanUndefined(item));
-  }
-  if (typeof obj === 'object') {
-    if (obj.constructor && (obj.constructor.name === 'FieldValue' || obj.constructor.name === 'Timestamp')) {
-      return obj;
-    }
-    if (obj instanceof Date) {
-      return obj;
-    }
-    const result: any = {};
-    for (const key of Object.keys(obj)) {
-      const val = obj[key];
-      if (val !== undefined) {
-        result[key] = cleanUndefined(val);
-      }
-    }
-    return result;
-  }
-  return obj;
 }
 
 // --- Audit Logs ---
