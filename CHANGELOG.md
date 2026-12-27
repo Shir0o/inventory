@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.8](https://github.com/Shir0o/inventory/compare/v1.6.7...v1.6.8) (2026-12-27)
+
+
+### Bug Fixes
+
+* **privacy:** disclose private settings and storage, retire shared MCP credentials (closes [#125](https://github.com/Shir0o/inventory/issues/125)) ([#128](https://github.com/Shir0o/inventory/issues/128)) ([387dc40](https://github.com/Shir0o/inventory/commit/387dc405b36888450ccccd2f7001c792050c0412))
+
 ## [1.6.7](https://github.com/Shir0o/inventory/compare/v1.6.6...v1.6.7) (2026-12-27)
 
 
