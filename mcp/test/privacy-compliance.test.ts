@@ -8,6 +8,7 @@ import { MemoryBackend } from '../src/memory.ts';
 import { RestStore } from '../src/rest-store.ts';
 import { createMcpServer, type McpAuditIdentity } from '../src/tools.ts';
 import { renderConsentPage } from '../worker/consent-page.ts';
+import { resolveMemberCredential } from '../worker/members.ts';
 
 async function connect(backend: MemoryBackend, identity?: McpAuditIdentity): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -112,6 +113,40 @@ test('privacy policy says MCP writes are audited and discloses the local Firesto
   assert.match(html, /Read-only requests are not logged/);
   assert.match(html, /IndexedDB/);
   assert.match(html, /sign(ing)? out/i);
+});
+
+test('privacy policy identifies the operator and discloses private admin settings and local storage', async () => {
+  const html = await readFile(new URL('../../public/privacy.html', import.meta.url), 'utf8');
+  assert.match(html, /Tony Wang/);
+  assert.match(html, /yilongwang05@gmail\.com/);
+  assert.match(html, /authorized agent/i);
+  assert.match(html, /limit the use/i);
+  assert.match(html, /taxId/);
+  assert.match(html, /address/);
+  assert.match(html, /people/);
+  assert.match(html, /admin-only/i);
+  assert.match(html, /localStorage/);
+  assert.match(html, /lit_ledger_privacy_consent_v1/);
+  assert.equal(html.includes('shared password'), false);
+});
+
+test('worker rejects deprecated shared MCP password and static bearer credentials', async () => {
+  const env = {
+    FIREBASE_SERVICE_ACCOUNT: '',
+    FIREBASE_PROJECT_ID: 'test-project',
+    FIREBASE_DATABASE_ID: '(default)',
+    MCP_ACCESS_PASSWORD: 'legacy-shared-password',
+    MCP_AUTH_TOKEN: 'legacy-static-token',
+    MCP_MEMBER_ID: 'lit-ledger-team',
+  };
+  assert.equal(await resolveMemberCredential(env as never, 'legacy-shared-password'), null);
+  assert.equal(await resolveMemberCredential(env as never, 'legacy-static-token'), null);
+
+  const membersSource = await readFile(new URL('../worker/members.ts', import.meta.url), 'utf8');
+  const indexSource = await readFile(new URL('../worker/index.ts', import.meta.url), 'utf8');
+  assert.equal(membersSource.includes('MCP_ACCESS_PASSWORD'), false);
+  assert.equal(indexSource.includes('MCP_ACCESS_PASSWORD'), false);
+  assert.equal(indexSource.includes('MCP_AUTH_TOKEN'), false);
 });
 
 test('consent screen links to the privacy policy near the token input', () => {

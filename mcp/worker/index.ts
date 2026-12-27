@@ -1,17 +1,13 @@
 // Cloudflare Worker entry: OAuth 2.1 authorization server + MCP resource server.
 //
-// The consent screen is a shared access-password gate. The password lives in a
-// Worker secret (`wrangler secret put MCP_ACCESS_PASSWORD`) and is never stored
-// anywhere else; the Worker compares digests instead of the raw strings.
-//
-// Headless MCP clients (Antigravity, Claude Code) may alternatively present a
-// static `Authorization: Bearer <MCP_AUTH_TOKEN>` token when the `MCP_AUTH_TOKEN`
-// Worker secret is configured.
+// The consent screen asks for a member's personal access token from the
+// `MCP_MEMBER_TOKENS` Worker secret. Only per-member credentials are accepted;
+// deprecated shared-password and static-token fallbacks have been retired.
 import OAuthProvider, { type OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import { handleMcp } from './mcp.ts';
 import { handleConsent } from './consent.ts';
 import { handleAiProxy } from './ai.ts';
-import { constantTimeMatches, resolveMemberCredential } from './members.ts';
+import { resolveMemberCredential } from './members.ts';
 import { PUBLIC_URL } from './config.ts';
 
 export interface Env {
@@ -19,16 +15,10 @@ export interface Env {
   OAUTH_PROVIDER: OAuthHelpers;
   FIREBASE_PROJECT_ID: string;
   FIREBASE_DATABASE_ID: string;
-  /** Fixed OAuth subject used only by the deprecated shared-password fallback. */
-  MCP_MEMBER_ID: string;
   /** Service-account JSON, set with `wrangler secret put`. */
   FIREBASE_SERVICE_ACCOUNT: string;
-  /** Optional per-user credentials: JSON array of { token, uid | email, name }. */
+  /** Per-user credentials: JSON array of { token, uid | email, name }. */
   MCP_MEMBER_TOKENS?: string;
-  /** Deprecated consent-screen password fallback, set with `wrangler secret put`. */
-  MCP_ACCESS_PASSWORD: string;
-  /** Optional static Bearer token for headless CLI / IDE MCP clients. */
-  MCP_AUTH_TOKEN?: string;
   /** Gemini API key for the /ai/generate proxy, set with `wrangler secret put`. */
   GEMINI_API_KEY?: string;
 }
@@ -76,16 +66,9 @@ export default new OAuthProvider<Env>({
   clientRegistrationTTL: 90 * 24 * 60 * 60,
   resolveExternalToken: async ({ token, env }) => {
     const member = await resolveMemberCredential(env, token);
-    if (member) {
-      return {
-        props: { member: member.member, name: member.name, uid: member.uid, role: member.role },
-        audience: MCP_RESOURCE,
-      };
-    }
-    if (!(await constantTimeMatches(token, env.MCP_AUTH_TOKEN))) return null;
-    const memberId = env.MCP_MEMBER_ID || 'lit-ledger-team';
+    if (!member) return null;
     return {
-      props: { member: memberId, name: memberId, uid: null, role: 'admin' },
+      props: { member: member.member, name: member.name, uid: member.uid, role: member.role },
       audience: MCP_RESOURCE,
     };
   },
@@ -108,8 +91,8 @@ function landing(): Response {
 <body><main>
   <h1>Lit-Ledger inventory · MCP server</h1>
   <p>This endpoint exposes the Lit-Ledger inventory to Claude over the Model Context Protocol.</p>
-  <p>Connect it from Claude with the URL <code>/mcp</code>. You will be asked for the access
-     password, and every stock change is written to the audit log.</p>
+  <p>Connect it from Claude with the URL <code>/mcp</code>. You will be asked for your personal access
+     token, and every stock change is written to the audit log.</p>
 </main></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }

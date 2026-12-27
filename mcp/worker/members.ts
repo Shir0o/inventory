@@ -1,16 +1,15 @@
 // Per-user MCP credentials. `MCP_MEMBER_TOKENS` is a JSON secret mapping each
 // member's personal token to a Firebase uid or email; the Worker checks the
 // token in constant time and verifies the user's Firestore role before issuing
-// an OAuth authorization or accepting an external bearer token.
+// an OAuth authorization or accepting an external bearer token. Shared
+// password and static admin token fallbacks have been retired.
 import { RestStore, type ServiceAccount } from '../src/rest-store.ts';
 
 export interface MemberEnv {
   FIREBASE_SERVICE_ACCOUNT: string;
   FIREBASE_PROJECT_ID: string;
   FIREBASE_DATABASE_ID: string;
-  MCP_MEMBER_ID?: string;
   MCP_MEMBER_TOKENS?: string;
-  MCP_ACCESS_PASSWORD?: string;
 }
 
 export interface McpMember {
@@ -130,10 +129,5 @@ export async function resolveMemberCredential(
     };
   }
 
-  // Deprecated fallback for deployments that have not provisioned member tokens yet.
-  if (env.MCP_ACCESS_PASSWORD && (await constantTimeMatches(credential, env.MCP_ACCESS_PASSWORD))) {
-    const id = env.MCP_MEMBER_ID || 'lit-ledger-team';
-    return { member: id, name: id, uid: null, email: null, role: 'admin', source: 'access-password' };
-  }
   return null;
 }

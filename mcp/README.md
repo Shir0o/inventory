@@ -283,8 +283,9 @@ fronted by OAuth 2.1 (dynamic client registration, PKCE S256, refresh tokens) fr
 token from the `MCP_MEMBER_TOKENS` secret; the Worker compares SHA-256 digests, resolves the
 token to a Firebase `users/{uid}` profile with role `admin` or `user` (role `user` is
 read-only for MCP write tools), and records that member
-(uid + display name, no raw email) on MCP audit logs. If `MCP_MEMBER_TOKENS` is unset, the
-deprecated shared `MCP_ACCESS_PASSWORD` fallback still works with `MCP_MEMBER_ID`.
+(uid + display name, no raw email) on MCP audit logs. Only per-member tokens from
+`MCP_MEMBER_TOKENS` are accepted; deployments without a matching member token cannot authorize
+MCP clients.
 
 The same Worker also exposes an authenticated Gemini proxy at `POST /ai/generate`. The web app
 sends its Firebase ID token plus an already-sanitized prompt; the Worker verifies the ID token
@@ -305,7 +306,6 @@ at once cannot overwrite each other.
 | --- | --- |
 | `FIREBASE_PROJECT_ID` | `inventory-website-ca94e` |
 | `FIREBASE_DATABASE_ID` | `ai-studio-7dcfaee1-ad85-4940-b13d-8df8f061af40` |
-| `MCP_MEMBER_ID` | OAuth subject for the shared connector identity (`lit-ledger-team`) |
 | `APP_ORIGINS` | Optional comma-separated web origins allowed to call `/ai/generate`; defaults to the deployed Pages origin (`https://inventory-d0r.pages.dev`). |
 
 Secrets are set with `wrangler secret put` and never appear in the file:
@@ -315,7 +315,6 @@ Secrets are set with `wrangler secret put` and never appear in the file:
 | `FIREBASE_SERVICE_ACCOUNT` | Service-account JSON on one line (`roles/datastore.user` is enough). |
 | `MCP_MEMBER_TOKENS` | JSON array of `{ "token": "...", "uid": "...", "name": "..." }` (or `email` instead of `uid`) for per-user MCP identity. |
 | `GEMINI_API_KEY` | Server-side Gemini key used by `/ai/generate`. |
-| `MCP_ACCESS_PASSWORD` | Deprecated shared consent-screen password fallback. |
 
 ### Deploy
 
@@ -326,7 +325,6 @@ npx wrangler kv namespace create OAUTH_KV   # paste the id into wrangler.toml
 npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   # service-account JSON, one line
 npx wrangler secret put MCP_MEMBER_TOKENS          # per-user tokens mapped to Firebase users
 npx wrangler secret put GEMINI_API_KEY
-# optional deprecated fallback: npx wrangler secret put MCP_ACCESS_PASSWORD
 # edit worker/config.ts → PUBLIC_URL to the deployed origin
 npx wrangler deploy
 ```
