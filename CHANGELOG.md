@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.10](https://github.com/Shir0o/inventory/compare/v1.6.9...v1.6.10) (2026-12-28)
+
+
+### Bug Fixes
+
+* **e2e:** remove file-to-http taint in emulator helper (alert [#2](https://github.com/Shir0o/inventory/issues/2)) ([#132](https://github.com/Shir0o/inventory/issues/132)) ([4b5da14](https://github.com/Shir0o/inventory/commit/4b5da140a83a027a17b24234491383532a892a3e))
+
 ## [1.6.9](https://github.com/Shir0o/inventory/compare/v1.6.8...v1.6.9) (2026-12-27)
 
 
