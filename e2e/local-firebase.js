@@ -39,8 +39,18 @@ export default function startProxy() {
   });
 }
 
+function assertSafeSegment(name, value) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9()_-]+$/.test(value)) {
+    throw new Error(`Unsafe ${name}: ${value}`);
+  }
+}
+
 async function call(url, options) {
-  const answer = await fetch(url, options);
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') {
+    throw new Error(`Refusing non-local request: ${url}`);
+  }
+  const answer = await fetch(parsed, options);
   if (!answer.ok) throw new Error(`${url}: ${answer.status} ${await answer.text()}`);
   return answer.json();
 }
@@ -50,12 +60,15 @@ const auth = (path, body, headers = { 'Content-Type': 'application/json' }) =>
 
 /** Empties the emulators, so a second try starts like the first. */
 export async function reset(projectId, database = '(default)') {
+  assertSafeSegment('projectId', projectId);
+  assertSafeSegment('database', database);
   await call(`${AUTH}/emulator/v1/projects/${projectId}/accounts`, { method: 'DELETE', headers: OWNER });
   await call(`${FIRESTORE}/emulator/v1/projects/${projectId}/databases/${database}/documents`, { method: 'DELETE', headers: OWNER });
 }
 
 /** Creates an account in the auth emulator and returns its id. */
 export async function createUser(projectId, { email, password, displayName, verified = false }) {
+  assertSafeSegment('projectId', projectId);
   const { localId } = await auth('accounts:signUp?key=local', { email, password, displayName });
   if (verified) await auth(`projects/${projectId}/accounts:update`, { localId, emailVerified: true }, OWNER);
   return localId;
@@ -73,14 +86,20 @@ const value = (v) =>
 const fields = (data) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, value(v)]));
 
 /** Writes a document past the security rules, to set up a check. */
-export const setDoc = (projectId, path, data, database = '(default)') =>
-  call(`${FIRESTORE}/v1/projects/${projectId}/databases/${database}/documents/${path}`, {
+export const setDoc = (projectId, path, data, database = '(default)') => {
+  assertSafeSegment('projectId', projectId);
+  assertSafeSegment('database', database);
+  return call(`${FIRESTORE}/v1/projects/${projectId}/databases/${database}/documents/${path}`, {
     method: 'PATCH', headers: OWNER, body: JSON.stringify({ fields: fields(data) }),
   });
+};
 
 /** Reads a collection past the security rules. */
-export const listDocs = (projectId, path, database = '(default)') =>
-  call(`${FIRESTORE}/v1/projects/${projectId}/databases/${database}/documents/${path}`, { headers: OWNER });
+export const listDocs = (projectId, path, database = '(default)') => {
+  assertSafeSegment('projectId', projectId);
+  assertSafeSegment('database', database);
+  return call(`${FIRESTORE}/v1/projects/${projectId}/databases/${database}/documents/${path}`, { headers: OWNER });
+};
 
 /**
  * Opens the page already signed in. Google's own sign-in window cannot run

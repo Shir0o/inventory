@@ -1,13 +1,12 @@
 // The features the inventory cannot ship without: only invited people get in,
 // and handing literature out at an event lowers the stock count by that much.
-import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
 import { createUser, listDocs, reset, setDoc, signInAs } from './local-firebase.js';
 
-const { projectId, firestoreDatabaseId } = JSON.parse(
-  readFileSync(new URL('../firebase-applet-config.json', import.meta.url), 'utf8'),
-);
+const require = createRequire(import.meta.url);
+const { projectId, firestoreDatabaseId } = require('../firebase-applet-config.json');
 const API_KEY = 'local-check';
 const HELPER = { email: 'alex.sample@example.com', password: randomUUID(), displayName: 'Alex Sample' };
 const STRANGER = { email: 'blair.sample@example.com', password: randomUUID(), displayName: 'Blair Sample' };
