@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.11](https://github.com/Shir0o/inventory/compare/v1.6.10...v1.6.11) (2026-12-28)
+
+
+### Bug Fixes
+
+* **privacy:** add headers, drop Sentry UI breadcrumbs, remove seedData ([#134](https://github.com/Shir0o/inventory/issues/134)) ([0cdeea9](https://github.com/Shir0o/inventory/commit/0cdeea98a9b0cfd6fc43e702634e346649584b24))
+
 ## [1.6.10](https://github.com/Shir0o/inventory/compare/v1.6.9...v1.6.10) (2026-12-28)
 
 
