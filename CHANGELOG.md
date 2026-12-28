@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.12](https://github.com/Shir0o/inventory/compare/v1.6.11...v1.6.12) (2026-12-28)
+
+
+### Bug Fixes
+
+* **privacy:** scope notification rules and add stock alert retention (closes [#136](https://github.com/Shir0o/inventory/issues/136)) ([#137](https://github.com/Shir0o/inventory/issues/137)) ([7648b2b](https://github.com/Shir0o/inventory/commit/7648b2b7b19007cd670c7584560908dfedc075d1))
+
 ## [1.6.11](https://github.com/Shir0o/inventory/compare/v1.6.10...v1.6.11) (2026-12-28)
 
 
