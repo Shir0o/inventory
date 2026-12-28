@@ -103,6 +103,7 @@ export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
 export function createBeforeBreadcrumb() {
   return (breadcrumb: Sentry.Breadcrumb): Sentry.Breadcrumb | null => {
     if (breadcrumb.category === 'console') return null;
+    if (breadcrumb.category?.startsWith('ui.')) return null;
     if (breadcrumb.message) breadcrumb.message = scrubUrlLike(breadcrumb.message);
     if (breadcrumb.data) {
       const data: Record<string, unknown> = {};

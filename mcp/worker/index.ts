@@ -25,14 +25,32 @@ export interface Env {
 
 const MCP_RESOURCE = `${PUBLIC_URL}/mcp`;
 
+const SECURITY_HEADERS: Record<string, string> = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'cache-control': 'no-store',
+};
+
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(name, value);
+  }
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 const defaultHandler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname === '/ai/generate') return handleAiProxy(request, env);
-    if (pathname === '/authorize') return handleConsent(request, env, ctx);
-    if (pathname === '/healthz') return new Response('ok', { headers: { 'content-type': 'text/plain' } });
-    if (pathname === '/') return landing();
-    return new Response('Not found', { status: 404 });
+    if (pathname === '/ai/generate') return withSecurityHeaders(await handleAiProxy(request, env));
+    if (pathname === '/authorize') return withSecurityHeaders(await handleConsent(request, env, ctx));
+    if (pathname === '/healthz') {
+      return withSecurityHeaders(new Response('ok', { headers: { 'content-type': 'text/plain' } }));
+    }
+    if (pathname === '/') return withSecurityHeaders(landing());
+    return withSecurityHeaders(new Response('Not found', { status: 404 }));
   },
 };
 
@@ -46,7 +64,7 @@ const apiHandler = {
     const identity = props as
       | { member?: string; name?: string; uid?: string | null; role?: string }
       | undefined;
-    return handleMcp(request, env, identity);
+    return withSecurityHeaders(await handleMcp(request, env, identity));
   },
 };
 
