@@ -517,14 +517,16 @@ service cloud.firestore {
     }
 
     match /notifications/{notificationId} {
-      allow read: if isMember();
+      allow read: if isAdmin() || ('userId' in resource.data && isOwner(resource.data.userId));
       allow create: if isAdmin() && isValidId(notificationId) && isValidNotification(incoming()) &&
                     (!('createdAt' in incoming()) || isServerTimestamp(incoming().createdAt)) &&
                     (!('userId' in incoming()) || incoming().userId == null || incoming().userId == request.auth.uid);
-      allow update: if isMember() && isValidNotification(incoming()) &&
+      allow update: if (isAdmin() || ('userId' in resource.data && isOwner(resource.data.userId))) &&
+                    isValidNotification(incoming()) &&
                     areImmutableFieldsUnchanged(['createdAt']) &&
                     incoming().diff(existing()).affectedKeys().hasOnly(['read', 'readAt']) &&
                     isServerTimestamp(incoming().readAt);
+      allow delete: if isAdmin();
     }
 
     match /settings/system {

@@ -130,6 +130,13 @@ test('privacy policy identifies the operator and discloses private admin setting
   assert.equal(html.includes('shared password'), false);
 });
 
+test('privacy policy documents stock notification deduplication and retention', async () => {
+  const html = await readFile(new URL('../../public/privacy.html', import.meta.url), 'utf8');
+  assert.match(html, /notifications/i);
+  assert.match(html, /deduplicat/i);
+  assert.match(html, /30[- ]day/i);
+});
+
 test('worker rejects deprecated shared MCP password and static bearer credentials', async () => {
   const env = {
     FIREBASE_SERVICE_ACCOUNT: '',

@@ -11,7 +11,6 @@ import {
   subscribeToUserProfile,
   subscribeToAuthorizedEmails,
   subscribeToAuditLogs,
-  subscribeToNotifications,
   subscribeToOrders,
   syncUserProfile 
 } from '../services/firestoreService';
@@ -35,7 +34,6 @@ interface FirebaseContextType {
   users: any[];
   authorizedEmails: string[];
   auditLogs: any[];
-  notifications: any[];
   settings: any;
   ensureLoaded: (collections: DataCollection[]) => void;
   login: () => Promise<void>;
@@ -62,7 +60,6 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [users, setUsers] = useState<any[]>([]);
   const [authorizedEmails, setAuthorizedEmails] = useState<string[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [notifications, setNotifications] = useState<any[]>([]);
   const [systemSettings, setSystemSettings] = useState<any>({});
   const [privateSettings, setPrivateSettings] = useState<any>({});
   const [currentUserProfile, setCurrentUserProfile] = useState<any | null>(null);
@@ -89,7 +86,6 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setUsers([]);
     setAuthorizedEmails([]);
     setAuditLogs([]);
-    setNotifications([]);
     setSystemSettings({});
     setPrivateSettings({});
   }, []);
@@ -199,7 +195,6 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
     ensure('events', () => subscribeToEvents(setEvents));
     ensure('orders', () => subscribeToOrders(setOrders));
-    ensure('notifications', () => subscribeToNotifications(setNotifications));
 
     if (isAdmin) {
       ensure('privateSettings', () => subscribeToPrivateSettings(setPrivateSettings));
@@ -329,7 +324,6 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       users,
       authorizedEmails,
       auditLogs,
-      notifications,
       settings,
       ensureLoaded,
       login,

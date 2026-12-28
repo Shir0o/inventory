@@ -26,6 +26,7 @@ import {
   deleteOrderItem,
   createAuditLog,
   pruneExpiredAuditLogs,
+  pruneExpiredNotifications,
   batchApplyCountStockUpdates
 } from './services/firestoreService';
 import { 
@@ -129,11 +130,14 @@ export function App() {
     ensureLoaded(collectionsForView(isCounting ? 'count' : activeTab, { isAdmin }));
   }, [activeTab, isCounting, isAdmin, ensureLoaded, user?.uid]);
 
-  // Enforce the 12-month audit-log retention window when an admin signs in.
+  // Enforce the audit-log and notification retention windows when an admin signs in.
   useEffect(() => {
     if (!isAdmin) return;
     pruneExpiredAuditLogs().catch((err) => {
       console.warn('Automatic audit log retention prune failed:', err instanceof Error ? err.message : String(err));
+    });
+    pruneExpiredNotifications().catch((err) => {
+      console.warn('Automatic notification retention prune failed:', err instanceof Error ? err.message : String(err));
     });
   }, [isAdmin, user?.uid]);
 

@@ -132,6 +132,8 @@
     <li>Audit log entries are kept for <strong>12 months</strong>. Expired entries are pruned automatically when an
       administrator signs in, and administrators can also prune them manually; email addresses are omitted from new
       audit entries and redacted from audit text, targets, and metadata.</li>
+    <li>Low-stock and critical-stock notifications are deduplicated and kept for <strong>30 days</strong>. Notifications
+      older than 30 days are pruned automatically when an administrator signs in.</li>
     <li>Optional Sentry error events are subject to Sentry's retention controls (we configure a maximum of 20 events per
       session and no session replay).</li>
     <li>AI proxy requests are processed transiently and are not stored by our proxy.</li>

@@ -24,6 +24,13 @@ import { StockUpdate, DEFAULT_WARNING_LIMIT, DEFAULT_CRITICAL_LIMIT } from '../l
 import { AUDIT_LOG_RETENTION_DAYS, sanitizeAuditLogRecord } from '../lib/auditPolicy';
 import { cleanUndefined } from '../lib/cleanUndefined';
 import { hasPrivateSystemSettings, splitSettings } from '../lib/settingsPrivacy';
+import {
+  NOTIFICATION_RETENTION_DAYS,
+  isStockNotificationType,
+  notificationRetentionCutoff,
+  stockNotificationId,
+  type StockNotificationType,
+} from '../lib/notificationPolicy';
 
 export enum OperationType {
   CREATE = 'create',
@@ -80,6 +87,7 @@ export type AuditAction =
   | 'EMAIL_AUTHORIZED' 
   | 'EMAIL_DEAUTHORIZED'
   | 'NOTIFICATION_CREATED'
+  | 'NOTIFICATION_PRUNED'
   | (string & {});
 
 export async function createAuditLog(action: AuditAction, targetId: string, targetType: string, details: string, metadata?: any) {
@@ -179,7 +187,7 @@ export type NotificationType = 'LOW_STOCK' | 'CRITICAL_STOCK' | 'SYSTEM' | 'EVEN
 export async function createNotification(type: NotificationType, title: string, message: string, metadata?: any) {
   const path = 'notifications';
   try {
-    return await addDoc(collection(db, path), {
+    const payload = {
       type,
       title,
       message,
@@ -187,22 +195,41 @@ export async function createNotification(type: NotificationType, title: string, 
       read: false,
       createdAt: serverTimestamp(),
       userId: auth.currentUser?.uid || null
-    });
+    };
+    const itemId = typeof metadata?.itemId === 'string' ? metadata.itemId : '';
+    if (isStockNotificationType(type) && itemId) {
+      const ref = doc(db, 'notifications', stockNotificationId(type, itemId));
+      if ((await getDoc(ref)).exists()) return ref;
+      await setDoc(ref, payload);
+      return ref;
+    }
+    return await addDoc(collection(db, path), payload);
   } catch (error) {
     console.error("Failed to create notification", sanitizeErrorMessage(error));
   }
 }
 
-export function subscribeToNotifications(callback: (notifications: any[]) => void, limitCount: number = 20) {
-  const path = 'notifications';
-  const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(limitCount));
-  
-  return onSnapshot(q, (snapshot) => {
-    const notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    callback(notifications);
-  }, (error: FirestoreError) => {
-    handleFirestoreError(error, OperationType.LIST, path);
-  });
+export async function pruneExpiredNotifications(now = Date.now()): Promise<number> {
+  const cutoff = Timestamp.fromDate(notificationRetentionCutoff(now));
+  const snapshot = await getDocs(query(collection(db, 'notifications'), where('createdAt', '<', cutoff)));
+  const docs = snapshot.docs;
+  let deleted = 0;
+  for (let index = 0; index < docs.length; index += 400) {
+    const batch = writeBatch(db);
+    const chunk = docs.slice(index, index + 400);
+    for (const entry of chunk) batch.delete(entry.ref);
+    await batch.commit();
+    deleted += chunk.length;
+  }
+  if (deleted > 0) {
+    await createAuditLog(
+      'NOTIFICATION_PRUNED',
+      'notifications',
+      'system',
+      `Pruned ${deleted} notification(s) older than ${NOTIFICATION_RETENTION_DAYS} days`
+    );
+  }
+  return deleted;
 }
 
 export async function markNotificationAsRead(id: string) {
@@ -486,26 +513,24 @@ export async function batchApplyCountStockUpdates(
             updatedAt: serverTimestamp()
           });
 
-          if (u.newStock <= DEFAULT_CRITICAL_LIMIT) {
-            batch.set(doc(collection(db, 'notifications')), {
-              type: 'CRITICAL_STOCK',
-              title: 'Critical Stock Level',
-              message: `${u.title} is at critical level (${u.newStock} units).`,
-              metadata: { itemId: u.id, sku: u.sku },
-              read: false,
-              createdAt: serverTimestamp(),
-              userId
-            });
-          } else if (u.newStock <= DEFAULT_WARNING_LIMIT) {
-            batch.set(doc(collection(db, 'notifications')), {
-              type: 'LOW_STOCK',
-              title: 'Low Stock Warning',
-              message: `${u.title} is running low (${u.newStock} units).`,
-              metadata: { itemId: u.id, sku: u.sku },
-              read: false,
-              createdAt: serverTimestamp(),
-              userId
-            });
+          const alertType: StockNotificationType | null =
+            u.newStock <= DEFAULT_CRITICAL_LIMIT ? 'CRITICAL_STOCK' :
+            u.newStock <= DEFAULT_WARNING_LIMIT ? 'LOW_STOCK' : null;
+          if (alertType) {
+            const notifRef = doc(db, 'notifications', stockNotificationId(alertType, u.id));
+            if (!(await getDoc(notifRef)).exists()) {
+              batch.set(notifRef, {
+                type: alertType,
+                title: alertType === 'CRITICAL_STOCK' ? 'Critical Stock Level' : 'Low Stock Warning',
+                message: alertType === 'CRITICAL_STOCK'
+                  ? `${u.title} is at critical level (${u.newStock} units).`
+                  : `${u.title} is running low (${u.newStock} units).`,
+                metadata: { itemId: u.id, sku: u.sku },
+                read: false,
+                createdAt: serverTimestamp(),
+                userId
+              });
+            }
           }
 
           batch.set(doc(collection(db, 'audit_logs')), sanitizeAuditLogRecord({
