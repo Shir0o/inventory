@@ -19,9 +19,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@sentry/react": "^11.28.0",
+    "@sentry/react": "^11.29.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
@@ -29,14 +29,14 @@
     "firebase-admin": "^14.7.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "papaparse": "^5.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -51,7 +51,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0"
   },
   "overrides": {
