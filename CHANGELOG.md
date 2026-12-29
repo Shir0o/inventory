@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.13](https://github.com/Shir0o/inventory/compare/v1.6.12...v1.6.13) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ui:** align consumables header toolbar across desktop and mobile ([#141](https://github.com/Shir0o/inventory/issues/141)) ([ae3caa7](https://github.com/Shir0o/inventory/commit/ae3caa748a176b865260fddaf606e46e7e78b155))
+
 ## [1.6.12](https://github.com/Shir0o/inventory/compare/v1.6.11...v1.6.12) (2026-12-28)
 
 
