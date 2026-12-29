@@ -379,36 +379,34 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
     <div className="flex-1 flex flex-col min-h-0 bg-[#f8f9fa] overflow-y-auto">
       {/* Top Header Section */}
       <div className="bg-white border-b border-[#dcdee3] px-6 py-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#1f5f8b]/10 text-[#1f5f8b] flex items-center justify-center">
-                <SprayCan className="w-4 h-4" />
-              </div>
-              <h1 className="text-[20px] font-bold text-[#191c20] tracking-tight">
-                Consumables & Cleaning Supplies
-              </h1>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
+          <div className="flex items-center gap-2.5 min-w-0 xl:col-start-1 xl:row-start-1">
+            <div className="w-8 h-8 rounded-lg bg-[#1f5f8b]/10 text-[#1f5f8b] flex items-center justify-center shrink-0">
+              <SprayCan className="w-4 h-4" />
             </div>
-            <p className="text-[13px] text-[#525760] mt-1">
-              Tracks full containers, partial open bottle levels (fl oz), packaging counts, and reorder alerts.
-            </p>
+            <h1 className="text-[20px] font-bold text-[#191c20] tracking-tight">
+              Consumables & Cleaning Supplies
+            </h1>
           </div>
+          <p className="text-[13px] text-[#525760] xl:col-span-2 xl:row-start-2">
+            Tracks full containers, partial open bottle levels (fl oz), packaging counts, and reorder alerts.
+          </p>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid grid-cols-2 gap-2 mt-2 sm:flex sm:flex-wrap sm:items-center xl:col-start-2 xl:row-start-1 xl:mt-0 xl:flex-nowrap xl:justify-self-end xl:shrink-0">
             <button
               onClick={openUsageModal}
-              className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#44474e] border border-[#dcdee3] text-[12px] font-semibold rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              className="h-10 sm:h-9 w-full sm:w-auto px-2.5 bg-white hover:bg-[#f1f3f5] text-[#44474e] border border-[#dcdee3] text-[12px] font-semibold rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors whitespace-nowrap shrink-0"
               title="Weekly usage estimates"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
               <span>Usage estimator</span>
             </button>
             <button
               onClick={handleExportCSV}
-              className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#44474e] border border-[#dcdee3] text-[12px] font-semibold rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              className="h-10 sm:h-9 w-full sm:w-auto px-2.5 bg-white hover:bg-[#f1f3f5] text-[#44474e] border border-[#dcdee3] text-[12px] font-semibold rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors whitespace-nowrap shrink-0"
               title="Download CSV"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Export CSV</span>
             </button>
             <button
@@ -417,17 +415,17 @@ export const ConsumablesView: React.FC<ConsumablesViewProps> = ({
                   onResetToSeed();
                 }
               }}
-              className="px-3 py-1.5 bg-white hover:bg-[#f1f3f5] text-[#525760] hover:text-[#191c20] border border-[#dcdee3] text-[12px] font-medium rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              className="h-10 sm:h-9 w-full sm:w-auto px-2.5 bg-white hover:bg-[#f1f3f5] text-[#525760] hover:text-[#191c20] border border-[#dcdee3] text-[12px] font-medium rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors whitespace-nowrap shrink-0"
               title="Reload the 15 baseline items from Keep"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
               <span>Reset Seed</span>
             </button>
             <button
               onClick={handleOpenCreateModal}
-              className="px-3.5 py-1.5 bg-[#1f5f8b] hover:bg-[#17496c] text-white text-[12px] font-semibold rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              className="h-10 sm:h-9 w-full sm:w-auto px-3 bg-[#1f5f8b] hover:bg-[#17496c] text-white text-[12px] font-semibold rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors whitespace-nowrap shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Add Supply</span>
             </button>
           </div>
