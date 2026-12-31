@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.16](https://github.com/Shir0o/inventory/compare/v1.6.15...v1.6.16) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update glob and ws lockfiles (alerts [#98](https://github.com/Shir0o/inventory/issues/98)-[#103](https://github.com/Shir0o/inventory/issues/103)) ([#148](https://github.com/Shir0o/inventory/issues/148)) ([99e55d8](https://github.com/Shir0o/inventory/commit/99e55d8286b1ab6366c0f180578ae608f7ecef15))
+
 ## [1.6.15](https://github.com/Shir0o/inventory/compare/v1.6.14...v1.6.15) (2026-12-31)
 
 
