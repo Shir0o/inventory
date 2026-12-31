@@ -134,15 +134,6 @@ export async function pruneExpiredAuditLogs(now = Date.now()): Promise<number> {
   return deleted;
 }
 
-export async function deleteAuditLog(id: string) {
-  const path = `audit_logs/${id}`;
-  try {
-    await deleteDoc(doc(db, 'audit_logs', id));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
-  }
-}
-
 export function subscribeToAuditLogs(callback: (logs: any[]) => void, limitCount: number = 100) {
   const path = 'audit_logs';
   const q = query(collection(db, path), orderBy('timestamp', 'desc'), limit(limitCount));
