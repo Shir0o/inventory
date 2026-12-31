@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.17](https://github.com/Shir0o/inventory/compare/v1.6.16...v1.6.17) (2026-12-31)
+
+
+### Bug Fixes
+
+* **privacy:** redact Firebase UID path segments in errors and Sentry ([#151](https://github.com/Shir0o/inventory/issues/151)) ([9a302bf](https://github.com/Shir0o/inventory/commit/9a302bfc276d684e9fcbd2d218baa22127ef39ce))
+
 ## [1.6.16](https://github.com/Shir0o/inventory/compare/v1.6.15...v1.6.16) (2026-12-31)
 
 
