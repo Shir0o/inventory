@@ -51,6 +51,7 @@ function sanitizeErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
   return message
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted-email]')
+    .replace(/\busers\/[^/\s?#"'`<>()\[\]{},;:]+/g, 'users/[uid]')
     .replace(/([?#]).*$/, '');
 }
 
