@@ -20,6 +20,7 @@ export function isNoisyRequest(url: string): boolean {
 export const MAX_EVENTS_PER_SESSION = 20;
 
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const USER_PATH_PATTERN = /\busers\/[^/\s?#"'`<>()\[\]{},;:]+/g;
 const SENSITIVE_HEADERS = new Set([
   'cookie',
   'authorization',
@@ -36,12 +37,20 @@ function redactEmails(value: string): string {
   return value.replace(EMAIL_PATTERN, '[redacted-email]');
 }
 
+function redactUserPaths(value: string): string {
+  return value.replace(USER_PATH_PATTERN, 'users/[uid]');
+}
+
+function redactText(value: string): string {
+  return redactUserPaths(redactEmails(value));
+}
+
 function stripQueryAndHash(value: string): string {
   return value.replace(/[?#].*$/, '');
 }
 
 function scrubUrlLike(value: string): string {
-  const scrubbed = redactEmails(value);
+  const scrubbed = redactText(value);
   if (/^(?:https?:)?\/\//i.test(scrubbed) || scrubbed.startsWith('/')) {
     return stripQueryAndHash(scrubbed);
   }
@@ -49,7 +58,7 @@ function scrubUrlLike(value: string): string {
 }
 
 function scrubValue(value: unknown, seen = new WeakSet<object>()): unknown {
-  if (typeof value === 'string') return redactEmails(value);
+  if (typeof value === 'string') return redactText(value);
   if (value === null || typeof value !== 'object') return value;
   if (seen.has(value)) return undefined;
   seen.add(value);
@@ -75,7 +84,7 @@ export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
     sentCount += 1;
     delete event.user;
     if (event.request) {
-      if (event.request.url) event.request.url = stripQueryAndHash(event.request.url);
+      if (event.request.url) event.request.url = stripQueryAndHash(redactText(event.request.url));
       delete event.request.cookies;
       scrubHeaders(event.request.headers);
       const env = (event.request as { env?: Record<string, string> }).env;
@@ -87,10 +96,10 @@ export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
         event.request.data = scrubValue(event.request.data);
       }
     }
-    if (event.message) event.message = redactEmails(event.message);
+    if (event.message) event.message = redactText(event.message);
     if (event.exception?.values) {
       for (const exception of event.exception.values) {
-        if (exception.value) exception.value = redactEmails(exception.value);
+        if (exception.value) exception.value = redactText(exception.value);
       }
     }
     if (event.extra) {
@@ -110,7 +119,7 @@ export function createBeforeBreadcrumb() {
       for (const [key, value] of Object.entries(breadcrumb.data)) {
         if (typeof value === 'string') {
           data[key] = URL_KEYS.has(key.toLowerCase())
-            ? stripQueryAndHash(redactEmails(value))
+            ? stripQueryAndHash(redactText(value))
             : scrubUrlLike(value);
         } else {
           data[key] = scrubValue(value);
