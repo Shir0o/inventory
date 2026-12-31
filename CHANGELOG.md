@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.14](https://github.com/Shir0o/inventory/compare/v1.6.13...v1.6.14) (2026-12-31)
+
+
+### Bug Fixes
+
+* stop adding the Sept 18 delivery when the app opens ([#145](https://github.com/Shir0o/inventory/issues/145)) ([8b53619](https://github.com/Shir0o/inventory/commit/8b53619e9169c468a4adc1e44e30a408c5dbf598))
+
 ## [1.6.13](https://github.com/Shir0o/inventory/compare/v1.6.12...v1.6.13) (2026-12-29)
 
 
