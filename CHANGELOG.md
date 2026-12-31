@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.15](https://github.com/Shir0o/inventory/compare/v1.6.14...v1.6.15) (2026-12-31)
+
+
+### Bug Fixes
+
+* **build:** stop the live site's build when the Firebase key is missing ([#144](https://github.com/Shir0o/inventory/issues/144)) ([874b5c5](https://github.com/Shir0o/inventory/commit/874b5c58a2e4c590a14563345b2f745090eb16b8))
+
 ## [1.6.14](https://github.com/Shir0o/inventory/compare/v1.6.13...v1.6.14) (2026-12-31)
 
 
