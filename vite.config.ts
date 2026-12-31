@@ -8,6 +8,11 @@ import {VitePWA} from 'vite-plugin-pwa';
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN || env.SENTRY_AUTH_TOKEN;
+  // Without the key the site still builds, but nobody can sign in. Cloudflare Pages
+  // sets CF_PAGES_BRANCH, so only the live site's build stops here.
+  if (process.env.CF_PAGES_BRANCH === 'main' && !env.VITE_FIREBASE_API_KEY) {
+    throw new Error('VITE_FIREBASE_API_KEY is not set in the Cloudflare Pages production variables, so Google sign-in would fail.');
+  }
   return {
     build: {
       sourcemap: sentryAuthToken ? 'hidden' : false,
