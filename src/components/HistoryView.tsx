@@ -1,14 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Movement, Title, Language, EventItem } from '../types';
-import { Search, Filter, RotateCcw, CheckCircle2, PackageCheck, History, ArrowRight, X, ExternalLink } from 'lucide-react';
+import { Search, Filter, PackageCheck, History, ArrowRight, X, ExternalLink } from 'lucide-react';
 import { ItemTrailModal } from './ItemTrailModal';
 import { buildItemTrail } from '../services/itemTrailService';
 
 interface HistoryViewProps {
   movements: Movement[];
-  onReconcile?: () => Promise<void>;
-  isReconciling?: boolean;
-  reconciliationMessage?: string;
   titles?: Title[];
   rawLogs?: any[];
   events?: EventItem[];
@@ -17,9 +14,6 @@ interface HistoryViewProps {
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   movements,
-  onReconcile,
-  isReconciling,
-  reconciliationMessage,
   titles = [],
   rawLogs = [],
   events = [],
@@ -117,11 +111,6 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     });
   }, [movements, activeTrailSummary, kindFilter, searchQuery]);
 
-  const hasSept18Delivery = movements.some(m => 
-    (m.iso && m.iso.startsWith('2026-09-18')) || 
-    (m.date && m.date.includes('18 Sep'))
-  );
-
   // Helper to match a movement string with a Title
   const findTitleForMovement = (m: Movement): { title: Title; lang?: Language } | null => {
     const text = `${m.what} ${m.detail}`.toLowerCase();
@@ -170,30 +159,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <span>Open Full Trail Audit</span>
               </button>
             )}
-
-            {onReconcile && !selectedItem && (
-              <button
-                type="button"
-                onClick={onReconcile}
-                disabled={isReconciling}
-                className="px-3 py-1.5 bg-[#f6f7f9] hover:bg-[#eef0f3] border border-[#c9cbd2] text-[#44474e] text-[12px] font-semibold rounded-md transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <RotateCcw className={`w-3.5 h-3.5 ${isReconciling ? 'animate-spin' : ''}`} />
-                <span>{isReconciling ? 'Reconciling...' : 'Reconcile 9/18 Delivery'}</span>
-              </button>
-            )}
           </div>
         </div>
-
-        {/* 9/18 Verification Status Chip (only in global view) */}
-        {!selectedItem && (hasSept18Delivery || reconciliationMessage) && (
-          <div className="mt-4 flex items-center gap-2 px-3 py-2 bg-[#f0f9f4] border border-[#c6ecd5] text-[#1b6b3e] rounded-md text-[12px]">
-            <CheckCircle2 className="w-4 h-4 flex-none" />
-            <span>
-              {reconciliationMessage || 'Delivery of 9/18/26 verified in ledger: 124 units (32 Bible EN, 32 Bible ES, 30 Basic Elements EN, 30 Basic Elements ES).'}
-            </span>
-          </div>
-        )}
 
         {/* Active Item Trail Highlight Banner */}
         {selectedItem && activeTrailSummary && (

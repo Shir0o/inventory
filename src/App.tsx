@@ -56,7 +56,6 @@ import { INITIAL_CONSUMABLES } from './data/initialData';
 import { humanizeAuditLog } from './lib/humanizeHistory';
 import { collectionsForView } from './lib/collectionLoadPlan';
 import { buildCountStockUpdates } from './lib/countPosting';
-import { isSept18DeliveryReconciled, reconcileSept18Delivery } from './services/historyReconciliationService';
 import { AlertTriangle, Database, RefreshCw, ShieldAlert, PlusCircle } from 'lucide-react';
 import { PrivacyConsentBanner } from './components/PrivacyConsentBanner';
 
@@ -91,7 +90,6 @@ export function App() {
   });
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const returnFocusRef = menuButtonRef;
-  const [reconciliationStatus, setReconciliationStatus] = useState<{ checked: boolean; reconciling: boolean; message?: string }>({ checked: false, reconciling: false });
 
   // Track the desktop breakpoint so the drawer can switch between rail and modal modes.
   useEffect(() => {
@@ -663,44 +661,6 @@ export function App() {
   };
 
   const getTodayIso = () => new Date().toISOString().slice(0, 10);
-
-  // Auto-reconciliation check for the 9/18/26 delivery (32 Bible EN, 32 Bible ES, 30 Basic Elements EN, 30 Basic Elements ES)
-  useEffect(() => {
-    if (!isAuthorized || !rawInventory || rawInventory.length === 0 || !rawLogs) {
-      return;
-    }
-
-    const sessionKey = 'has_checked_sept18_reconciliation_v2';
-    if (sessionStorage.getItem(sessionKey)) {
-      return;
-    }
-
-    if (!isSept18DeliveryReconciled(rawInventory, rawLogs)) {
-      setReconciliationStatus(prev => ({ ...prev, reconciling: true }));
-      reconcileSept18Delivery(rawInventory, rawLogs)
-        .then(res => {
-          sessionStorage.setItem(sessionKey, 'true');
-          setReconciliationStatus({ checked: true, reconciling: false, message: res.message });
-        })
-        .catch(err => {
-          console.warn('Auto reconciliation check error:', err);
-          setReconciliationStatus({ checked: true, reconciling: false });
-        });
-    } else {
-      sessionStorage.setItem(sessionKey, 'true');
-      setReconciliationStatus({ checked: true, reconciling: false });
-    }
-  }, [isAuthorized, rawInventory, rawLogs]);
-
-  const handleManualReconcileSept18 = async () => {
-    setReconciliationStatus(prev => ({ ...prev, reconciling: true }));
-    try {
-      const res = await reconcileSept18Delivery(rawInventory, rawLogs);
-      setReconciliationStatus({ checked: true, reconciling: false, message: res.message });
-    } catch (err: any) {
-      setReconciliationStatus({ checked: true, reconciling: false, message: err?.message || 'Reconciliation failed' });
-    }
-  };
 
   // Calculate flagged items count for Sidebar badge
   const flaggedOrderCount = useMemo(() => {
@@ -1546,9 +1506,6 @@ export function App() {
         {activeTab === 'history' && (
           <HistoryView
             movements={movements}
-            onReconcile={handleManualReconcileSept18}
-            isReconciling={reconciliationStatus.reconciling}
-            reconciliationMessage={reconciliationStatus.message}
             titles={titles}
             rawLogs={rawLogs}
             events={events}

@@ -12,6 +12,7 @@ const HELPER = { email: 'alex.sample@example.com', password: randomUUID(), displ
 const STRANGER = { email: 'blair.sample@example.com', password: randomUUID(), displayName: 'Blair Sample' };
 // The site shows booklets under the titles it knows.
 const TITLE = 'Basic Elements of the Christian Life, vol. 1';
+const BIBLE = 'English Bible';
 
 const seed = (path, data) => setDoc(projectId, path, data, firestoreDatabaseId);
 
@@ -29,14 +30,22 @@ test.beforeAll(async () => {
     stockLevel: 40,
     status: 'Healthy',
   });
-  // Without this the site adds its September 18 delivery to an empty inventory.
-  await seed('audit_logs/september-delivery', {
-    action: 'DELIVERY_RECEIVED',
-    targetId: 'delivery',
-    targetType: 'inventory',
-    details: 'Delivery check-in: 124 units',
-    timestamp: new Date(),
-    metadata: { delta: 124, occurredAt: '2026-09-18' },
+  await seed('inventory/sample-bible', {
+    sku: 'BIB-001-EN',
+    title: BIBLE,
+    category: 'Bibles',
+    language: 'English',
+    stockLevel: 27,
+    stock: 27,
+    status: 'Healthy',
+  });
+  await seed('orders/sample-order', {
+    key: 'BIB-001-EN',
+    code: 'BIB-001-EN',
+    title: BIBLE,
+    lang: 'EN',
+    qty: 12,
+    orderedDate: '1 Dec',
   });
 });
 
@@ -57,6 +66,33 @@ test('someone who was not invited sees no records', async ({ page }) => {
 // Shows in the job log what the page held when a check failed.
 test.afterEach(async ({ page }, info) => {
   if (info.status !== info.expectedStatus) console.log(await page.locator('body').innerText());
+});
+
+const stockById = async () => Object.fromEntries(
+  ((await listDocs(projectId, 'inventory', firestoreDatabaseId)).documents ?? [])
+    .map((d) => [d.name.split('/').pop(), Number(d.fields.stockLevel.integerValue)]),
+);
+const auditLogs = async () => JSON.stringify(await listDocs(projectId, 'audit_logs', firestoreDatabaseId));
+
+test('opening the site changes no stock', async ({ page }) => {
+  await signInAs(page, API_KEY, HELPER);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Literature', exact: true }).click();
+  await expect(page.getByText(TITLE).first()).toBeVisible();
+  // Leaves time for any write that starts once the records are in.
+  await page.waitForTimeout(3_000);
+  expect(await stockById()).toEqual({ 'sample-booklet': 40, 'sample-bible': 27 });
+  expect(await auditLogs()).not.toContain('DELIVERY_RECEIVED');
+});
+
+test('a delivery checked in by hand is added to the stock once', async ({ page }) => {
+  await signInAs(page, API_KEY, HELPER);
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Order list/ }).click();
+  await page.getByRole('button', { name: 'Check in a delivery' }).click();
+  await page.getByRole('button', { name: 'Save & receive into stock' }).click();
+  await expect.poll(auditLogs).toContain('DELIVERY_RECEIVED');
+  expect(await stockById()).toEqual({ 'sample-booklet': 40, 'sample-bible': 39 });
 });
 
 async function startCount(page) {
