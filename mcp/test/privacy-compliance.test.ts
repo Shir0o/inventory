@@ -115,6 +115,18 @@ test('privacy policy says MCP writes are audited and discloses the local Firesto
   assert.match(html, /sign(ing)? out/i);
 });
 
+test('privacy policy distinguishes hosted per-member MCP attribution from self-hosted shared identity', async () => {
+  const html = await readFile(new URL('../../public/privacy.html', import.meta.url), 'utf8');
+  assert.match(html, /Hosted MCP connector access/i);
+  assert.match(html, /per-member access token/i);
+  assert.match(html, /self-hosted/i);
+  assert.match(html, /MCP_AUTH_TOKEN/);
+  assert.match(html, /stdio/);
+  assert.match(html, /shared admin identity/i);
+  assert.match(html, /"Lit-Ledger MCP"/);
+  assert.match(html, /no per-member user ID/i);
+});
+
 test('privacy policy identifies the operator and discloses private admin settings and local storage', async () => {
   const html = await readFile(new URL('../../public/privacy.html', import.meta.url), 'utf8');
   assert.match(html, /Tony Wang/);

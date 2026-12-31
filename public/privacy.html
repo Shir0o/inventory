@@ -78,7 +78,9 @@
       inventory, the action and the member's Firebase user ID and display name (not their raw email address) are
       recorded in the audit log. Read-only requests are not logged. Hosted MCP connector access requires an
       individual per-member access token tied to a Firebase user, so changes are attributed to that member rather
-      than a shared identity.
+      than a shared identity. Self-hosted HTTP (<code>MCP_AUTH_TOKEN</code>) and local <code>stdio</code> connectors
+      are intentionally single-operator deployments: they run under a shared admin identity recorded in the audit
+      log as "Lit-Ledger MCP" with no per-member user ID.
     </li>
     <li>
       <strong>Local browser storage (Cloud Firestore IndexedDB and localStorage):</strong> the web application keeps
