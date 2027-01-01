@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.19](https://github.com/Shir0o/inventory/compare/v1.6.18...v1.6.19) (2027-01-01)
+
+
+### Bug Fixes
+
+* **ui:** make count workspace responsive on mobile viewports ([#156](https://github.com/Shir0o/inventory/issues/156)) ([c6446b5](https://github.com/Shir0o/inventory/commit/c6446b551b1f674025aaff1c75911254f5e84d4c))
+
 ## [1.6.18](https://github.com/Shir0o/inventory/compare/v1.6.17...v1.6.18) (2027-01-01)
 
 
