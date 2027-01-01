@@ -632,45 +632,55 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
     return after < reorderAt(i.reorder);
   });
 
+  const filteredItems = items.filter(item => {
+    if (selectedCat !== 'All' && item.cat !== selectedCat) return false;
+    if (selectedLang !== 'All' && item.lang !== selectedLang) return false;
+    return itemMatchesSearch(item, searchQuery);
+  });
+  const hasActiveFilters = selectedCat !== 'All' || selectedLang !== 'All' || searchQuery.trim() !== '';
+
   return (
-    <div className="fixed inset-0 bg-white z-50 flex overflow-hidden">
+    <div className="fixed inset-0 bg-white z-50 flex flex-col md:flex-row overflow-hidden">
       {/* Left Progress Rail */}
-      <aside className="w-72 bg-[#f6f7f9] border-r border-[#dcdee3] flex flex-col flex-none min-h-0">
+      <aside className="w-full md:w-72 bg-[#f6f7f9] border-b md:border-b-0 md:border-r border-[#dcdee3] flex flex-col flex-none min-h-0">
         {/* Header */}
-        <div className="p-5 border-b border-[#dcdee3]">
+        <div className="px-3 py-2 md:p-5 border-b border-[#dcdee3] flex flex-wrap items-center justify-between gap-x-2 md:flex-col md:flex-nowrap md:items-stretch">
           <button
             onClick={onLeave}
-            className="text-[12.5px] font-semibold text-[#1f5f8b] hover:underline flex items-center gap-1 cursor-pointer"
+            className="order-1 text-[12.5px] font-semibold text-[#1f5f8b] hover:underline flex items-center gap-1 cursor-pointer flex-none"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Leave count</span>
           </button>
-          <div className="mt-3 font-bold text-[15px] text-[#191c20] tracking-tight leading-snug">
-            {eventName}
-          </div>
-          <div className="text-[12px] text-[#525760] mt-0.5">{eventDate}</div>
 
           {/* Auto-save status and draft reset */}
-          <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#dcdee3]">
-            <div className="flex items-center gap-1.5 text-[11px] text-[#1f5f8b] font-medium">
+          <div className="order-2 md:order-3 flex items-center justify-between gap-2 min-w-0 md:w-full md:mt-3 md:pt-2.5 md:border-t md:border-[#dcdee3]">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#1f5f8b] font-medium min-w-0">
               <Check className="w-3.5 h-3.5 flex-none" />
-              <span>{lastSavedTime ? `Saved at ${lastSavedTime}` : 'Auto-saving'}</span>
+              <span className="truncate">{lastSavedTime ? `Saved at ${lastSavedTime}` : 'Auto-saving'}</span>
             </div>
             {(takenItems.length > 0 || step > 1) && step !== 4 && (
               <button
                 type="button"
                 onClick={() => setShowDiscardConfirm(true)}
-                className="text-[11px] text-[#525760] hover:text-[#b3261e] underline cursor-pointer"
+                className="text-[11px] text-[#525760] hover:text-[#b3261e] underline cursor-pointer flex-none"
                 title="Discard saved progress and start over"
               >
                 Reset draft
               </button>
             )}
           </div>
+
+          <div className="order-3 md:order-2 w-full mt-1 md:mt-3 flex items-baseline gap-2 min-w-0 md:block">
+            <div className="font-bold text-[13px] md:text-[15px] text-[#191c20] tracking-tight leading-snug truncate min-w-0">
+              {eventName}
+            </div>
+            <div className="text-[11px] md:text-[12px] text-[#525760] flex-none md:mt-0.5">{eventDate}</div>
+          </div>
         </div>
 
         {/* Step Progress List */}
-        <div className="py-2 border-b border-[#dcdee3] space-y-0.5">
+        <div className="flex md:block px-1 md:px-0 py-1 md:py-2 border-b border-[#dcdee3] md:space-y-0.5 overflow-x-auto">
           {[
             { num: 1, label: 'Take out', meta: takenItems.length > 0 ? `${takenItems.length} items` : '', canNav: true },
             { num: 2, label: 'Count back', meta: `${countedItems.length} / ${takenItems.length}`, canNav: takenItems.length > 0 },
@@ -686,17 +696,17 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   if (s.canNav && step !== 4) setStep(s.num as any);
                 }}
                 className={`
-                  flex items-center justify-between px-5 py-2 text-[13px] transition-colors
+                  flex flex-1 md:flex-none items-center justify-center md:justify-between gap-1 md:gap-0 px-1.5 md:px-5 py-2 text-[11.5px] md:text-[13px] whitespace-nowrap transition-colors border-b-[3px] md:border-b-0 md:border-l-[3px]
                   ${s.canNav && step !== 4 ? 'cursor-pointer' : 'cursor-default'}
-                  ${active 
-                    ? 'bg-white font-bold text-[#1f5f8b] border-l-[3px] border-[#1f5f8b]' 
-                    : done 
-                      ? 'text-[#44474e] border-l-[3px] border-transparent hover:bg-[#eef0f3]' 
-                      : 'text-[#5a6069] border-l-[3px] border-transparent'
+                  ${active
+                    ? 'bg-white font-bold text-[#1f5f8b] border-[#1f5f8b]'
+                    : done
+                      ? 'text-[#44474e] border-transparent hover:bg-[#eef0f3]'
+                      : 'text-[#5a6069] border-transparent'
                   }
                 `}
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-1.5 md:gap-2.5">
                   <span className={`
                     w-4.5 h-4.5 rounded-full text-[10px] font-bold flex items-center justify-center flex-none
                     ${done 
@@ -711,7 +721,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   <span>{s.label}</span>
                 </div>
                 {s.meta && (
-                  <span className="font-mono text-[11px] text-[#5a6069] tabular-nums">
+                  <span className="hidden md:inline font-mono text-[11px] text-[#5a6069] tabular-nums">
                     {s.meta}
                   </span>
                 )}
@@ -722,7 +732,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
         {/* Step 2 item jump rail */}
         {step === 2 && takenItems.length > 0 && (
-          <div className="flex-1 min-h-0 flex flex-col">
+          <div className="hidden md:flex flex-1 min-h-0 flex-col">
             <div className="px-5 pt-3.5 pb-2">
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-1.5 bg-[#dcdee3] rounded-full overflow-hidden">
@@ -809,71 +819,76 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
         {/* STEP 1: Take Out */}
         {step === 1 && (
           <div className="flex-1 min-h-0 flex flex-col">
-            <div className="px-8 pt-8 pb-5 border-b border-[#dcdee3]">
+            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar md:flex md:flex-col md:overflow-hidden">
+            <div className="px-4 md:px-8 pt-5 md:pt-8 pb-4 md:pb-5 border-b border-[#dcdee3]">
               <div className="text-[10px] font-bold tracking-widest uppercase text-[#525760]">
                 Step 1
               </div>
-              <h1 className="text-[26px] font-bold tracking-tight text-[#191c20] mt-1">
+              <h1 className="text-[22px] md:text-[26px] font-bold tracking-tight text-[#191c20] mt-1">
                 Take out
               </h1>
               <p className="text-[14px] text-[#44474e] mt-1 max-w-xl leading-normal">
                 How many of each are you taking? Nothing leaves your stock count yet — that happens when you post the count afterwards.
               </p>
 
-              <div className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] text-[#1f5f8b] bg-[#e9f1f7] px-2.5 py-1 rounded-md border border-[#1f5f8b]/15">
+              <div className="mt-2.5 inline-flex max-w-full items-center gap-1.5 text-[12px] text-[#1f5f8b] bg-[#e9f1f7] px-2.5 py-1 rounded-md border border-[#1f5f8b]/15">
                 <Check className="w-3.5 h-3.5 flex-none" />
                 <span>All entries auto-save immediately. You can safely leave and return at any time.</span>
               </div>
 
               <div className="mt-4 flex flex-col gap-3">
                 {/* Category and Language Touch Chips with "All" button */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider">Type:</span>
-                  <div className="flex items-center gap-1 flex-wrap">
-                    {(['All', 'Tract', 'Bible', 'Booklet'] as const).map(cat => {
-                      const active = selectedCat === cat;
-                      const label = cat === 'All' ? 'All types' : cat === 'Bible' ? 'Bibles' : cat === 'Booklet' ? 'Booklets' : 'Tracts';
-                      return (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => setSelectedCat(cat)}
-                          className={`
-                            px-2.5 py-1 rounded-md text-[12px] font-semibold transition-all cursor-pointer
-                            ${active 
-                              ? 'bg-[#1f5f8b] text-white shadow-xs' 
-                              : 'bg-white hover:bg-[#f6f7f9] text-[#44474e] border border-[#dcdee3]'
-                            }
-                          `}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider">Type:</span>
+                    <div className="flex items-center gap-1 flex-wrap">
+                      {(['All', 'Tract', 'Bible', 'Booklet'] as const).map(cat => {
+                        const active = selectedCat === cat;
+                        const label = cat === 'All' ? 'All types' : cat === 'Bible' ? 'Bibles' : cat === 'Booklet' ? 'Booklets' : 'Tracts';
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setSelectedCat(cat)}
+                            className={`
+                              px-2.5 py-1 rounded-md text-[12px] font-semibold transition-all cursor-pointer
+                              ${active 
+                                ? 'bg-[#1f5f8b] text-white shadow-xs' 
+                                : 'bg-white hover:bg-[#f6f7f9] text-[#44474e] border border-[#dcdee3]'
+                              }
+                            `}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider ml-2">Language:</span>
-                  <div className="flex items-center gap-1">
-                    {(['All', 'EN', 'ES'] as const).map(lang => {
-                      const active = selectedLang === lang;
-                      const label = lang === 'All' ? 'All' : lang === 'EN' ? 'English' : 'Spanish';
-                      return (
-                        <button
-                          key={lang}
-                          type="button"
-                          onClick={() => setSelectedLang(lang)}
-                          className={`
-                            px-2.5 py-1 rounded-md text-[12px] font-semibold transition-all cursor-pointer
-                            ${active 
-                              ? 'bg-[#1f5f8b] text-white shadow-xs' 
-                              : 'bg-white hover:bg-[#f6f7f9] text-[#44474e] border border-[#dcdee3]'
-                            }
-                          `}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:ml-2">
+                    <span className="text-[11.5px] font-bold text-[#525760] uppercase tracking-wider">Language:</span>
+                    <div className="flex items-center gap-1 flex-wrap">
+                      {(['All', 'EN', 'ES'] as const).map(lang => {
+                        const active = selectedLang === lang;
+                        const label = lang === 'All' ? 'All' : lang === 'EN' ? 'English' : 'Spanish';
+                        return (
+                          <button
+                            key={lang}
+                            type="button"
+                            onClick={() => setSelectedLang(lang)}
+                            className={`
+                              px-2.5 py-1 rounded-md text-[12px] font-semibold transition-all cursor-pointer
+                              ${active 
+                                ? 'bg-[#1f5f8b] text-white shadow-xs' 
+                                : 'bg-white hover:bg-[#f6f7f9] text-[#44474e] border border-[#dcdee3]'
+                              }
+                            `}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
@@ -915,30 +930,53 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
             </div>
 
             {/* Take out items list */}
-            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-              <div className="sticky top-0 z-10 grid grid-cols-[1fr_80px_200px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
+            <div className="md:flex-1 md:min-h-0 md:overflow-y-auto custom-scrollbar">
+              <div className="hidden md:grid sticky top-0 z-10 grid-cols-[1fr_80px_200px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                 <div>Item</div>
                 <div className="text-right">In store</div>
                 <div className="text-right">Taking</div>
               </div>
 
+              {items.length === 0 ? (
+                <div className="px-4 md:px-8 py-12 text-center">
+                  <div className="text-[15px] font-bold text-[#191c20]">No literature items yet</div>
+                  <p className="text-[13px] text-[#525760] mt-1.5 max-w-md mx-auto leading-relaxed">
+                    Add titles to your inventory list before starting a count. Once literature items exist, they will appear here.
+                  </p>
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="px-4 md:px-8 py-12 text-center">
+                  <div className="text-[15px] font-bold text-[#191c20]">No matching items</div>
+                  <p className="text-[13px] text-[#525760] mt-1.5 max-w-md mx-auto leading-relaxed">
+                    Try a different search term or clear your type and language filters.
+                  </p>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedCat('All');
+                        setSelectedLang('All');
+                      }}
+                      className="mt-3 px-3 py-1.5 bg-white hover:bg-[#f6f7f9] text-[#1f5f8b] font-semibold text-[12px] rounded-md border border-[#c9cbd2] cursor-pointer"
+                    >
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              ) : (
               <div className="divide-y divide-[#eef0f3]">
-                {items
-                  .filter(item => {
-                    if (selectedCat !== 'All' && item.cat !== selectedCat) return false;
-                    if (selectedLang !== 'All' && item.lang !== selectedLang) return false;
-                    return itemMatchesSearch(item, searchQuery);
-                  })
+                {filteredItems
                   .map(item => (
                     <div
                       key={item.code}
                       className={`
-                        grid grid-cols-[1fr_80px_200px] items-center px-8 py-3 transition-colors
+                        flex flex-col gap-2 px-4 py-3 transition-colors md:grid md:grid-cols-[1fr_80px_200px] md:items-center md:gap-0 md:px-8
                         ${item.took > 0 ? 'bg-white' : 'bg-[#fcfcfd]'}
                       `}
                     >
                       {/* Title, Code, Badges, and Dual English / Spanish Display */}
-                      <div className="min-w-0 pr-4">
+                      <div className="min-w-0 md:pr-4">
                         <div className="font-semibold text-[14px] text-[#191c20] flex items-center gap-2 flex-wrap">
                           <span>{item.title}</span>
                           <span className={`
@@ -951,14 +989,14 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
                         {/* Display Companion Language (English & Spanish of the same item) */}
                         {item.companionTitle && item.companionTitle !== item.title && (
-                          <div className="text-[12px] text-[#525760] flex items-center gap-1.5 mt-0.5">
-                            <span className={`font-semibold px-1.5 py-0.2 rounded text-[10px] ${item.lang === 'ES' ? 'text-[#1f5f8b] bg-[#e9f1f7]' : 'text-[#7a4a8b] bg-[#f4edf7]'}`}>
+                          <div className="text-[12px] text-[#525760] flex items-center gap-1.5 mt-0.5 min-w-0">
+                            <span className={`font-semibold px-1.5 py-0.2 rounded text-[10px] flex-none ${item.lang === 'ES' ? 'text-[#1f5f8b] bg-[#e9f1f7]' : 'text-[#7a4a8b] bg-[#f4edf7]'}`}>
                               {item.lang === 'ES' ? 'English title:' : 'Spanish title:'}
                             </span>
                             <span className="font-medium text-[#2d3139] truncate">{item.companionTitle}</span>
                           </div>
                         )}
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <span className={`
                             text-[9px] font-bold px-1.5 py-0.5 rounded-xs
                             ${item.lang === 'EN' ? 'text-[#1f5f8b] bg-[#e9f1f7]' : 'text-[#7a4a8b] bg-[#f4edf7]'}
@@ -969,7 +1007,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                             {item.code}
                           </span>
                           {item.alias && (
-                            <span className="text-[11.5px] text-[#5a6069] italic">
+                            <span className="text-[11.5px] text-[#5a6069] italic break-words">
                               also known as “{item.alias}”
                             </span>
                           )}
@@ -977,12 +1015,13 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                       </div>
 
                       {/* In Store */}
-                      <div className="text-right font-mono text-[14px] text-[#44474e] tabular-nums">
-                        {item.inStore}
+                      <div className="flex items-center justify-between md:block text-right font-mono text-[14px] text-[#44474e] tabular-nums">
+                        <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">In store</span>
+                        <span>{item.inStore}</span>
                       </div>
 
                       {/* Taking inputs with +/- and dedicated All button */}
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center justify-start md:justify-end gap-1.5 flex-wrap">
                         <button
                           type="button"
                           onClick={() => updateItem(item.code, { took: Math.max(0, item.took - 5) })}
@@ -1038,10 +1077,13 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                     </div>
                   ))}
               </div>
+              )}
+            </div>
+
             </div>
 
             {/* Footer */}
-            <div className="px-8 py-4 border-t border-[#dcdee3] bg-white flex items-center justify-between gap-4">
+            <div className="flex-none px-4 md:px-8 py-4 border-t border-[#dcdee3] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 md:gap-4">
               <div className="text-[13px] text-[#44474e]">
                 Taking <strong>{totalLoadoutPieces}</strong> pieces across <strong>{takenItems.length}</strong> items
               </div>
@@ -1051,7 +1093,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 }}
                 disabled={takenItems.length === 0}
                 className={`
-                  px-5 py-2.5 rounded-md font-semibold text-[13.5px] transition-colors cursor-pointer shadow-xs
+                  px-5 py-2.5 rounded-md font-semibold text-[13.5px] transition-colors cursor-pointer shadow-xs flex-none
                   ${takenItems.length > 0 
                     ? 'bg-[#1f5f8b] hover:bg-[#17496c] text-white' 
                     : 'bg-[#f6f7f9] text-[#a3a6ad] border border-[#dcdee3] cursor-not-allowed'
@@ -1066,7 +1108,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
         {/* STEP 2: Count Back (1 by 1) */}
         {step === 2 && currentItem && (
-          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-8 sm:p-12 flex flex-col justify-between max-w-3xl">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-8 md:p-12 flex flex-col justify-between max-w-3xl">
             <div>
               <div className="text-[10px] font-bold tracking-widest uppercase text-[#525760]">
                 {currentItem.cat} · item {activeIndex + 1} of {takenItems.length}
@@ -1215,7 +1257,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
             </div>
 
             {/* Shortcuts & Buttons */}
-            <div className="mt-12 pt-6 border-t border-[#eef0f3] space-y-4">
+            <div className="mt-8 md:mt-12 pt-6 border-t border-[#eef0f3] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[#5a6069]">
                 <div>
                   Shortcut:{' '}
@@ -1237,7 +1279,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 </div>
 
                 {takenItems.length > 1 && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[#525760]">Apply to remaining items:</span>
                     <button
                       type="button"
@@ -1283,12 +1325,13 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
         {/* STEP 3: Review & Check Over */}
         {step === 3 && (
           <div className="flex-1 min-h-0 flex flex-col">
-            <div className="px-8 pt-8 pb-5 border-b border-[#dcdee3] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
+            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar md:flex md:flex-col md:overflow-hidden">
+            <div className="px-4 md:px-8 pt-5 md:pt-8 pb-4 md:pb-5 border-b border-[#dcdee3] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="min-w-0">
                 <div className="text-[10px] font-bold tracking-widest uppercase text-[#525760]">
                   Step 3
                 </div>
-                <h1 className="text-[26px] font-bold tracking-tight text-[#191c20] mt-1">
+                <h1 className="text-[22px] md:text-[26px] font-bold tracking-tight text-[#191c20] mt-1">
                   Check it over
                 </h1>
                 <p className="text-[13.5px] text-[#44474e] mt-1 max-w-xl">
@@ -1349,7 +1392,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                   </div>
                 </div>
               </div>
-              <div className="text-right flex-none">
+              <div className="text-left sm:text-right flex-none">
                 <div className="text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                   Passed out
                 </div>
@@ -1363,8 +1406,8 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
             </div>
 
             {/* Review table */}
-            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-              <div className="sticky top-0 z-10 grid grid-cols-[1fr_70px_140px_90px_120px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
+            <div className="md:flex-1 md:min-h-0 md:overflow-y-auto custom-scrollbar">
+              <div className="hidden md:grid sticky top-0 z-10 grid-cols-[1fr_70px_140px_90px_120px] items-center px-8 py-2.5 bg-[#f6f7f9] border-b border-[#dcdee3] text-[10px] font-bold tracking-wider uppercase text-[#525760]">
                 <div>Item</div>
                 <div className="text-right">Took</div>
                 <div className="text-right">Came back</div>
@@ -1383,16 +1426,16 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                     <div
                       key={item.code}
                       className={`
-                        grid grid-cols-[1fr_70px_140px_90px_120px] items-center px-8 py-3 transition-colors
+                        flex flex-col gap-2 px-4 py-3 transition-colors md:grid md:grid-cols-[1fr_70px_140px_90px_120px] md:items-center md:gap-0 md:px-8
                         ${isLow ? 'bg-[#fffdf7]' : !isCounted ? 'bg-[#fffcfc]' : 'bg-white'}
                       `}
                     >
                       {/* Item Details */}
-                      <div className="min-w-0 pr-3">
-                        <div className="font-semibold text-[13.5px] text-[#191c20] truncate">
+                      <div className="min-w-0 md:pr-3">
+                        <div className="font-semibold text-[13.5px] text-[#191c20] md:truncate">
                           {item.title}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5">
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                           <span className={`
                             text-[9px] font-bold px-1.5 py-0.5 rounded-xs
                             ${item.lang === 'EN' ? 'text-[#1f5f8b] bg-[#e9f1f7]' : 'text-[#7a4a8b] bg-[#f4edf7]'}
@@ -1409,57 +1452,65 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                       </div>
 
                       {/* Took */}
-                      <div className="text-right font-mono text-[13.5px] text-[#44474e] tabular-nums">
-                        {item.took}
+                      <div className="flex items-center justify-between md:block text-right font-mono text-[13.5px] text-[#44474e] tabular-nums">
+                        <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">Took</span>
+                        <span>{item.took}</span>
                       </div>
 
                       {/* Came Back Editable Input with Touch "All" button */}
-                      <div className="flex items-center justify-end gap-1.5">
-                        <input
-                          type="number"
-                          min="0"
-                          max={item.took}
-                          value={item.returned !== null ? item.returned : ''}
-                          placeholder="—"
-                          onChange={(e) => {
-                            const val = e.target.value === '' ? null : Math.min(item.took, Math.max(0, parseInt(e.target.value, 10) || 0));
-                            updateItem(item.code, { returned: val });
-                          }}
-                          className="w-16 px-2 py-1 border border-[#c9cbd2] rounded-md font-mono text-[13px] font-bold text-right text-[#191c20] bg-white focus:border-[#1f5f8b] outline-none tabular-nums"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (item.returned === item.took) {
-                              updateItem(item.code, { returned: null });
-                            } else {
-                              updateItem(item.code, { returned: item.took });
-                            }
-                          }}
-                          title={item.returned === item.took ? "Clear came back" : `All ${item.took} came back`}
-                          className={`
-                            h-7 px-2 rounded-md font-bold text-[11px] transition-all cursor-pointer flex items-center justify-center flex-none active:scale-95 select-none
-                            ${item.returned === item.took
-                              ? 'bg-[#1f5f8b] text-white shadow-xs border border-[#1f5f8b]'
-                              : 'bg-white hover:bg-[#e9f1f7] text-[#1f5f8b] border border-[#c9cbd2] hover:border-[#1f5f8b]/40'
-                            }
-                          `}
-                        >
-                          All
-                        </button>
+                      <div className="flex items-center justify-between md:justify-end gap-1.5">
+                        <span className="md:hidden text-[11px] font-bold tracking-wider uppercase text-[#525760]">Came back</span>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            max={item.took}
+                            value={item.returned !== null ? item.returned : ''}
+                            placeholder="—"
+                            onChange={(e) => {
+                              const val = e.target.value === '' ? null : Math.min(item.took, Math.max(0, parseInt(e.target.value, 10) || 0));
+                              updateItem(item.code, { returned: val });
+                            }}
+                            className="w-16 px-2 py-1 border border-[#c9cbd2] rounded-md font-mono text-[13px] font-bold text-right text-[#191c20] bg-white focus:border-[#1f5f8b] outline-none tabular-nums"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (item.returned === item.took) {
+                                updateItem(item.code, { returned: null });
+                              } else {
+                                updateItem(item.code, { returned: item.took });
+                              }
+                            }}
+                            title={item.returned === item.took ? "Clear came back" : `All ${item.took} came back`}
+                            className={`
+                              h-7 px-2 rounded-md font-bold text-[11px] transition-all cursor-pointer flex items-center justify-center flex-none active:scale-95 select-none
+                              ${item.returned === item.took
+                                ? 'bg-[#1f5f8b] text-white shadow-xs border border-[#1f5f8b]'
+                                : 'bg-white hover:bg-[#e9f1f7] text-[#1f5f8b] border border-[#c9cbd2] hover:border-[#1f5f8b]/40'
+                              }
+                            `}
+                          >
+                            All
+                          </button>
+                        </div>
                       </div>
 
                       {/* Passed Out */}
                       <div className={`
-                        text-right font-mono text-[14px] font-bold tabular-nums
+                        flex items-center justify-between md:block text-right font-mono text-[14px] font-bold tabular-nums
                         ${isCounted ? 'text-[#1f5f8b]' : 'text-[#5a6069]'}
                       `}>
-                        {passed !== null ? passed : '—'}
+                        <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">Passed out</span>
+                        <span>{passed !== null ? passed : '—'}</span>
                       </div>
 
                       {/* In Store After */}
-                      <div className="text-right font-mono text-[13px] text-[#5a6069] tabular-nums">
-                        {item.inStore} → <strong className="text-[#191c20]">{isCounted ? after : '—'}</strong>
+                      <div className="flex items-center justify-between md:block text-right font-mono text-[13px] text-[#5a6069] tabular-nums">
+                        <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">In store after</span>
+                        <span>
+                          {item.inStore} → <strong className="text-[#191c20]">{isCounted ? after : '—'}</strong>
+                        </span>
                       </div>
                     </div>
                   );
@@ -1467,17 +1518,28 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
               </div>
 
               {/* Total Summary Row */}
-              <div className="grid grid-cols-[1fr_70px_140px_90px_120px] items-center px-8 py-3.5 bg-[#f6f7f9] border-t border-[#dcdee3] font-bold text-[13px]">
-                <div className="text-[#44474e]">Total</div>
-                <div className="text-right font-mono tabular-nums">{totalTook}</div>
-                <div className="text-right font-mono tabular-nums pr-2">{totalReturned}</div>
-                <div className="text-right font-mono text-[#1f5f8b] tabular-nums text-[14.5px]">{totalPassed}</div>
-                <div />
+              <div className="grid grid-cols-2 gap-2 px-4 py-3.5 bg-[#f6f7f9] border-t border-[#dcdee3] font-bold text-[13px] md:grid-cols-[1fr_70px_140px_90px_120px] md:items-center md:gap-0 md:px-8">
+                <div className="col-span-2 md:col-span-1 text-[#44474e]">Total</div>
+                <div className="flex items-center justify-between md:block text-right font-mono tabular-nums">
+                  <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">Took</span>
+                  <span>{totalTook}</span>
+                </div>
+                <div className="flex items-center justify-between md:block text-right font-mono tabular-nums md:pr-2">
+                  <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">Came back</span>
+                  <span>{totalReturned}</span>
+                </div>
+                <div className="flex items-center justify-between md:block text-right font-mono text-[#1f5f8b] tabular-nums text-[14.5px]">
+                  <span className="md:hidden font-sans text-[11px] font-bold tracking-wider uppercase text-[#525760]">Passed out</span>
+                  <span>{totalPassed}</span>
+                </div>
+                <div className="hidden md:block" />
               </div>
             </div>
 
+            </div>
+
             {/* Review Bottom Bar */}
-            <div className="px-8 py-4 border-t border-[#dcdee3] bg-white flex items-center justify-between gap-4">
+            <div className="flex-none px-4 md:px-8 py-4 border-t border-[#dcdee3] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 md:gap-4">
               <div className="text-[13px] text-[#44474e]">
                 {allCounted ? (
                   lowItemsAfterCount.length > 0 ? (
@@ -1494,7 +1556,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
                 )}
               </div>
 
-              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2.5 flex-none">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-none">
                 {submitError && (
                   <div className="text-[12px] text-[#b3261e] font-medium bg-[#fdf2f2] px-3 py-1.5 border border-[#f8b4b4] rounded-md">
                     {submitError}
@@ -1530,7 +1592,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
 
         {/* STEP 4: Posted / Complete */}
         {step === 4 && (
-          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-8 flex items-center justify-center">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-8 flex items-center justify-center">
             <div className="max-w-xl w-full space-y-6">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-[#1f5f8b] text-white flex items-center justify-center font-bold text-sm">
@@ -1604,7 +1666,7 @@ export const CountEventFlow: React.FC<CountEventFlowProps> = ({
               </div>
 
               {/* Finish Actions */}
-              <div className="flex items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   onClick={handleRestart}
                   className="px-4 py-2.5 bg-[#1f5f8b] hover:bg-[#17496c] text-white font-semibold text-[13.5px] rounded-md transition-colors cursor-pointer shadow-xs"
