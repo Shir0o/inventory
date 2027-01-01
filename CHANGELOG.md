@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.18](https://github.com/Shir0o/inventory/compare/v1.6.17...v1.6.18) (2027-01-01)
+
+
+### Bug Fixes
+
+* **privacy:** scrub Sentry transactions and revalidate MCP refresh ([#154](https://github.com/Shir0o/inventory/issues/154)) ([bc9e685](https://github.com/Shir0o/inventory/commit/bc9e68508d01fc2b62ee49a6043e97dc20611939))
+
 ## [1.6.17](https://github.com/Shir0o/inventory/compare/v1.6.16...v1.6.17) (2026-12-31)
 
 
