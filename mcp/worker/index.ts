@@ -3,11 +3,11 @@
 // The consent screen asks for a member's personal access token from the
 // `MCP_MEMBER_TOKENS` Worker secret. Only per-member credentials are accepted;
 // deprecated shared-password and static-token fallbacks have been retired.
-import OAuthProvider, { type OAuthHelpers } from '@cloudflare/workers-oauth-provider';
+import OAuthProvider, { OAuthError, type OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import { handleMcp } from './mcp.ts';
 import { handleConsent } from './consent.ts';
 import { handleAiProxy } from './ai.ts';
-import { resolveMemberCredential } from './members.ts';
+import { resolveMemberAccess, resolveMemberCredential } from './members.ts';
 import { PUBLIC_URL } from './config.ts';
 
 export interface Env {
@@ -89,6 +89,23 @@ export default new OAuthProvider<Env>({
       props: { member: member.member, name: member.name, uid: member.uid, role: member.role },
       audience: MCP_RESOURCE,
     };
+  },
+  tokenExchangeCallback: async ({ grantType, props, env }) => {
+    if (grantType !== 'refresh_token') return;
+    const identity = props as
+      | { member?: string; name?: string; uid?: string | null; email?: string | null; role?: string }
+      | undefined;
+    const member = identity?.member;
+    const memberIsEmail = typeof member === 'string' && member.includes('@');
+    const fresh = await resolveMemberAccess(env, {
+      uid: typeof identity?.uid === 'string' ? identity.uid : typeof member === 'string' && !memberIsEmail ? member : null,
+      email: typeof identity?.email === 'string' ? identity.email : memberIsEmail ? member : null,
+      name: typeof identity?.name === 'string' ? identity.name : undefined,
+    });
+    if (!fresh) {
+      throw new OAuthError('invalid_grant', { description: 'Member access has been revoked' });
+    }
+    return { newProps: { ...props, role: fresh.role, name: fresh.name } };
   },
 });
 

@@ -28,6 +28,12 @@ interface MemberTokenEntry {
   name?: string;
 }
 
+export interface MemberLookup {
+  uid?: string | null;
+  email?: string | null;
+  name?: string;
+}
+
 export async function constantTimeMatches(provided: string, expected: string | undefined): Promise<boolean> {
   if (!expected || !provided) return false;
   const encoder = new TextEncoder();
@@ -70,7 +76,7 @@ function parseMemberTokens(raw: string | undefined): MemberTokenEntry[] {
 
 async function findMemberProfile(
   env: MemberEnv,
-  entry: MemberTokenEntry
+  entry: MemberLookup
 ): Promise<{ uid: string; email: string | null; name: string | null; role: unknown } | null> {
   let serviceAccount: ServiceAccount;
   try {
@@ -110,23 +116,30 @@ async function findMemberProfile(
   };
 }
 
+export async function resolveMemberAccess(
+  env: MemberEnv,
+  lookup: MemberLookup
+): Promise<McpMember | null> {
+  const profile = await findMemberProfile(env, lookup);
+  if (!profile) return null;
+  if (profile.role !== 'admin' && profile.role !== 'user') return null;
+  return {
+    member: profile.uid,
+    name: profile.name || lookup.name || 'MCP member',
+    uid: profile.uid,
+    email: profile.email,
+    role: String(profile.role),
+    source: 'member-token',
+  };
+}
+
 export async function resolveMemberCredential(
   env: MemberEnv,
   credential: string
 ): Promise<McpMember | null> {
   for (const entry of parseMemberTokens(env.MCP_MEMBER_TOKENS)) {
     if (!(await constantTimeMatches(credential, entry.token))) continue;
-    const profile = await findMemberProfile(env, entry);
-    if (!profile) return null;
-    if (profile.role !== 'admin' && profile.role !== 'user') return null;
-    return {
-      member: profile.uid,
-      name: profile.name || entry.name || 'MCP member',
-      uid: profile.uid,
-      email: profile.email,
-      role: String(profile.role),
-      source: 'member-token',
-    };
+    return resolveMemberAccess(env, entry);
   }
 
   return null;

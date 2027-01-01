@@ -77,25 +77,28 @@ function scrubHeaders(headers: Record<string, string> | undefined): void {
   }
 }
 
+function scrubRequest(request: Sentry.ErrorEvent['request']): void {
+  if (!request) return;
+  if (request.url) request.url = stripQueryAndHash(redactText(request.url));
+  delete request.cookies;
+  scrubHeaders(request.headers);
+  const env = (request as { env?: Record<string, string> }).env;
+  if (env) {
+    delete env.REMOTE_ADDR;
+    delete env['HTTP_X_FORWARDED_FOR'];
+  }
+  if (request.data !== undefined) {
+    request.data = scrubValue(request.data);
+  }
+}
+
 export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
   let sentCount = 0;
   return (event: Sentry.ErrorEvent): Sentry.ErrorEvent | null => {
     if (sentCount >= maxEvents) return null;
     sentCount += 1;
     delete event.user;
-    if (event.request) {
-      if (event.request.url) event.request.url = stripQueryAndHash(redactText(event.request.url));
-      delete event.request.cookies;
-      scrubHeaders(event.request.headers);
-      const env = (event.request as { env?: Record<string, string> }).env;
-      if (env) {
-        delete env.REMOTE_ADDR;
-        delete env['HTTP_X_FORWARDED_FOR'];
-      }
-      if (event.request.data !== undefined) {
-        event.request.data = scrubValue(event.request.data);
-      }
-    }
+    scrubRequest(event.request);
     if (event.message) event.message = redactText(event.message);
     if (event.exception?.values) {
       for (const exception of event.exception.values) {
@@ -104,6 +107,48 @@ export function createBeforeSend(maxEvents = MAX_EVENTS_PER_SESSION) {
     }
     if (event.extra) {
       event.extra = scrubValue(event.extra) as typeof event.extra;
+    }
+    return event;
+  };
+}
+
+type TransactionEvent = Parameters<NonNullable<Sentry.BrowserOptions['beforeSendTransaction']>>[0];
+
+export function createBeforeSendTransaction() {
+  return (event: TransactionEvent): TransactionEvent | null => {
+    if (typeof event.transaction === 'string') {
+      event.transaction = scrubUrlLike(event.transaction);
+    }
+    scrubRequest(event.request);
+    if (event.spans) {
+      for (const span of event.spans) {
+        if (typeof span.description === 'string') {
+          span.description = scrubUrlLike(span.description);
+        }
+        if (typeof span.op === 'string') {
+          span.op = scrubUrlLike(span.op);
+        }
+        if (typeof span.origin === 'string') {
+          span.origin = scrubUrlLike(span.origin) as typeof span.origin;
+        }
+        if (span.data) {
+          span.data = scrubValue(span.data) as typeof span.data;
+        }
+      }
+    }
+    if (event.tags) {
+      event.tags = scrubValue(event.tags) as typeof event.tags;
+    }
+    if (event.extra) {
+      event.extra = scrubValue(event.extra) as typeof event.extra;
+    }
+    if (event.contexts) {
+      event.contexts = scrubValue(event.contexts) as typeof event.contexts;
+    }
+    if (event.user) {
+      delete event.user.email;
+      delete event.user.username;
+      delete event.user.ip_address;
     }
     return event;
   };
@@ -156,6 +201,7 @@ export function initSentry(): void {
     // 20% of page loads; a small team stays far below the 5M span free quota.
     tracesSampleRate: 0.2,
     beforeSend: createBeforeSend(),
+    beforeSendTransaction: createBeforeSendTransaction(),
     beforeBreadcrumb: createBeforeBreadcrumb(),
   });
 }
